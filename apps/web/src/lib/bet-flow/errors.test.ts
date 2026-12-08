@@ -46,6 +46,7 @@ suite("flow errors", () => {
       "INVALID_STATE",
       "CONFLICT",
       "NOT_CONFIGURED",
+      "REAL_BETS_DISABLED",
       "RATE_LIMITED",
       "UPSTREAM_UNAVAILABLE",
       "NETWORK",

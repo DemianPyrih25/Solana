@@ -131,6 +131,7 @@ export function toFlowError(err: unknown, stage: "attest" | "onboard" | "build" 
     case "CONFLICT":
       return make("failed", "This bet changed", msg, "requote", base);
     case "NOT_CONFIGURED":
+    case "REAL_BETS_DISABLED":
       return make("not_configured", "Real bets aren't switched on yet", msg, "close", base);
     case "ONBOARD_PENDING":
       return make("unavailable", "Almost ready", msg, "retry", base);

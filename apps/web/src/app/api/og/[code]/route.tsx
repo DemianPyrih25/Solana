@@ -9,6 +9,11 @@
  * ones; next to "back if right" the card also states "back if wrong" (allowed deviation 1).
  * Unknown codes get the generic Before card (still 200, so link previews never break).
  * Satori has no CSS variables, so the palette is spelled out here (light + dark tokens).
+ *
+ * Cost control: a card is ~700 KB and ~150 ms of CPU to draw, so nothing is drawn twice in a row.
+ * The generic card (any code that is not a share code, or no such bet; always in dbMode "off") is
+ * drawn once per theme and host and kept for the process; real cards sit in a small LRU (≤ 100,
+ * for as long as their cache-control allows). Per-IP rate limited; CDN-cacheable (s-maxage).
  */
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -16,8 +21,10 @@ import { ImageResponse } from "next/og";
 import type { ShareResponse } from "@/lib/api-types";
 import { level, pct, usd, usdSigned } from "@/lib/format";
 import { getDeps } from "@/server/deps";
+import { requireRateLimit } from "@/server/guards";
+import { handle } from "@/server/http";
 import { ogFonts } from "@/server/og-fonts";
-import { loadShare } from "@/server/share";
+import { loadShare, SHARE_CODE_RE } from "@/server/share";
 import { sampleShare } from "./sample";
 
 const PALETTE = {
@@ -90,19 +97,72 @@ function background(name: string): Promise<string | null> {
   return p;
 }
 
-export async function GET(request: Request, ctx: { params: Promise<{ code: string }> }) {
-  const { code } = await ctx.params;
+/** Rendered cards: PNG bytes and how long they stay fresh (ms since epoch). */
+interface Rendered {
+  readonly png: ArrayBuffer;
+  readonly cacheControl: string;
+  readonly expiresAt: number;
+}
+
+/** Real share cards, newest last (LRU, at most CARD_CACHE_MAX). */
+const CARD_CACHE_MAX = 100;
+const cards = new Map<string, Rendered>();
+/** The generic card per theme × host (a handful: the host comes from NEXT_PUBLIC_SITE_URL in production). */
+const GENERIC_CACHE_MAX = 8;
+const generic = new Map<string, Promise<ArrayBuffer>>();
+
+const LIVE_CACHE = "public, max-age=60, s-maxage=300";
+const SETTLED_CACHE = "public, max-age=3600, s-maxage=86400";
+const GENERIC_CACHE = "public, max-age=3600, s-maxage=86400";
+
+const png = (body: ArrayBuffer, cacheControl: string) =>
+  new Response(body, { status: 200, headers: { "content-type": "image/png", "cache-control": cacheControl } });
+
+export const GET = handle(async (request: Request, ctx: { params: Promise<{ code: string }> }) => {
+  const deps = getDeps();
+  requireRateLimit(request, deps.readLimiter, "og");
+  const { code: rawCode } = await ctx.params;
   const url = new URL(request.url);
   const theme = url.searchParams.get("theme") === "dark" ? "dark" : "light";
-  const c: Pal = PALETTE[theme];
-  let share: ShareResponse | null = sampleShare(code);
-  if (!share) {
+  const host = siteHost(url);
+  const code = rawCode.trim().toLowerCase();
+
+  let share: ShareResponse | null = sampleShare(rawCode);
+  if (!share && SHARE_CODE_RE.test(code) && deps.dbMode !== "off") {
+    const key = `${code}|${theme}|${host}`;
+    const hit = cards.get(key);
+    if (hit && hit.expiresAt > deps.now()) return png(hit.png, hit.cacheControl);
     try {
-      share = await loadShare(getDeps(), code);
+      share = await loadShare(deps, code);
     } catch {
       share = null;
     }
+    if (share) {
+      const cacheControl = share.settled ? SETTLED_CACHE : LIVE_CACHE;
+      const body = await draw(share, theme, host);
+      cards.delete(key);
+      cards.set(key, { png: body, cacheControl, expiresAt: deps.now() + (share.settled ? 3_600_000 : 60_000) });
+      while (cards.size > CARD_CACHE_MAX) cards.delete(cards.keys().next().value!);
+      return png(body, cacheControl);
+    }
   }
+  if (share) return png(await draw(share, theme, host), "no-store"); // dev sample cards: never cached
+
+  // Anything else: the generic card, drawn once per theme and host.
+  const gkey = `${theme}|${host}`;
+  let g = generic.get(gkey);
+  if (!g) {
+    g = draw(null, theme, host);
+    g.catch(() => generic.delete(gkey));
+    generic.set(gkey, g);
+    while (generic.size > GENERIC_CACHE_MAX) generic.delete(generic.keys().next().value!);
+  }
+  return png(await g, GENERIC_CACHE);
+});
+
+/** Draws one card (null: the generic Before card) to PNG bytes. */
+async function draw(share: ShareResponse | null, theme: "light" | "dark", host: string): Promise<ArrayBuffer> {
+  const c: Pal = PALETTE[theme];
   const fonts = await ogFonts();
   const names = new Set(fonts.map((f) => f.name));
   const faces: Faces = {
@@ -111,7 +171,6 @@ export async function GET(request: Request, ctx: { params: Promise<{ code: strin
     ...(names.has("Inter") ? { sans: "Inter" } : {}),
     light: fonts.some((f) => f.name === "Newsreader" && f.weight === 300),
   };
-  const host = siteHost(url);
   const touched = share?.settled ? touchedLevel(share) : null;
   const field = share && touched ? `touch-${touched === "target" ? "target" : "floor"}-${share.target >= share.stop ? "up" : "down"}-${theme}.jpg` : null;
   const bg = await background(field ?? `share-${theme}.jpg`);
@@ -122,7 +181,7 @@ export async function GET(request: Request, ctx: { params: Promise<{ code: strin
   ) : (
     <LiveCard s={share} c={c} f={faces} host={host} />
   );
-  return new ImageResponse(
+  const res = new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: c.paper, color: c.ink }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- Satori renders plain <img> */}
@@ -136,9 +195,9 @@ export async function GET(request: Request, ctx: { params: Promise<{ code: strin
       ...SIZE,
       // An empty list would replace next/og's bundled default font; omit it instead.
       ...(fonts.length > 0 ? { fonts } : {}),
-      headers: { "cache-control": share?.settled ? "public, max-age=3600" : "public, max-age=60" },
     },
   );
+  return res.arrayBuffer();
 }
 
 function siteHost(reqUrl: URL): string {

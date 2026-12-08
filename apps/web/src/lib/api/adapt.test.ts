@@ -90,9 +90,9 @@ describe("adapt", () => {
   });
 
   it("proof and feed: empty lists with zero counts until bets exist", async () => {
-    const proof = await json<S.ProofResponse>(await proofGET());
+    const proof = await json<S.ProofResponse>(await proofGET(new Request("http://localhost/api/proof")));
     expect(adaptProof(proof)).toMatchObject({ rows: [], counts: { bets: 0, wallets: 0, settled: 0, liquidations: 0, canary: 0 } });
-    const feed = adaptFeed(await json<S.FeedResponse>(await feedGET()), proof);
+    const feed = adaptFeed(await json<S.FeedResponse>(await feedGET(new Request("http://localhost/api/feed"))), proof);
     expect(feed.rows).toEqual([]);
     expect(feed.counts.bets).toBe(0);
   });

@@ -47,7 +47,7 @@ beforeEach(async () => {
   setDepsForTesting({
     phoenix: createFixtureReader(fx),
     now: () => now,
-    env: readServerEnv({ NODE_ENV: "test", CRON_SECRET: "s3cret", FLIGHT_BUILDER_AUTHORITY: BUILDER }),
+    env: readServerEnv({ NODE_ENV: "test", NEXT_PUBLIC_REAL_BETS: "1", CRON_SECRET: "s3cret", FLIGHT_BUILDER_AUTHORITY: BUILDER }),
     store,
     rpc,
     trading,

@@ -60,7 +60,7 @@ beforeEach(() => {
 afterEach(() => resetDeps());
 
 async function getProof(): Promise<ProofResponse> {
-  const res = await proofGET();
+  const res = await proofGET(new Request("http://localhost/api/proof"));
   expect(res.status).toBe(200);
   return (await res.json()) as ProofResponse;
 }

@@ -4,10 +4,13 @@
  *
  * Caches (PLAN §7.4, §7.6): exchange config 60 s; σ and funding history 15 min; mark 2 s.
  */
-import { TtlCache } from "./cache";
+import { setBounded, TtlCache } from "./cache";
 import {
   BET_PARAMS,
   BUILDER_FEE,
+  CANDLE_FRAME_SEC,
+  CANDLE_LIMIT_MAX,
+  CANDLE_LIMIT_STEP,
   FUNDING_HISTORY_LIMIT,
   GUARDS,
   MVP_SYMBOLS,
@@ -201,16 +204,38 @@ export interface MarketService {
   snapshot(symbol: string): Promise<MarketSnapshot>;
   all(): Promise<MarketSnapshot[]>;
   /**
-   * The latest `limit` candles; with `before` (unix seconds), the `limit` candles opening before it
-   * (older history for the chart's scroll-back; not cached here, the route lets the browser cache it).
+   * The latest `limit` candles, oldest first; with `before` (unix seconds), the `limit` candles
+   * opening before it (older history for the chart's scroll-back). See {@link candleRequest} for how
+   * `limit` and `before` are bucketed so only a few cache keys exist per market and timeframe.
    */
   candles(symbol: MvpSymbol, timeframe: string, limit: number, before?: number): Promise<ApiCandle[]>;
+}
+
+/**
+ * What one candles request asks Phoenix for. `limit` is rounded up to the next CANDLE_LIMIT_STEP
+ * (at most CANDLE_LIMIT_MAX; the extra candles are sliced off again), and `before` is snapped down to
+ * its timeframe's boundary, so arbitrary values share a handful of cache keys per market and
+ * timeframe. The chart's own `before` is a candle's open time, already on the boundary.
+ */
+export function candleRequest(timeframe: string, limit: number, before?: number): { limit: number; fetch: number; before?: number } {
+  const n = Math.max(1, Math.min(CANDLE_LIMIT_MAX, Math.floor(Number.isFinite(limit) ? limit : CANDLE_LIMIT_MAX)));
+  const fetch = Math.min(CANDLE_LIMIT_MAX, Math.ceil(n / CANDLE_LIMIT_STEP) * CANDLE_LIMIT_STEP);
+  if (before === undefined) return { limit: n, fetch };
+  const frame = CANDLE_FRAME_SEC[timeframe as keyof typeof CANDLE_FRAME_SEC] ?? 60;
+  return { limit: n, fetch, before: Math.floor(before / frame) * frame };
+}
+
+/** The newest `n` candles, oldest first. */
+function newestCandles(rows: readonly ApiCandle[], n: number): ApiCandle[] {
+  if (!Array.isArray(rows)) return [];
+  return [...rows].sort((a, b) => a.time - b.time).slice(-n);
 }
 
 export function assertMvpSymbol(raw: string): MvpSymbol {
   const s = raw.toUpperCase();
   if (!(MVP_SYMBOLS as readonly string[]).includes(s)) {
-    throw new ApiError(404, "NOT_FOUND", `Market ${raw} is not offered. Available: ${MVP_SYMBOLS.join(", ")}.`);
+    // Never echo the raw input back (it may be markup); the list of offered markets is enough.
+    throw new ApiError(404, "NOT_FOUND", `That market is not offered. Available: ${MVP_SYMBOLS.join(", ")}.`);
   }
   return s as MvpSymbol;
 }
@@ -220,6 +245,8 @@ export function createMarketService(phoenix: PhoenixReader, now: () => number = 
   const statsCache = new TtlCache<MarketStats>(now);
   const markCache = new TtlCache<MarkQuote>(now);
   const candleCache = new TtlCache<ApiCandle[]>(now);
+  /** Older pages (`before`), apart so paging back can't push the live candles out. Bounded (500). */
+  const historyCache = new TtlCache<ApiCandle[]>(now);
   /** Last good candles per key: served when Phoenix rate-limits or fails (stale-on-error, ≤ 1 h). */
   const lastCandles = new Map<string, { value: ApiCandle[]; at: number }>();
 
@@ -310,19 +337,32 @@ export function createMarketService(phoenix: PhoenixReader, now: () => number = 
     snapshot,
     all: () => Promise.all(MVP_SYMBOLS.map((s) => snapshot(s))),
     candles: (symbol, timeframe, limit, before) => {
-      if (before !== undefined) return phoenix.candles(symbol, { timeframe, limit, endTime: before * 1000 - 1 });
-      const key = `${symbol}:${timeframe}:${limit}`;
-      return candleCache.getOrLoad(key, TTL.candlesMs, () => phoenix.candles(symbol, { timeframe, limit })).then(
-        (value) => {
-          lastCandles.set(key, { value, at: now() });
-          return value;
-        },
-        (err: unknown) => {
-          const last = lastCandles.get(key);
-          if (last && now() - last.at < 3_600_000) return last.value;
-          throw err;
-        },
-      );
+      const r = candleRequest(timeframe, limit, before);
+      if (r.before !== undefined) {
+        if (r.before <= 0) return Promise.resolve([]);
+        // History before a moment that has passed never changes: keep it long. A `before` in the
+        // future still ends on the live candle, so it gets the live TTL.
+        const final = r.before * 1000 <= now();
+        const key = `${symbol}:${timeframe}:${r.fetch}:b${r.before}`;
+        return historyCache
+          .getOrLoad(key, final ? TTL.candleHistoryMs : TTL.candlesMs, () => phoenix.candles(symbol, { timeframe, limit: r.fetch, endTime: r.before! * 1000 - 1 }))
+          .then((rows) => newestCandles(rows, r.limit));
+      }
+      const key = `${symbol}:${timeframe}:${r.fetch}`;
+      return candleCache
+        .getOrLoad(key, TTL.candlesMs, () => phoenix.candles(symbol, { timeframe, limit: r.fetch }))
+        .then(
+          (value) => {
+            setBounded(lastCandles, key, { value, at: now() });
+            return value;
+          },
+          (err: unknown) => {
+            const last = lastCandles.get(key);
+            if (last && now() - last.at < 3_600_000) return last.value;
+            throw err;
+          },
+        )
+        .then((rows) => newestCandles(rows, r.limit));
     },
   };
 }

@@ -156,3 +156,49 @@ export function sameDistanceHref(
   const l = sameDistanceLevels(bet.entryPrice, bet.upper, bet.lower, mark, tick);
   return `${base}?u=${l.upper}&l=${l.lower}&d=${bet.direction}&s=${s}`;
 }
+
+// ------------------------------------------------------------------------------ URL state (?u=&l=&d=&s=)
+
+/** A URL number: finite or null (`Number("")` is 0 and `Number("Infinity")` is Infinity, both rejected). */
+function urlNumber(raw: string | null | undefined): number | null {
+  if (raw === null || raw === undefined || raw.trim() === "") return null;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * The bet screen's levels from its URL (`?u=&l=`): used only when both are finite, straddle the
+ * live mark and pass {@link levelIssues} after snapping to the tick; otherwise null (the screen opens
+ * on the headline pair). A shared link can't put "$∞" or "+Infinity%" on the ticket.
+ */
+export function levelsFromUrl(u: string | null | undefined, l: string | null | undefined, symbol: string, mark: number, tick: number): Levels | null {
+  const upper = urlNumber(u);
+  const lower = urlNumber(l);
+  if (upper === null || lower === null || !Number.isFinite(mark) || !(mark > 0)) return null;
+  if (!(upper > mark) || !(lower > 0) || !(lower < mark)) return null;
+  const snapped = { upper: snap(upper, tick), lower: snap(lower, tick) };
+  return levelIssues(symbol, mark, snapped).length === 0 ? snapped : null;
+}
+
+/**
+ * The URL's levels before the live mark is known (the loading page): finite, 0 < lower < upper, and
+ * no further apart than the allowed band can be (upper ≤ 1.5 × mark, lower ≥ 0.5 × mark → ratio ≤ 3).
+ */
+export function plausibleUrlLevels(u: string | null | undefined, l: string | null | undefined): Levels | null {
+  const upper = urlNumber(u);
+  const lower = urlNumber(l);
+  if (upper === null || lower === null || !(lower > 0) || !(upper > lower) || upper / lower > 3) return null;
+  return { upper, lower };
+}
+
+/** The URL's stake (`?s=`) when finite and within [min, max] (rounded to the cent), else `fallback`. */
+export function stakeFromUrl(raw: string | null | undefined, min: number, max: number, fallback: number): number {
+  const s = urlNumber(raw);
+  if (s === null || s < min || s > max) return fallback;
+  return Math.round(s * 100) / 100;
+}
+
+/** The URL's direction (`?d=`): "down" only when it says so exactly, else "up". */
+export function directionFromUrl(raw: string | null | undefined): Direction {
+  return raw === "down" ? "down" : "up";
+}

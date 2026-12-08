@@ -7,6 +7,7 @@
 import type { AttestChallengeResponse, AttestResponse } from "@/lib/api-types";
 import { track } from "@/server/analytics";
 import { ATTEST_STATEMENTS, attestRequestSchema, newAttestationMessage, verifyAttestation, walletSchema } from "@/server/attest";
+import { requireDatabase } from "@/server/db-mode";
 import { getDeps } from "@/server/deps";
 import { evaluateGeo } from "@/server/geo";
 import { requireAllowedRegion, requireRateLimit } from "@/server/guards";
@@ -14,6 +15,7 @@ import { handle, json, readJson } from "@/server/http";
 
 export const GET = handle(async (request: Request) => {
   const deps = getDeps();
+  requireDatabase(deps);
   requireRateLimit(request, deps.readLimiter, "attest-get");
   const wallet = walletSchema.parse(new URL(request.url).searchParams.get("wallet") ?? "");
   const existing = await deps.store.getAttestation(wallet);
@@ -31,6 +33,7 @@ export const GET = handle(async (request: Request) => {
 
 export const POST = handle(async (request: Request) => {
   const deps = getDeps();
+  requireDatabase(deps);
   requireAllowedRegion(request, deps.env);
   requireRateLimit(request, deps.actionLimiter, "attest");
   const input = attestRequestSchema.parse(await readJson(request));

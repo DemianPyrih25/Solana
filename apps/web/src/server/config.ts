@@ -54,6 +54,8 @@ export const TTL = {
   marketStatsMs: 15 * 60_000,
   markMs: 2_000,
   candlesMs: 5_000,
+  /** Candles before a moment that has passed (the chart's scroll-back pages) never change. */
+  candleHistoryMs: 6 * 3_600_000,
 } as const;
 
 /** σ input: 30 days of 1h mark closes (PLAN §4.1). */
@@ -65,6 +67,11 @@ export const FUNDING_HISTORY_LIMIT = 168;
 /** Candle timeframes accepted by GET /api/markets/[symbol]/candles. */
 export const CANDLE_TIMEFRAMES = ["1m", "5m", "15m", "30m", "1h", "4h", "1d"] as const;
 export type CandleTimeframe = (typeof CANDLE_TIMEFRAMES)[number];
+/** Each timeframe's candle length in seconds (UTC-aligned boundaries). */
+export const CANDLE_FRAME_SEC: Record<CandleTimeframe, number> = { "1m": 60, "5m": 300, "15m": 900, "30m": 1800, "1h": 3600, "4h": 14_400, "1d": 86_400 };
+/** Candle `limit`s are rounded up to this step (then sliced), so at most 10 cache keys per market and timeframe. */
+export const CANDLE_LIMIT_STEP = 100;
+export const CANDLE_LIMIT_MAX = 1000;
 
 /** Per-IP request budget for POST /api/quote (PLAN §7.8). Ticket refreshes every 5 s plus drags. */
 export const QUOTE_RATE_LIMIT = { windowMs: 60_000, max: 120 } as const;

@@ -2,9 +2,16 @@
  * Typed access to server env vars. Read at call time (not import time) so tests can inject values.
  * Secrets come from the root .env.local (see /.env.example); nothing here is exposed to the client.
  */
+import { realBetsFrom } from "@/lib/session/real-bets";
+
 export type EnvSource = Readonly<Record<string, string | undefined>>;
 
 export interface ServerEnv {
+  /**
+   * NEXT_PUBLIC_REAL_BETS on ("1" | "true" | "yes" | "on"): the real-bet routes may run. Off (the
+   * default) they answer 503 REAL_BETS_DISABLED whatever the database (db-mode.ts `requireDatabase`).
+   */
+  realBets: boolean;
   /** Operator wallets allowed to use canary mode (D13). */
   canaryWallets: ReadonlySet<string>;
   /** Shared secret for GET /api/cron/reconcile. Undefined when not configured. */
@@ -70,6 +77,7 @@ export function readServerEnv(src: EnvSource = process.env): ServerEnv {
   const secret = src["CRON_SECRET"]?.trim();
   const override = src["GEO_OVERRIDE_COUNTRY"]?.trim().toUpperCase();
   return {
+    realBets: realBetsFrom(src["NEXT_PUBLIC_REAL_BETS"]),
     canaryWallets: parseWalletList(src["CANARY_WALLETS"]),
     cronSecret: secret ? secret : undefined,
     phoenixApiBase: src["PHOENIX_API_BASE"]?.trim() || DEFAULT_PHOENIX_API_BASE,

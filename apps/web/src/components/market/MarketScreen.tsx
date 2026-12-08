@@ -12,7 +12,7 @@ import { useGeo } from "@/lib/geo/GeoProvider";
 import { useCandles, useMarkets } from "@/lib/hooks/use-markets";
 import { useMediaQuery } from "@/lib/hooks/use-media";
 import { useQuote } from "@/lib/hooks/use-quote";
-import { chance, constrainLevel, headlineLevels, levelIssues, snap, type Direction, type Levels } from "@/lib/levels";
+import { chance, constrainLevel, directionFromUrl, headlineLevels, levelIssues, levelsFromUrl, stakeFromUrl, type Direction, type Levels } from "@/lib/levels";
 import { setupLine, setupState, type SetupState } from "@/lib/setup-cost";
 import { useSession } from "@/lib/session/SessionProvider";
 import { useBetAction } from "@/lib/session/use-bet-action";
@@ -107,17 +107,10 @@ function MarketLoaded({ market, marketsSource, solUsd, asOf }: { market: MarketS
   const controller = betAction.driver;
   const state = betAction.state;
 
-  const [direction, setDirection] = useState<Direction>(() => (search.get("d") === "down" ? "down" : "up"));
-  const [levels, setLevels] = useState<Levels>(() => {
-    const u = Number(search.get("u"));
-    const l = Number(search.get("l"));
-    if (u > mark && l > 0 && l < mark) return { upper: snap(u, tick), lower: snap(l, tick) };
-    return headlineLevels(mark);
-  });
-  const [stake, setStake] = useState(() => {
-    const s = Number(search.get("s"));
-    return s >= STAKE_MIN && s <= STAKE_MAX ? s : 10;
-  });
+  // The URL's bet (shared links, reloads) only when it is a valid one; otherwise the defaults.
+  const [direction, setDirection] = useState<Direction>(() => directionFromUrl(search.get("d")));
+  const [levels, setLevels] = useState<Levels>(() => levelsFromUrl(search.get("u"), search.get("l"), symbol, mark, tick) ?? headlineLevels(mark));
+  const [stake, setStake] = useState(() => stakeFromUrl(search.get("s"), STAKE_MIN, STAKE_MAX, 10));
   const [win, setWin] = useState<WindowId>("1W");
   const windowDef = WINDOWS.find((w) => w.id === win) ?? WINDOWS[3];
   const candles = useCandles(symbol, windowDef.tf);

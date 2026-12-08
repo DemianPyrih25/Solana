@@ -17,7 +17,7 @@ import { ArrowDownRight, ArrowUpRight, Check } from "@/components/ui/icons";
 import { Grain } from "@/components/ui/Grain";
 import { Nums } from "@/components/ui/Nums";
 import { Loader, Timer, WifiOff } from "@/components/proof/icons";
-import { headlineLevels } from "@/lib/levels";
+import { directionFromUrl, headlineLevels, plausibleUrlLevels, stakeFromUrl } from "@/lib/levels";
 import { useCountdown, useLastMark, useOnline, type RetryWait } from "./use-connection";
 
 /** One shimmer block (design.pen "Skeleton": shimmer grain, 3–8 px radius). Width/height in px or CSS. */
@@ -316,16 +316,14 @@ export function MarketPageSkeleton({ symbol = "", wait }: { symbol?: string; wai
   const balance = useBalance(wallet.status === "connected" ? (wallet.account?.address ?? null) : null).data?.balance ?? null;
   const online = useOnline();
   const name = ASSET_NAMES[symbol];
-  const down = search.get("d") === "down";
-  const u = Number(search.get("u"));
-  const l = Number(search.get("l"));
-  const s = Number(search.get("s"));
-  const stake = s >= 5 && s <= 100 ? s : 10;
-  // The URL's prices, else the default pair the live ticket opens with (headlineLevels of the last mark this
-  // browser saw), so the question and Target/Floor stay filled like 13; only chance and payout shimmer.
+  const down = directionFromUrl(search.get("d")) === "down";
+  const stake = stakeFromUrl(search.get("s"), 5, 100, 10);
+  // The URL's prices (when plausible: finite, positive, within the allowed band), else the default pair
+  // the live ticket opens with (headlineLevels of the last mark this browser saw), so the question and
+  // Target/Floor stay filled like 13; only chance and payout shimmer.
   const lastMark = useLastMark(symbol);
-  const fallback = !(u > 0 && l > 0 && u > l) && lastMark !== null ? headlineLevels(lastMark) : null;
-  const pair = u > 0 && l > 0 && u > l ? { upper: u, lower: l } : fallback;
+  const fromUrl = plausibleUrlLevels(search.get("u"), search.get("l"));
+  const pair = fromUrl ?? (lastMark !== null ? headlineLevels(lastMark) : null);
   const levels = pair ? { target: down ? pair.lower : pair.upper, stop: down ? pair.upper : pair.lower, ...pair } : null;
   const stopName = down ? "Ceiling" : "Floor";
   const kept = levels ? (

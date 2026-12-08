@@ -5,6 +5,7 @@
  * <repo>/.data/pglite in dev, in memory under vitest), migrated on first use. Nothing connects at
  * import time. Configuration problems surface as a 503 NOT_CONFIGURED with the operator-facing
  * reason (outside production) instead of an anonymous 500.
+ * A demo-only deploy (no DATABASE_URL, real bets off) never gets here: see dbMode() in ./db-mode.ts.
  */
 import { DbConfigError, getRepository, resolveDbConfig, type EnvSource, type Repository } from "@before/db";
 import { ApiError } from "./http";

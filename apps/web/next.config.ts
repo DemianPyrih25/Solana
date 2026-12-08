@@ -44,6 +44,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // The app never uses next/image (art is plain <img>/CSS from public/); switching the optimizer off
+  // makes /_next/image a 404 instead of an open resize endpoint (CPU per width × quality × URL).
+  images: { unoptimized: true },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -41,7 +41,7 @@ describe("price path service", () => {
     const to = NOW_S - 3600;
     const r = await svc.path("SOL", from, to, 1500);
     expect(r.timeframe).toBe("1m");
-    expect(calls).toEqual([{ timeframe: "1m", limit: 121, endTime: to * 1000 }]);
+    expect(calls).toEqual([{ timeframe: "1m", limit: 121, endTime: Math.floor(to / 60) * 60 * 1000 }]);
     // Closes at their close time, inside the window's candles only, oldest first.
     expect(r.points[0]!.time).toBe(Math.floor(from / 60) * 60 + 60);
     expect(r.points.every((p, i) => i === 0 || p.time > r.points[i - 1]!.time)).toBe(true);
@@ -89,7 +89,7 @@ describe("GET /api/markets/:symbol/path", () => {
     setup();
     const res = await pathGET(get(`from=${NOW_S - 7200}&to=${NOW_S - 3600}&max=100`), params("sol"));
     expect(res.status).toBe(200);
-    expect(res.headers.get("cache-control")).toBe("public, max-age=3600");
+    expect(res.headers.get("cache-control")).toBe("public, max-age=3600, s-maxage=21600");
     const body = (await res.json()) as PricePathResponse;
     expect(body).toMatchObject({ symbol: "SOL", timeframe: "1m", frameSec: 60 });
     expect(body.points.length).toBeLessThanOrEqual(100);
@@ -100,7 +100,7 @@ describe("GET /api/markets/:symbol/path", () => {
     const { calls } = setup();
     const res = await pathGET(get("last=10800&max=360"), params("SOL"));
     expect(res.status).toBe(200);
-    expect(res.headers.get("cache-control")).toBe("public, max-age=15");
+    expect(res.headers.get("cache-control")).toBe("public, max-age=15, s-maxage=15");
     expect(calls[0]).toMatchObject({ timeframe: "1m", limit: 181 });
   });
 

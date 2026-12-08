@@ -6,6 +6,7 @@ import { Lock } from "@/components/proof/icons";
 import { Art } from "@/components/ui/Art";
 import { Nums } from "@/components/ui/Nums";
 import { getDeps } from "@/server/deps";
+import { leaderboardBets } from "@/server/public-bets";
 import { buildBoard, isPeriod, PERIODS, sampleBoard, type PeriodId } from "./board";
 import { Podium } from "./_components/Podium";
 import { PodiumImage } from "./_components/PodiumImage";
@@ -29,7 +30,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
   const wantSample = process.env.NODE_ENV !== "production" && sp["sample"] === "1";
   const deps = getDeps();
   const now = deps.now();
-  const bets = wantSample ? [] : await deps.store.listBets({ onChainOnly: true, includeCanary: false, limit: 5000 });
+  const bets = wantSample ? [] : await leaderboardBets(deps.store, deps.now);
   const real = buildBoard(bets, period, now);
   // Real server data only (user fixes #5, #8): until the first real bet settles the podium shows
   // open seats and the table its empty row; the labelled example board is the dev ?sample=1 preview.

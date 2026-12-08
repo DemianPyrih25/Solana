@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chance, constrainLevel, distances, headlineLevels, levelIssues, matchPreset, PRESETS, presetLevels, sameDistanceHref, sameDistanceLevels, snap } from "./levels";
+import { chance, constrainLevel, directionFromUrl, distances, headlineLevels, levelIssues, levelsFromUrl, plausibleUrlLevels, stakeFromUrl, matchPreset, PRESETS, presetLevels, sameDistanceHref, sameDistanceLevels, snap } from "./levels";
 
 describe("chance (PLAN §4.2)", () => {
   it("is (P0 − L)/(U − L) up first and the complement down first", () => {
@@ -105,5 +105,45 @@ describe("sameDistanceHref (Bet again link)", () => {
   it("never sends the old levels when today's price or the entry is unknown", () => {
     expect(sameDistanceHref(bet, undefined, 0.01, 10)).toBe("/m/SOL?d=up&s=10");
     expect(sameDistanceHref({ ...bet, entryPrice: null }, 64.2, 0.01, 12.4)).toBe("/m/SOL?d=up&s=12");
+  });
+});
+
+describe("URL state (?u=&l=&d=&s=)", () => {
+  it("levelsFromUrl: only finite levels that straddle the mark and pass levelIssues", () => {
+    expect(levelsFromUrl("70", "58", "SOL", 62, 0.01)).toEqual({ upper: 70, lower: 58 });
+    expect(levelsFromUrl("70.004", "58.001", "SOL", 62, 0.01)).toEqual({ upper: 70, lower: 58 });
+    for (const [u, l] of [
+      ["Infinity", "1e-300"],
+      ["70", "1e-300"],
+      ["NaN", "58"],
+      ["", "58"],
+      [null, "58"],
+      ["70", "0"],
+      ["70", "-5"],
+      ["60", "58"], // upper below the mark
+      ["70", "63"], // lower above the mark
+      ["62.1", "58"], // too close (< 0.5 %)
+      ["100", "58"], // too far (> 50 %)
+      ["1e308", "58"],
+    ] as const) {
+      expect(levelsFromUrl(u, l, "SOL", 62, 0.01), `${u} ${l}`).toBeNull();
+    }
+    expect(levelsFromUrl("70", "58", "SOL", Number.NaN, 0.01)).toBeNull();
+  });
+
+  it("plausibleUrlLevels: finite, ordered, within the band's widest ratio", () => {
+    expect(plausibleUrlLevels("70", "58")).toEqual({ upper: 70, lower: 58 });
+    expect(plausibleUrlLevels("Infinity", "1e-300")).toBeNull();
+    expect(plausibleUrlLevels("70", "1e-300")).toBeNull();
+    expect(plausibleUrlLevels("58", "70")).toBeNull();
+    expect(plausibleUrlLevels("abc", "58")).toBeNull();
+  });
+
+  it("stakeFromUrl and directionFromUrl", () => {
+    expect(stakeFromUrl("25", 5, 100, 10)).toBe(25);
+    expect(stakeFromUrl("12.345", 5, 100, 10)).toBe(12.35);
+    for (const s of ["Infinity", "NaN", "", null, "4.99", "101", "1e9", "-1"]) expect(stakeFromUrl(s, 5, 100, 10), String(s)).toBe(10);
+    expect(directionFromUrl("down")).toBe("down");
+    for (const d of ["up", "DOWN", "", null, "sideways"]) expect(directionFromUrl(d)).toBe("up");
   });
 });

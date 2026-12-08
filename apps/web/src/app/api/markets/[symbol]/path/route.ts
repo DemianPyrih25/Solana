@@ -6,10 +6,12 @@
  *   &max=<2..1500>               downsample (thumbnails ask for 64); default 1500
  *
  * The timeframe is the finest that keeps the window at or under 1,500 candles (1m up to ~25 h).
- * Read-only: one GET /v1/candles per window on a cache miss (see server/price-path.ts).
+ * Read-only: one GET /v1/candles per window on a cache miss (see server/price-path.ts; windows are
+ * keyed by their candles, so seconds inside the same candle share one entry). Per-IP rate limited.
  */
 import { z } from "zod";
 import { getDeps } from "@/server/deps";
+import { requireRateLimit } from "@/server/guards";
 import { ApiError, handle, json } from "@/server/http";
 import { assertMvpSymbol } from "@/server/markets";
 import { pricePathService } from "@/server/price-path";
@@ -24,6 +26,8 @@ const query = z.object({
 });
 
 export const GET = handle(async (request: Request, ctx: { params: Promise<{ symbol: string }> }) => {
+  const deps = getDeps();
+  requireRateLimit(request, deps.readLimiter, "path");
   const symbol = assertMvpSymbol((await ctx.params).symbol);
   const sp = new URL(request.url).searchParams;
   const q = query.parse({
@@ -32,7 +36,6 @@ export const GET = handle(async (request: Request, ctx: { params: Promise<{ symb
     last: sp.get("last") ?? undefined,
     max: sp.get("max") ?? undefined,
   });
-  const deps = getDeps();
   const nowSec = Math.floor(deps.now() / 1000);
   let from: number;
   let to: number;
@@ -59,5 +62,5 @@ export const GET = handle(async (request: Request, ctx: { params: Promise<{ symb
     to: r.to,
     points: r.points.map((p) => [p.time, p.price] as const),
   };
-  return json(body, { headers: { "cache-control": live ? "public, max-age=15" : "public, max-age=3600" } });
+  return json(body, { headers: { "cache-control": live ? "public, max-age=15, s-maxage=15" : "public, max-age=3600, s-maxage=21600" } });
 });

@@ -20,7 +20,7 @@ All of the code in PLAN §2 steps 3, 5, 6, 7 and 9 is built and tested **offline
 | Security review | 7 issues fixed (forged signatures, memo spoofing, builder-reply program check, geo-header bypass, rate limits, …). One open item, see §6 |
 | Dry run without signing (`apps/web/src/server/bets/dryrun.test.ts`) | Quote → `POST /api/bets` → unsigned tx: 1 signer (the user, who also pays the fee), only allow-listed programs, memo `before:v1:<id>`, 926 bytes, CU limit 969,038 (matches the live Phoenix simulation). Reconcile to WON / LOST_STOP / CASHED_OUT within 1¢ on **constructed** fixtures |
 | `tools/` | Phase 0 spike CLI (T1–T9) and ALT creation; dry run by default, double YES before every signature |
-| Deployment config | `apps/web/vercel.json` (1-minute cron), `apps/web/vercel.hobby.json` (no cron), root `.vercelignore` (keeps `.env*` and design files out of the upload). See §3 |
+| Deployment config | `apps/web/vercel.json` (Hobby plan: no cron; same as `apps/web/vercel.hobby.json`), root `.vercelignore` (keeps `.env*` and design files out of the upload). See §3 |
 | Docs | README (judges first), this file, `submission/` (video script + shot list, demo checklist, form answers draft, risk and compliance notes) |
 
 **Not built (MVP cut, stated in the README):** in-app withdraw to wallet (users withdraw on Phoenix; the $0.50 fee is shown everywhere), Flight onboarding paid by Before (the web app uses API onboarding: one extra signature on the first visit; `FLIGHT_ONBOARDING=1` has no effect because no Flight onboarder is wired in), path B in the web app (`BET_PATH` accepts only A or C), Solana Actions, World ID, leaderboard, WebSocket worker.
@@ -45,11 +45,32 @@ Final run, 2026-12-07 ~02:10 UTC (Windows 11, Node 24, pnpm 10).
 
 | File | Purpose |
 |---|---|
-| `apps/web/vercel.json` | `framework: nextjs` and a cron `* * * * *` → `GET /api/cron/reconcile`. Vercel sends `Authorization: Bearer $CRON_SECRET` when `CRON_SECRET` is set; the route compares it in constant time. Crons run on production deployments only |
-| `apps/web/vercel.hobby.json` | Same without the cron. **Vercel Hobby only allows daily crons and refuses a deployment with a per-minute schedule.** On Hobby: copy this file over `vercel.json` before deploying and use the external scheduler below |
+| `apps/web/vercel.json` | **Currently the Hobby config** (copied from `vercel.hobby.json` for the hackathon deploy): `framework: nextjs`, no cron. **Vercel Hobby only allows daily crons and refuses a deployment with a per-minute schedule.** On Pro, with a database and real bets on, add the 1-minute cron back: `"crons": [{ "path": "/api/cron/reconcile", "schedule": "* * * * *" }]`. Vercel then sends `Authorization: Bearer $CRON_SECRET` (when `CRON_SECRET` is set); the route compares it in constant time. Crons run on production deployments only |
+| `apps/web/vercel.hobby.json` | `framework: nextjs`, no cron (identical to `vercel.json` today). With a database on Hobby, use the external scheduler below |
 | `.vercelignore` (repo root) | Stops the CLI from uploading `.env*`, `.data/`, `node_modules`, `.next` and the design files. Root `shaders/` must stay: `apps/web` copies it at build time |
 
 **Cron on Hobby (external scheduler).** At https://cron-job.org (free, 1-minute interval): URL `https://<your-domain>/api/cron/reconcile`, method GET, header `Authorization: Bearer <CRON_SECRET>`, every minute. Acceptance: its history shows HTTP 200. Without any cron, bets still settle when someone opens My Bets or `/proof` (reconcile on read), but alerts and the watchdog run only on reads.
+
+### Hackathon deploy without a database (demo-only)
+
+The app builds and runs on Vercel **without `DATABASE_URL`** as long as real bets are off (`NEXT_PUBLIC_REAL_BETS` unset). One switch decides it, `dbMode()` in `apps/web/src/server/db-mode.ts`:
+
+| Condition | `dbMode()` |
+|---|---|
+| `DATABASE_URL` set | `postgres` |
+| no `DATABASE_URL`, real bets off, and `VERCEL` set or `NODE_ENV=production` (incl. a local `next start`) | **`off`** |
+| anything else (local `pnpm dev`, tests) | `pglite` (embedded store under `.data/pglite`, unchanged) |
+
+In `off` mode nothing opens a database (no Postgres connection, no PGlite) and:
+
+- Markets, candles, price paths and `POST /api/quote` work as always; quotes stay in memory for their 15 s TTL (same numbers, no persistence).
+- `/api/proof` → no bets, `/api/proof/exists` → `{realBets:false}`, `/api/feed` → no items, `/api/stats` → zeros, `/leaderboard` → open seats and "No players ranked yet": the normal empty states.
+- `/b/<code>` → not-found page, `/api/share/<code>` → `404`, `/api/og/<code>` → the generic card (no shared bets exist).
+- `POST /api/events` → `202 {accepted:0}` (validated, dropped).
+- Real-bet routes (`POST /api/bets`, `/api/bets/:id/submit`, `/api/bets/:id/close`, `/api/me/bets`, `/api/me/balance`, `GET`/`POST /api/attest`, `POST /api/onboard`) → `503 {"error":{"code":"REAL_BETS_DISABLED"}}`; the UI cannot reach them while real bets are off.
+- `GET /api/cron/reconcile` → `200 {"ok":true,"skipped":"no database"}` (still `401` on a wrong secret when `CRON_SECRET` is set). No cron is configured (`vercel.json` is the Hobby config).
+
+For this deploy set **only** the optional `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_SUPPORT_URL` (and the optional footer links `NEXT_PUBLIC_X_URL` / `NEXT_PUBLIC_TELEGRAM_URL` / `NEXT_PUBLIC_GITHUB_URL` / `NEXT_PUBLIC_DISCORD_URL`). Do **not** set `DATABASE_URL`, `NEXT_PUBLIC_REAL_BETS`, `GEO_ALLOW_UNKNOWN` or anything in the "must not be set" rows below. Turning real bets on later needs `DATABASE_URL` (plus the "required for bets" rows): with `NEXT_PUBLIC_REAL_BETS=1` and no `DATABASE_URL` the db client refuses on Vercel with a clear `503 NOT_CONFIGURED`.
 
 ### Project settings (one time, Vercel dashboard → Project → Settings)
 
@@ -60,24 +81,25 @@ Final run, 2026-12-07 ~02:10 UTC (Windows 11, Node 24, pnpm 10).
 
 ### Environment variables
 
-Set them with `pnpm dlx vercel@latest env add <NAME> production` (or in the dashboard). `NEXT_PUBLIC_*` values are inlined at build time: redeploy after changing them.
+Set them with `pnpm dlx vercel@latest env add <NAME> production` (or in the dashboard). `NEXT_PUBLIC_*` values are inlined at build time: redeploy after changing them. "Production" below means the full deploy with real bets; the demo-only column is the hackathon deploy above.
 
 | Variable | Production | What / where it comes from |
 |---|---|---|
-| `DATABASE_URL` | **Required** | Supabase → Connect → **Transaction pooler** URI (port 6543). The client already uses `prepare: false`. Without it the app refuses to start on Vercel |
+| `DATABASE_URL` | **Required for real bets** (demo-only: **leave unset**) | Supabase → Connect → **Transaction pooler** URI (port 6543). The client already uses `prepare: false`. Unset with real bets off = `dbMode()` `off` (no database, see above); unset with `NEXT_PUBLIC_REAL_BETS=1` = the db client refuses on Vercel (`503 NOT_CONFIGURED`) |
+| `NEXT_PUBLIC_REAL_BETS` | Set `1` only with a database (demo-only: **leave unset**) | Real-bet switch (`src/lib/session/real-bets.ts`); also keeps `dbMode()` on |
 | `DB_POOL_MAX` | Recommended `1` | Connections per serverless instance (default 5) |
 | `DB_AUTO_MIGRATE` | Leave empty | Run `db:migrate` yourself (§4 R5) |
 | `FLIGHT_BUILDER_AUTHORITY` | **Required for bets** | Public key of the builder wallet registered at Flight. Without it `POST /api/bets` returns `503 NOT_CONFIGURED` |
 | `HELIUS_RPC_URL` | **Required for bets** | Helius dashboard → mainnet RPC URL (contains the API key; server only). Without it the public mainnet RPC is used, which is rate-limited and not fit for sending |
 | `ORBITFLARE_RPC_URL` | Optional | Used only when Helius is not set |
 | `SOLANA_RPC_URL` | Optional | Explicit RPC; Helius wins if both are set |
-| `CRON_SECRET` | **Required** | Random string, e.g. `openssl rand -hex 32`. Without it the cron route answers 503 |
+| `CRON_SECRET` | **Required with a database** (demo-only: optional, no cron) | Random string, e.g. `openssl rand -hex 32`. With a database and no secret the cron route answers 503; in `dbMode()` `off` it answers 200 skipped (secret still checked when set) |
 | `BEFORE_ALT_ADDRESS` | **Required for one-tx bets from zero balance** | Printed by `pnpm --filter @before/tools alt --live` (§4 R4.4) |
 | `BET_PATH` | Set after Phase 0 | `A` (default: deposit inside the bet tx) or `C` (separate one-time funding tx). Path B is not supported by the web app. (The tools and `packages/phoenix` read `BEFORE_OPEN_PATH`; set both to the same letter) |
 | `PHOENIX_SIDE_STYLE` | Set after T2 | `buysell` (default) or `bidask`, whichever spelling T2 accepted |
 | `CANARY_WALLETS` | Set for seed bets | Comma-separated operator wallet public keys allowed to use close levels (D13) |
-| `NEXT_PUBLIC_SITE_URL` | **Required** | e.g. `https://before.vercel.app`; used for share and OG URLs |
-| `NEXT_PUBLIC_SUPPORT_URL` | **Required** | Telegram/Discord invite or `mailto:` (PLAN Q-T3). Empty = links go to `/faq#support` |
+| `NEXT_PUBLIC_SITE_URL` | **Required** (demo-only: recommended) | e.g. `https://before.vercel.app`; used for share and OG URLs |
+| `NEXT_PUBLIC_SUPPORT_URL` | **Required** (demo-only: recommended) | Telegram/Discord invite or `mailto:` (PLAN Q-T3). Empty = links go to `/faq#support` |
 | `GEO_HEADER_SOURCE` | Leave empty | Defaults to `vercel` on Vercel. Set `cloudflare` only if Cloudflare proxies in front of Vercel |
 | `GEO_ALLOW_UNKNOWN` | **Leave empty** | Production default blocks visitors without a geo header |
 | `FALLBACK_CU_PRICE` | Optional | Priority fee in µlamports/CU when Helius has no estimate (default 50000) |

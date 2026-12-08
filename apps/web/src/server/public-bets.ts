@@ -13,6 +13,7 @@ import type { FeedItem, FeedResponse, MarketSymbol, ProofBet, ProofResponse } fr
 import { solscanTx } from "@/lib/bet-status";
 import type { BetRecord, BetStatus } from "./bets/model";
 import type { BetStore } from "./bets/store";
+import { TtlCache } from "./cache";
 
 const has = (list: readonly string[], s: BetStatus) => list.includes(s);
 const price = (ticks: number, tickUsd: number) => fromTicks(ticks, tickUsd);
@@ -100,4 +101,21 @@ export async function loadProof(store: BetStore, o: PublicListOptions & { limit?
     (a, b) => (b.openedAt ?? b.createdAt).getTime() - (a.openedAt ?? a.createdAt).getTime(),
   );
   return { bets: sorted.map(toProofBet), counts: proofCounts(confirmed), updatedAt: new Date(o.now).toISOString() };
+}
+
+/** Most bets one public read loads (/leaderboard, /api/stats): bounded work per request. */
+export const PUBLIC_READ_LIMIT = 5000;
+/** The leaderboard's bet list is shared by every view for this long (one store read, many visitors). */
+export const BOARD_CACHE_MS = 15_000;
+
+const boardCaches = new WeakMap<BetStore, TtlCache<BetRecord[]>>();
+
+/** /leaderboard: real on-chain bets (canaries excluded), at most PUBLIC_READ_LIMIT, cached BOARD_CACHE_MS per store. */
+export function leaderboardBets(store: BetStore, now: () => number): Promise<BetRecord[]> {
+  let cache = boardCaches.get(store);
+  if (!cache) {
+    cache = new TtlCache<BetRecord[]>(now, 4);
+    boardCaches.set(store, cache);
+  }
+  return cache.getOrLoad("board", BOARD_CACHE_MS, () => store.listBets({ onChainOnly: true, includeCanary: false, limit: PUBLIC_READ_LIMIT }));
 }

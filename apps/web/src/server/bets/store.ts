@@ -35,7 +35,8 @@ export interface BetListQuery {
 }
 
 export interface BetStore {
-  readonly kind: "memory" | "postgres" | "pglite";
+  /** "off": no database (dbMode "off", ../db-mode.ts): empty reads, refused writes. */
+  readonly kind: "memory" | "postgres" | "pglite" | "off";
 
   insertQuote(q: BetQuoteRecord): Promise<void>;
   getQuote(id: string): Promise<BetQuoteRecord | null>;

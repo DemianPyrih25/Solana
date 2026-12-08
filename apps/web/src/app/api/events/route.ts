@@ -1,6 +1,7 @@
 /**
  * POST /api/events: analytics events from the UI (PLAN §12). One event or {events: [...]} (≤ 25).
  * Allow-listed names only; no geo gate (simulation-mode visitors are counted too). Rate-limited.
+ * Without a database (dbMode "off") events are validated and dropped: 202 {accepted: 0}.
  */
 import { eventsBodySchema } from "@/server/analytics";
 import { getDeps } from "@/server/deps";

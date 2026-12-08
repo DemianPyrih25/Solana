@@ -72,7 +72,7 @@ function setup(env: Record<string, string> = {}) {
   setDepsForTesting({
     phoenix: createFixtureReader(fx),
     now: () => now,
-    env: readServerEnv({ NODE_ENV: "test", CRON_SECRET: "s3cret", FLIGHT_BUILDER_AUTHORITY: BUILDER, ...env }),
+    env: readServerEnv({ NODE_ENV: "test", NEXT_PUBLIC_REAL_BETS: "1", CRON_SECRET: "s3cret", FLIGHT_BUILDER_AUTHORITY: BUILDER, ...env }),
     store,
     rpc,
     trading,
@@ -595,25 +595,25 @@ describe("public: /api/proof, /api/feed, /api/stats, /api/events", () => {
     setup({ CANARY_WALLETS: "" });
     const { built } = await placeAndConfirm();
     await build(await quote({ symbol: "ETH", upper: 1500, lower: 1380 })); // PENDING: not real yet
-    let feed = await read<FeedResponse>(await feedGET(), 200);
+    let feed = await read<FeedResponse>(await feedGET(new Request("http://localhost/api/feed")), 200);
     expect(feed.items).toEqual([]); // < 10 s old
     now += 11_000;
-    feed = await read<FeedResponse>(await feedGET(), 200);
+    feed = await read<FeedResponse>(await feedGET(new Request("http://localhost/api/feed")), 200);
     expect(feed.items).toHaveLength(1);
     expect(feed.items[0]).toMatchObject({ code: built.code, stakeBucket: "$5–10", isCanary: false });
     expect(feed.items[0]!.wallet).toMatch(/^.{4}….{4}$/);
-    const proof = await read<ProofResponse>(await proofGET(), 200);
+    const proof = await read<ProofResponse>(await proofGET(new Request("http://localhost/api/proof")), 200);
     expect(proof.bets).toHaveLength(1);
     expect(proof.bets[0]!.openUrl).toMatch(/^https:\/\/solscan\.io\/tx\//);
     expect(proof.counts).toMatchObject({ total: 1, open: 1, distinctWallets: 1, canary: 0 });
-    const stats = await read<StatsResponse>(await statsGET(), 200);
+    const stats = await read<StatsResponse>(await statsGET(new Request("http://localhost/api/stats")), 200);
     expect(stats).toMatchObject({ realBets: 1, distinctWallets: 1, liquidations: 0, open: 1 });
   });
 
   it("canary bets are flagged and excluded from the real counts", async () => {
     setup({ CANARY_WALLETS: wallet.address });
     await placeAndConfirm();
-    const proof = await read<ProofResponse>(await proofGET(), 200);
+    const proof = await read<ProofResponse>(await proofGET(new Request("http://localhost/api/proof")), 200);
     expect(proof.bets[0]!.isCanary).toBe(true);
     expect(proof.counts).toMatchObject({ canary: 1, distinctWallets: 0 });
   });

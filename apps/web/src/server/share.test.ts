@@ -194,7 +194,7 @@ describe("/stats daily series", () => {
 
   it("GET /api/stats adds the daily field", async () => {
     await store.insertBet(bet());
-    const body = (await (await statsGET()).json()) as StatsResponse;
+    const body = (await (await statsGET(new Request("http://localhost/api/stats"))).json()) as StatsResponse;
     expect(body.daily).toHaveLength(14);
     expect(body.daily!.at(-1)!.bets).toBe(1);
     expect(body.realBets).toBe(1);

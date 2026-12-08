@@ -15,6 +15,8 @@ export type ApiErrorCode =
   | "LEVELS_CROSSED"
   | "NOT_IMPLEMENTED"
   | "NOT_CONFIGURED"
+  /** No database on this deploy (dbMode "off"): the real-bet routes are switched off. */
+  | "REAL_BETS_DISABLED"
   | "UPSTREAM_UNAVAILABLE"
   | "INTERNAL"
   // Bet lifecycle (POST /api/bets, /submit, /close, /onboard, /attest)

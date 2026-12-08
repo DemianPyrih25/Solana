@@ -40,7 +40,7 @@ function setup(fx: FixtureOptions = {}, env: Record<string, string> = {}, limite
   deps = setDepsForTesting({
     phoenix: createFixtureReader(fx),
     now: () => now,
-    env: readServerEnv({ NODE_ENV: "test", CANARY_WALLETS: `${CANARY}, other`, CRON_SECRET: "s3cret", ...env }),
+    env: readServerEnv({ NODE_ENV: "test", NEXT_PUBLIC_REAL_BETS: "1", CANARY_WALLETS: `${CANARY}, other`, CRON_SECRET: "s3cret", ...env }),
     ...(limiter ? { quoteLimiter: limiter } : {}),
     ...(actionLimiter ? { actionLimiter } : {}),
   });
@@ -106,7 +106,7 @@ describe("GET /api/markets/:symbol/candles", () => {
     const [a, b] = body.candles;
     expect(b!.time - a!.time).toBe(3600);
     expect(a!.time).toBeLessThan(1e11);
-    expect(res.headers.get("cache-control")).toBe("public, max-age=5");
+    expect(res.headers.get("cache-control")).toBe("public, max-age=5, s-maxage=5");
   });
 
   it("pages back with before=<unix s>: older candles only, then an empty list", async () => {
@@ -117,7 +117,7 @@ describe("GET /api/markets/:symbol/candles", () => {
     expect(page.candles).toHaveLength(30);
     expect(page.candles.at(-1)!.time).toBe(first - 3600);
     expect(page.candles.every((c) => c.time < first)).toBe(true);
-    expect(res.headers.get("cache-control")).toBe("public, max-age=300");
+    expect(res.headers.get("cache-control")).toBe("public, max-age=300, s-maxage=3600");
     const none = await read<CandlesResponse>(await candlesGET(get("/markets/SOL/candles?timeframe=1h&before=1000"), params({ symbol: "SOL" })), 200);
     expect(none.candles).toEqual([]);
     await read(await candlesGET(get("/markets/SOL/candles?before=abc"), params({ symbol: "SOL" })), 400);
@@ -256,11 +256,11 @@ describe("GET /api/geo", () => {
 
 describe("GET /api/feed and /api/proof (empty, final shape)", () => {
   it("feed", async () => {
-    const f = await read<FeedResponse>(await feedGET(), 200);
+    const f = await read<FeedResponse>(await feedGET(new Request("http://localhost/api/feed")), 200);
     expect(f).toEqual({ items: [], delaySeconds: 10, updatedAt: new Date(FIXTURE_NOW_MS).toISOString() });
   });
   it("proof", async () => {
-    const p = await read<ProofResponse>(await proofGET(), 200);
+    const p = await read<ProofResponse>(await proofGET(new Request("http://localhost/api/proof")), 200);
     expect(p.bets).toEqual([]);
     expect(p.counts).toMatchObject({ total: 0, distinctSettledWallets: 0, liquidated: 0 });
   });

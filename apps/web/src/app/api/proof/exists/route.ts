@@ -6,11 +6,13 @@
  */
 import { proofBets } from "@/server/bets/views";
 import { getDeps } from "@/server/deps";
+import { requireRateLimit } from "@/server/guards";
 import { handle, json } from "@/server/http";
 import type { ProofExistsResponse } from "@/lib/hooks/use-real-bets-exist";
 
-export const GET = handle(async () => {
+export const GET = handle(async (request: Request) => {
+  requireRateLimit(request, getDeps().readLimiter, "proof-exists");
   const bets = await getDeps().store.listBets({ onChainOnly: true, includeCanary: true, includeDemo: false, limit: 50 });
   const body: ProofExistsResponse = { realBets: proofBets(bets).length > 0 };
-  return json(body, { headers: { "cache-control": "public, max-age=30" } });
+  return json(body, { headers: { "cache-control": "public, max-age=30, s-maxage=30" } });
 });

@@ -6,10 +6,12 @@ import { ACTION_RATE_LIMIT, QUOTE_RATE_LIMIT, READ_RATE_LIMIT } from "./config";
 import { readServerEnv, type ServerEnv } from "./env";
 import { createMarketService, type MarketService } from "./markets";
 import { createHttpPhoenixReader, type PhoenixReader } from "./phoenix/reader";
-import { DbQuoteStore, type QuoteStore } from "./quote-store";
+import { DbQuoteStore, InMemoryQuoteStore, type QuoteStore } from "./quote-store";
 import { createDataAccessor, type DataAccessor } from "./data";
+import { dbMode, realBetsDisabled, type DbMode } from "./db-mode";
 import { RateLimiter } from "./rate-limit";
 import { createDefaultBetStore } from "./bets/store-factory";
+import { OffBetStore } from "./bets/off-store";
 import type { BetStore } from "./bets/store";
 import type { FlightOnboarder } from "./onboard";
 import { createHttpPhoenixTrading, createRiseDepositBuilder, type DepositBuilder, type PhoenixTrading } from "./chain/phoenix-trading";
@@ -22,6 +24,8 @@ export interface ServerDeps {
   phoenix: PhoenixReader;
   markets: MarketService;
   quotes: QuoteStore;
+  /** The database switch (./db-mode.ts). "off" = demo-only deploy: no database is ever opened. */
+  dbMode: DbMode;
   /** @before/db repository (Postgres, or embedded PGlite without DATABASE_URL), opened on first use. */
   data: DataAccessor;
   quoteLimiter: RateLimiter;
@@ -50,6 +54,7 @@ export interface DepsOverrides {
   now?: () => number;
   phoenix?: PhoenixReader;
   quotes?: QuoteStore;
+  dbMode?: DbMode;
   data?: DataAccessor;
   quoteLimiter?: RateLimiter;
   actionLimiter?: RateLimiter;
@@ -66,18 +71,23 @@ export function createDeps(o: DepsOverrides = {}): ServerDeps {
   const env = o.env ?? readServerEnv();
   const now = o.now ?? Date.now;
   const phoenix = o.phoenix ?? createHttpPhoenixReader({ baseUrl: env.phoenixApiBase });
-  const data = o.data ?? createDataAccessor();
+  const mode = o.dbMode ?? dbMode();
+  const off = mode === "off";
+  // dbMode "off": nothing may open a database (no Postgres, no PGlite). Quotes live in memory for
+  // their 15 s TTL (same numbers); bet reads are empty and writes refused (OffBetStore).
+  const data = o.data ?? (off ? () => Promise.reject(realBetsDisabled()) : createDataAccessor());
   return {
     env,
     now,
     phoenix,
     markets: createMarketService(phoenix, now),
-    quotes: o.quotes ?? new DbQuoteStore(data, now),
+    quotes: o.quotes ?? (off ? new InMemoryQuoteStore(now) : new DbQuoteStore(data, now)),
+    dbMode: mode,
     data,
     quoteLimiter: o.quoteLimiter ?? new RateLimiter(QUOTE_RATE_LIMIT.max, QUOTE_RATE_LIMIT.windowMs, now),
     actionLimiter: o.actionLimiter ?? new RateLimiter(ACTION_RATE_LIMIT.max, ACTION_RATE_LIMIT.windowMs, now),
     readLimiter: o.readLimiter ?? new RateLimiter(READ_RATE_LIMIT.max, READ_RATE_LIMIT.windowMs, now),
-    store: o.store ?? createDefaultBetStore(env, now),
+    store: o.store ?? (off ? new OffBetStore() : createDefaultBetStore(env, now)),
     rpc: o.rpc ?? createHttpSolanaRpc({ url: env.rpcUrl }, bytesToBase58),
     trading: o.trading ?? createHttpPhoenixTrading({ baseUrl: env.phoenixApiBase, sideStyle: env.sideStyle }),
     deposits: o.deposits ?? createRiseDepositBuilder({ apiUrl: env.phoenixApiBase, rpcUrl: env.rpcUrl }),
@@ -91,7 +101,13 @@ export function createDeps(o: DepsOverrides = {}): ServerDeps {
 const g = globalThis as typeof globalThis & { __beforeDeps?: ServerDeps };
 
 export function getDeps(): ServerDeps {
-  return (g.__beforeDeps ??= createDeps());
+  if (!g.__beforeDeps) {
+    g.__beforeDeps = createDeps();
+    if (g.__beforeDeps.dbMode === "off") {
+      console.info("[db] off: no DATABASE_URL and real bets disabled; demo-only mode, no database is opened (src/server/db-mode.ts).");
+    }
+  }
+  return g.__beforeDeps;
 }
 
 export function setDepsForTesting(o: DepsOverrides): ServerDeps {

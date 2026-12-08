@@ -4,6 +4,7 @@
  */
 import { z } from "zod";
 import { buildClose, closeSchema } from "@/server/bets/close";
+import { requireDatabase } from "@/server/db-mode";
 import { getDeps } from "@/server/deps";
 import { requireAllowedRegion, requireRateLimit } from "@/server/guards";
 import { handle, json, readJson } from "@/server/http";
@@ -14,6 +15,7 @@ const id = z.string().uuid();
 
 export const POST = handle(async (request: Request, ctx: { params: Promise<{ id: string }> }) => {
   const deps = getDeps();
+  requireDatabase(deps);
   requireAllowedRegion(request, deps.env);
   requireRateLimit(request, deps.actionLimiter, "close");
   const betId = id.parse((await ctx.params).id);
