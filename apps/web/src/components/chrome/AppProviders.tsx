@@ -6,6 +6,7 @@ import { SessionProvider } from "@/lib/session/SessionProvider";
 import { WalletProvider } from "@/lib/wallet/WalletProvider";
 import { BetGateHost } from "../session/BetGateModal";
 import { FastForwardHost } from "../bets/FastForward";
+import { BackForwardScroll } from "./BackForwardScroll";
 
 /**
  * Client-side context for every page: geo (simulation mode), the wallet (wallet-standard
@@ -15,6 +16,7 @@ import { FastForwardHost } from "../bets/FastForward";
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <GeoProvider>
+      <BackForwardScroll />
       <WalletProvider>
         <SessionProvider>
           {children}
