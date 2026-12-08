@@ -18,7 +18,7 @@ import { useRealBetsExist } from "@/lib/hooks/use-real-bets-exist";
 import { BetQuestionText, ExampleBadge } from "./bits";
 import { Download, Link2, SlidersH } from "./icons";
 import { ReplaySimulationButton, useDemoSimulation } from "./FastForward";
-import { PathChart } from "./PathChart";
+import { PaperGrain, PathChart } from "./PathChart";
 import { useSettledPath } from "./use-settled-path";
 
 const solscanTx = (sig: string) => `https://solscan.io/tx/${encodeURIComponent(sig)}`;
@@ -68,9 +68,10 @@ export function BetSettled({ bet, all, suffix, mock, demo = false }: { bet: BetV
       {mock ? <ExampleBadge text="Example data for design review, not a real position" /> : null}
 
       {/* Path hero: the recorded Phoenix mark from entry to close (or the demo's simulated walk), static. */}
-      <section aria-label="How the price settled it" className="relative isolate h-[300px] border-b border-line bg-card md:h-[360px]">
+      <section aria-label="How the price settled it" className="relative isolate h-[300px] overflow-hidden border-b border-line bg-card md:h-[360px]">
+        <PaperGrain />
         <div className="relative mx-auto h-full max-w-[1440px] px-5 md:px-[72px]">
-          {path ? <PathChart {...path} inset={HERO_INSET} className="absolute inset-x-5 bottom-0 top-0 md:inset-x-[72px]" /> : null}
+          {path ? <PathChart {...path} variant="art" inset={HERO_INSET} className="absolute inset-x-5 bottom-0 top-0 md:inset-x-[72px]" /> : null}
           <span className="absolute left-5 top-6 inline-flex items-center gap-2 rounded-full border border-line bg-card px-3 py-1.5 text-[12px] font-medium leading-[15px] text-ink-2 md:left-[72px]">
             <span aria-hidden="true" className={`size-[7px] rounded-full ${lost ? "bg-down" : kind === "cashed" ? "bg-ink-3" : "bg-up"}`} />
             {demo ? `Demo · ${chip}` : chip}
