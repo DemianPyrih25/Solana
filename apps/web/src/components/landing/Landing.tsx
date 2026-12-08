@@ -109,8 +109,11 @@ export function Landing() {
   return (
     <>
       <Splash ready={!markets.loading} />
-      <Hero sol={sol} closes={closes} levels={levels} chart={chart} quote={quote} feed={feed} onRetry={markets.reload} />
-      <LiveTicker markets={list} feed={feed} />
+      {/* Hero + ticker fill exactly the first screen on desktop: the ticker sits on the hero's bottom edge, no band of the next section below it. */}
+      <div className="md:flex md:min-h-svh md:flex-col">
+        <Hero sol={sol} closes={closes} levels={levels} chart={chart} quote={quote} feed={feed} onRetry={markets.reload} />
+        <LiveTicker markets={list} feed={feed} />
+      </div>
       <HowItWorks sol={sol} closes={closes} levels={levels} quote={quote} chart={chart} />
       <FairOdds sol={sol} closes={closes} levels={levels} quote={quote} feed={feed} />
       <MarketsSection markets={list} shared={quote} feed={feed} onRetry={markets.reload} />

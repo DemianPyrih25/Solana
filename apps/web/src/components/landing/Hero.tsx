@@ -259,12 +259,12 @@ function DesktopHero({ sol, closes, levels, chart, quote, feed = "live", onRetry
   };
 
   return (
-    <section ref={heroRef} aria-labelledby="hero-title" className="relative isolate hidden overflow-hidden pb-5 md:block">
+    <section ref={heroRef} aria-labelledby="hero-title" className="relative isolate hidden overflow-hidden pb-5 md:flex md:flex-1 md:flex-col">
       {/* 01b "Page change": the Level Field is shared with /intro and /start (same name there), so its lines slide to the new levels. */}
       <ViewTransition name="level-field" share="level-field" default="none">
         <Grain fill="home.hero" layer uniforms={uniforms} {...(linesOn ? {} : { style: NO_LINES_POSTER })} />
       </ViewTransition>
-      <div className="page pt-[102px]">
+      <div className="page flex w-full flex-1 flex-col pt-[102px]">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
           <div className="flex flex-col">
           <p className={`text-[13px] font-medium leading-[29px] text-ink-2 ${s.rise}`} style={{ "--d": "120ms" } as CSSProperties}>
@@ -299,7 +299,7 @@ function DesktopHero({ sol, closes, levels, chart, quote, feed = "live", onRetry
           </div>
         </div>
 
-        <div ref={stageRef} className="relative mt-10 h-[420px] lg:mt-8 lg:h-[440px]">
+        <div ref={stageRef} className="relative mt-10 h-[420px] lg:mt-8 lg:h-auto lg:min-h-[440px] lg:flex-1">
           <LevelChart
             className="absolute inset-0"
             values={values}
