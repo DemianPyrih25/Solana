@@ -10,7 +10,7 @@
 > | Live app | https://solana-green-pi.vercel.app |
 > | Try the demo | https://solana-green-pi.vercel.app/markets?demo=1 |
 > | Source code | https://github.com/DemianPyrih25/Solana |
-> | 3-minute video | VIDEO_LINK_HERE |
+> | 3-minute video | https://youtu.be/rHWBCRA0WIw |
 >
 > In the US, Canada, the UK or a sanctioned region you will also see a **simulation mode** banner (live quotes, no transaction). This follows Phoenix's Terms of Service (§2.2), see [Compliance](#compliance-and-honest-limits). The demo works everywhere.
 
