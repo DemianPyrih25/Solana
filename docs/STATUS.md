@@ -56,7 +56,7 @@ Final run, 2026-12-07 ~02:10 UTC (Windows 11, Node 24, pnpm 10).
 - **Root Directory:** `apps/web`. Keep "Include files outside the root directory in the Build Step" **on** (the workspace packages and `design/shaders/` live outside it).
 - **Framework:** Next.js. Build and install commands: defaults (pnpm is detected from `pnpm-lock.yaml` at the repo root).
 - **Node.js version:** 24.x.
-- The repository is not a git repo, so deploy with the CLI from the **repo root**: `pnpm dlx vercel@latest deploy --prod`.
+- Deploy either by importing the private GitHub repo in the Vercel dashboard (Add New → Project → Import, Root Directory `apps/web`), or with the CLI from the **repo root**: `pnpm dlx vercel@latest deploy --prod`.
 
 ### Environment variables
 
