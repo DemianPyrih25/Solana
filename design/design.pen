@@ -347,7 +347,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "generated.png",
+                        "url": "images/painting-peak-valley.png",
                         "mode": "cover",
                         "transform": [
                           1.0638,
@@ -4966,7 +4966,7 @@
                   "fill": {
                     "type": "image",
                     "enabled": true,
-                    "url": "generated-1.png",
+                    "url": "images/painting-share-valley.png",
                     "mode": "cover"
                   },
                   "cornerRadius": 8,
@@ -5345,7 +5345,7 @@
                   "fill": {
                     "type": "image",
                     "enabled": true,
-                    "url": "generated.png",
+                    "url": "images/painting-peak-valley.png",
                     "mode": "cover",
                     "transform": [
                       1.0638,
@@ -5799,7 +5799,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "generated-1.png",
+                "url": "images/painting-share-valley.png",
                 "mode": "cover"
               }
             },
@@ -5812,7 +5812,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "generated.png",
+                "url": "images/painting-peak-valley.png",
                 "mode": "cover"
               }
             }
@@ -6289,7 +6289,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated.png",
+                            "url": "images/painting-peak-valley.png",
                             "mode": "cover",
                             "transform": [
                               1.0638,
@@ -6459,7 +6459,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated.png",
+                            "url": "images/painting-peak-valley.png",
                             "mode": "cover",
                             "transform": [
                               1.0638,
@@ -6981,7 +6981,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "generated.png",
+                "url": "images/painting-peak-valley.png",
                 "mode": "cover",
                 "transform": [
                   1.0638,
@@ -7524,7 +7524,7 @@
                   "fill": {
                     "type": "image",
                     "enabled": true,
-                    "url": "generated.png",
+                    "url": "images/painting-peak-valley.png",
                     "mode": "cover",
                     "transform": [
                       1.0638,
@@ -11476,7 +11476,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "generated.png",
+                        "url": "images/painting-peak-valley.png",
                         "mode": "cover",
                         "transform": [
                           1.0638,
@@ -15428,7 +15428,7 @@
                         {
                           "type": "image",
                           "enabled": true,
-                          "url": "generated.png",
+                          "url": "images/painting-peak-valley.png",
                           "mode": "cover",
                           "transform": [
                             1.0638,
@@ -16828,7 +16828,7 @@
                   "fill": {
                     "type": "image",
                     "enabled": true,
-                    "url": "generated-2.png",
+                    "url": "images/painting-layer.png",
                     "mode": "cover",
                     "transform": [
                       1,
@@ -18584,7 +18584,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "generated-1.png",
+                "url": "images/painting-share-valley.png",
                 "mode": "cover"
               },
               "width": 1440,
@@ -18990,7 +18990,7 @@
                   "fill": {
                     "type": "image",
                     "enabled": true,
-                    "url": "generated-1.png",
+                    "url": "images/painting-share-valley.png",
                     "mode": "cover",
                     "transform": [
                       1.6,
@@ -24474,7 +24474,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "generated-1.png",
+                        "url": "images/painting-share-valley.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 6
@@ -26722,7 +26722,7 @@
                   "fill": {
                     "type": "image",
                     "enabled": true,
-                    "url": "generated.png",
+                    "url": "images/painting-peak-valley.png",
                     "mode": "cover",
                     "transform": [
                       1.0638,
@@ -28540,7 +28540,7 @@
                   "fill": {
                     "type": "image",
                     "enabled": true,
-                    "url": "generated-2.png",
+                    "url": "images/painting-layer.png",
                     "mode": "cover",
                     "transform": [
                       1,
@@ -34210,7 +34210,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated-1.png",
+                            "url": "images/painting-share-valley.png",
                             "mode": "cover"
                           },
                           "width": 429.3333333333333,
@@ -34497,7 +34497,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated.png",
+                            "url": "images/painting-peak-valley.png",
                             "mode": "cover",
                             "transform": [
                               1.0638,
@@ -34792,7 +34792,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated.png",
+                            "url": "images/painting-peak-valley.png",
                             "mode": "cover",
                             "transform": [
                               1.9,
@@ -38114,7 +38114,7 @@
                   "fill": {
                     "type": "image",
                     "enabled": true,
-                    "url": "generated-1.png",
+                    "url": "images/painting-share-valley.png",
                     "mode": "cover",
                     "transform": [
                       1.8,
@@ -38246,7 +38246,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated-2.png",
+                            "url": "images/painting-layer.png",
                             "mode": "cover",
                             "transform": [
                               2.5,
@@ -38794,7 +38794,7 @@
                                   "fill": {
                                     "type": "image",
                                     "enabled": true,
-                                    "url": "generated-2.png",
+                                    "url": "images/painting-layer.png",
                                     "mode": "cover",
                                     "transform": [
                                       2.857142857142857,
@@ -38829,7 +38829,7 @@
                                   "fill": {
                                     "type": "image",
                                     "enabled": true,
-                                    "url": "generated-2.png",
+                                    "url": "images/painting-layer.png",
                                     "mode": "cover",
                                     "transform": [
                                       2.5,
@@ -38862,7 +38862,7 @@
                                   "fill": {
                                     "type": "image",
                                     "enabled": true,
-                                    "url": "generated-1.png",
+                                    "url": "images/painting-share-valley.png",
                                     "mode": "cover",
                                     "transform": [
                                       4,
@@ -38895,7 +38895,7 @@
                                   "fill": {
                                     "type": "image",
                                     "enabled": true,
-                                    "url": "generated-1.png",
+                                    "url": "images/painting-share-valley.png",
                                     "mode": "cover",
                                     "transform": [
                                       4,
@@ -38928,7 +38928,7 @@
                                   "fill": {
                                     "type": "image",
                                     "enabled": true,
-                                    "url": "generated.png",
+                                    "url": "images/painting-peak-valley.png",
                                     "mode": "cover",
                                     "transform": [
                                       5,
@@ -38961,7 +38961,7 @@
                                   "fill": {
                                     "type": "image",
                                     "enabled": true,
-                                    "url": "generated-2.png",
+                                    "url": "images/painting-layer.png",
                                     "mode": "cover",
                                     "transform": [
                                       2.2222222222222223,
@@ -39979,7 +39979,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated-1.png",
+                            "url": "images/painting-share-valley.png",
                             "mode": "cover"
                           },
                           "layout": "none",
@@ -40438,7 +40438,7 @@
                   "fill": {
                     "type": "image",
                     "enabled": true,
-                    "url": "generated-2.png",
+                    "url": "images/painting-layer.png",
                     "mode": "cover",
                     "transform": [
                       1,
@@ -46390,7 +46390,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated-4.png",
+                            "url": "images/mock-spheres-plinths.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 8
@@ -46426,7 +46426,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated-5.png",
+                            "url": "images/mock-travertine-steps.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 8
@@ -46462,7 +46462,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated-6.png",
+                            "url": "images/mock-brass-rod.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 8
@@ -46499,7 +46499,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "generated-4.png",
+                        "url": "images/mock-spheres-plinths.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 8,
@@ -46683,7 +46683,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "generated-5.png",
+                        "url": "images/mock-travertine-steps.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 18,
@@ -46898,7 +46898,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated-7.png",
+                            "url": "images/mock-metal-ribbon.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 8
@@ -46934,7 +46934,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated-8.png",
+                            "url": "images/mock-wire-shadow.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 8
@@ -46970,7 +46970,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated-9.png",
+                            "url": "images/mock-etched-glass.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 8
@@ -47007,7 +47007,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "generated-7.png",
+                        "url": "images/mock-metal-ribbon.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 8,
@@ -47191,7 +47191,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "generated-8.png",
+                        "url": "images/mock-wire-shadow.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 18,
@@ -47406,7 +47406,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated-10.png",
+                            "url": "images/mock-felt-paper.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 8
@@ -47442,7 +47442,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated-11.png",
+                            "url": "images/mock-ribbed-glass.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 8
@@ -47478,7 +47478,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated-12.png",
+                            "url": "images/mock-brushed-aluminium.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 8
@@ -47515,7 +47515,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "generated-10.png",
+                        "url": "images/mock-felt-paper.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 8,
@@ -47699,7 +47699,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "generated-11.png",
+                        "url": "images/mock-ribbed-glass.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 18,
@@ -59556,7 +59556,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated-15.png",
+                            "url": "images/grain-connect.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 14,
@@ -59721,7 +59721,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated-14.png",
+                            "url": "images/grain-placed.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 14,
@@ -63635,7 +63635,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "generated-17.png",
+                        "url": "images/grain-share.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 18,
@@ -70708,7 +70708,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated-15.png",
+                            "url": "images/grain-connect.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 16,
@@ -72397,7 +72397,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated-19.png",
+                            "url": "images/grain-keys.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 16,
@@ -73808,7 +73808,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated-20.png",
+                            "url": "images/grain-stake.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 16,
@@ -78203,7 +78203,7 @@
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
-                                "url": "generated-21.png",
+                                "url": "images/grain-ladder.png",
                                 "mode": "cover"
                               }
                             },
@@ -87476,7 +87476,7 @@
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
-                                "url": "generated-14.png",
+                                "url": "images/grain-placed.png",
                                 "mode": "cover"
                               },
                               "cornerRadius": 12,
@@ -88865,7 +88865,7 @@
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
-                                "url": "generated-17.png",
+                                "url": "images/grain-share.png",
                                 "mode": "cover"
                               },
                               "layout": "none",
@@ -93469,7 +93469,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated-13.png",
+                            "url": "images/grain-empty.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 10
@@ -102070,7 +102070,7 @@
                                   "fill": {
                                     "type": "image",
                                     "enabled": true,
-                                    "url": "generated-16.png",
+                                    "url": "images/grain-badge.png",
                                     "mode": "cover"
                                   },
                                   "cornerRadius": 24
@@ -102473,7 +102473,7 @@
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
-                                "url": "generated-16.png",
+                                "url": "images/grain-badge.png",
                                 "mode": "cover"
                               },
                               "cornerRadius": 54,
@@ -102542,7 +102542,7 @@
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
-                                "url": "generated-16.png",
+                                "url": "images/grain-badge.png",
                                 "mode": "cover"
                               },
                               "cornerRadius": 54,
@@ -102612,7 +102612,7 @@
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
-                                "url": "generated-16.png",
+                                "url": "images/grain-badge.png",
                                 "mode": "cover"
                               },
                               "cornerRadius": 54,
@@ -102846,7 +102846,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated-16.png",
+                            "url": "images/grain-badge.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 38
@@ -114105,7 +114105,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated-14.png",
+                            "url": "images/grain-placed.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 12,
@@ -114495,7 +114495,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "generated-17.png",
+                        "url": "images/grain-share.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 8,
@@ -118297,7 +118297,7 @@
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
-                                "url": "generated-13.png",
+                                "url": "images/grain-empty.png",
                                 "mode": "cover"
                               },
                               "cornerRadius": 10,
@@ -118354,7 +118354,7 @@
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
-                                "url": "generated-14.png",
+                                "url": "images/grain-placed.png",
                                 "mode": "cover"
                               },
                               "cornerRadius": 10,
@@ -118411,7 +118411,7 @@
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
-                                "url": "generated-15.png",
+                                "url": "images/grain-connect.png",
                                 "mode": "cover"
                               },
                               "cornerRadius": 10,
@@ -118477,7 +118477,7 @@
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
-                                "url": "generated-16.png",
+                                "url": "images/grain-badge.png",
                                 "mode": "cover"
                               },
                               "cornerRadius": 10,
@@ -118534,7 +118534,7 @@
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
-                                "url": "generated-17.png",
+                                "url": "images/grain-share.png",
                                 "mode": "cover"
                               },
                               "cornerRadius": 10,
@@ -118731,7 +118731,7 @@
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
-                                "url": "generated-19.png",
+                                "url": "images/grain-keys.png",
                                 "mode": "cover"
                               },
                               "cornerRadius": 10,
@@ -118788,7 +118788,7 @@
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
-                                "url": "generated-20.png",
+                                "url": "images/grain-stake.png",
                                 "mode": "cover"
                               },
                               "cornerRadius": 10,
@@ -118845,7 +118845,7 @@
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
-                                "url": "generated-21.png",
+                                "url": "images/grain-ladder.png",
                                 "mode": "cover"
                               },
                               "cornerRadius": 10,
@@ -120493,7 +120493,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated-17.png",
+                            "url": "images/grain-share.png",
                             "mode": "cover"
                           },
                           "layout": "none",
@@ -124534,7 +124534,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "generated-13.png",
+                        "url": "images/grain-empty.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 14,
@@ -126732,7 +126732,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "generated-17.png",
+                        "url": "images/grain-share.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 8,
@@ -127856,7 +127856,7 @@
           "fill": {
             "type": "image",
             "enabled": true,
-            "url": "generated-17.png",
+            "url": "images/grain-share.png",
             "mode": "cover"
           },
           "layout": "none",
@@ -128301,7 +128301,7 @@
                   "fill": {
                     "type": "image",
                     "enabled": true,
-                    "url": "generated-13.png",
+                    "url": "images/grain-empty.png",
                     "mode": "cover"
                   },
                   "cornerRadius": 16,
@@ -138004,7 +138004,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "generated-13.png",
+                        "url": "images/grain-empty.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 14,
@@ -148438,7 +148438,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated-16.png",
+                            "url": "images/grain-badge.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 38
@@ -151132,7 +151132,7 @@
                             "type": "image",
                             "opacity": 0.85,
                             "enabled": true,
-                            "url": "generated-15.png",
+                            "url": "images/grain-connect.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 14,
@@ -151298,7 +151298,7 @@
                             "type": "image",
                             "opacity": 0.85,
                             "enabled": true,
-                            "url": "generated-14.png",
+                            "url": "images/grain-placed.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 14,
@@ -155228,7 +155228,7 @@
                         "type": "image",
                         "opacity": 0.85,
                         "enabled": true,
-                        "url": "generated-17.png",
+                        "url": "images/grain-share.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 18,
@@ -162445,7 +162445,7 @@
                             "type": "image",
                             "opacity": 0.85,
                             "enabled": true,
-                            "url": "generated-15.png",
+                            "url": "images/grain-connect.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 16,
@@ -164180,7 +164180,7 @@
                             "type": "image",
                             "opacity": 0.85,
                             "enabled": true,
-                            "url": "generated-19.png",
+                            "url": "images/grain-keys.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 16,
@@ -165605,7 +165605,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated-20.png",
+                            "url": "images/grain-stake.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 16,
@@ -180859,7 +180859,7 @@
                                   "type": "image",
                                   "opacity": 0.85,
                                   "enabled": true,
-                                  "url": "generated-17.png",
+                                  "url": "images/grain-share.png",
                                   "mode": "cover"
                                 },
                                 "#121211B3"
@@ -194165,7 +194165,7 @@
                                     "type": "image",
                                     "opacity": 0.85,
                                     "enabled": true,
-                                    "url": "generated-16.png",
+                                    "url": "images/grain-badge.png",
                                     "mode": "cover"
                                   },
                                   "cornerRadius": 24
@@ -194570,7 +194570,7 @@
                                 "type": "image",
                                 "opacity": 0.85,
                                 "enabled": true,
-                                "url": "generated-16.png",
+                                "url": "images/grain-badge.png",
                                 "mode": "cover"
                               },
                               "cornerRadius": 54,
@@ -194640,7 +194640,7 @@
                                 "type": "image",
                                 "opacity": 0.85,
                                 "enabled": true,
-                                "url": "generated-16.png",
+                                "url": "images/grain-badge.png",
                                 "mode": "cover"
                               },
                               "cornerRadius": 54,
@@ -194711,7 +194711,7 @@
                                 "type": "image",
                                 "opacity": 0.85,
                                 "enabled": true,
-                                "url": "generated-16.png",
+                                "url": "images/grain-badge.png",
                                 "mode": "cover"
                               },
                               "cornerRadius": 54,
@@ -194949,7 +194949,7 @@
                             "type": "image",
                             "opacity": 0.85,
                             "enabled": true,
-                            "url": "generated-16.png",
+                            "url": "images/grain-badge.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 38
@@ -201462,7 +201462,7 @@
                             "type": "image",
                             "opacity": 0.85,
                             "enabled": true,
-                            "url": "generated-17.png",
+                            "url": "images/grain-share.png",
                             "mode": "cover"
                           },
                           "layout": "none",
@@ -207910,7 +207910,7 @@
             "type": "image",
             "opacity": 0.85,
             "enabled": true,
-            "url": "generated-17.png",
+            "url": "images/grain-share.png",
             "mode": "cover"
           },
           "layout": "none",
@@ -226118,7 +226118,7 @@
                             "type": "image",
                             "opacity": 0.85,
                             "enabled": true,
-                            "url": "generated-16.png",
+                            "url": "images/grain-badge.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 38

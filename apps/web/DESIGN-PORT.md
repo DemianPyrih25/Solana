@@ -1,9 +1,9 @@
 # DESIGN-PORT — porting design.pen (v3 Grain) to apps/web
 
 The foundation is in place: tokens, type, grain backgrounds, chrome, primitives and art. Screen agents build pages **only**
-from these pieces. Source of truth: `design.pen` (read-only). Exports: `design-export/light|dark/<screenId>.png`
+from these pieces. Source of truth: `design/design.pen` (read-only). Exports: `design/export/light|dark/<screenId>.png`
 (re-exported 2026-12-07 at scale 1 after the **daily-use typography pass** and the new **"Why X%?" explainer** screens; frames
-taller than 8192 px are downscaled, so Export sub-sections into `design-export/sections/<area>/` for detail).
+taller than 8192 px are downscaled, so Export sub-sections into `design/export/sections/<area>/` for detail).
 
 **Daily-use rules (binding, from the updated design):** readability beats showiness. Inter (not Inter Tight) for all UI text;
 Newsreader only for hero figures, page/section titles and market questions; Geist Mono only for hashes, links, formulas,
@@ -152,7 +152,7 @@ The mockup canvas itself is flat (`--c-canvas`). Texture comes from **shader fil
 
 - The dev server runs on :3000 (do not start another). Desktop: `/dev/viewport?path=/markets&w=1440&h=900` (frame at 0,0).
   Mobile: `&w=390&h=844`. Theme: header toggle, or `localStorage['before-theme']='dark'` + reload.
-- Compare against `design-export/light|dark/<id>.png` at 1440 px wide (mobile screens 390 px).
+- Compare against `design/export/light|dark/<id>.png` at 1440 px wide (mobile screens 390 px).
 - Gate: `pnpm --filter @before/web typecheck && pnpm --filter @before/web lint && pnpm --filter @before/web test`.
 
 ## 8. Per-screen grain fills (key — shader size radius — location — light uniforms)
@@ -406,7 +406,7 @@ grabber 36 × 5 line-2 · header (36 px disc, "Why 31.9%?" Newsreader 26/1.15, "
 3 compact steps (22 px badges, title Inter 14/600/1.4, body 13/1.4 ink-2; step 3 body is the mono formula) · note Inter 12/1.4
 ink-2 · actions "Replay" · "Prices" · ink "Back to bet →" (46 px) · payout line "If right **$31.33** · If wrong **−$10.00**" 12.
 
-**Simulation (port `scripts/why-paths.js` exactly):** n = 1000 seeded (mulberry32) driftless Gaussian walks from the live price;
+**Simulation (port `design/scripts/why-paths.js` exactly):** n = 1000 seeded (mulberry32) driftless Gaussian walks from the live price;
 step = (target − floor) / 30 (`stepsPerRange` 30); discrete-overshoot correction 0.5826 × step (lines shifted outward) so the hit
 share is unbiased; each path runs until it touches target or floor. Time axis x = (t/S)^0.75 up to 90 % of the width, then
 compressed so the slowest paths still end in frame (S = 98.5th percentile of touch times). Sampling every 4 px. Seed 36 at

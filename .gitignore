@@ -34,13 +34,12 @@ wallet*.json
 .data/
 
 # ── Screenshots / design exports (regenerate from design.pen) ─
-design-export/
+design/export/
 apps/web/design-ref/
-screenshots/
+/screenshots/
 *.gif
 # early design image variations no longer used by design.pen
-generated-3.png
-generated-18.png
+design/images/unused/
 
 # ── Logs, OS & editor junk ────────────────────────────────────
 *.log

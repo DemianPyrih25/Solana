@@ -18,6 +18,18 @@
 
 Tagline: *Price targets, not timers.*
 
+<p align="center">
+  <img src="docs/screenshots/home-light.jpg" alt="Before home page: live SOL chart with a target and a floor line, and the bet card" width="100%">
+</p>
+
+| Market screen: drag two prices, see both outcomes | "Why 33.6%?": 1,000 simulated paths explain the chance |
+|---|---|
+| ![Market screen](docs/screenshots/market-sol.jpg) | ![Why the chance is what it is](docs/screenshots/why-chance.jpg) |
+| **Markets: suggestions closest to a coin flip** | **Dark theme** |
+| ![Markets](docs/screenshots/markets.jpg) | ![Home, dark theme](docs/screenshots/home-dark.jpg) |
+
+Try it without a wallet: add `?demo=1` to any page for a $100 demo balance on live Phoenix prices (stored only in your browser, never on-chain).
+
 ---
 
 ## 1. The problem
@@ -102,7 +114,7 @@ Postgres (Supabase; embedded PGlite locally) ◀── reconcile on read + 1-min
 | [`packages/phoenix`](packages/phoenix) | Typed Phoenix REST client (from the vendored OpenAPI spec) and the **unsigned** transaction composer: bracket open, cancel + reduce-only close, API onboarding, allow-list check, simulate |
 | [`packages/db`](packages/db) | Drizzle schema and migrations (users, quotes, bets, bet_events, shares, events, alerts). Postgres via `DATABASE_URL`, otherwise embedded PGlite |
 | [`apps/web`](apps/web) | Next.js App Router UI and API: landing, markets, market screen with draggable levels and ticket, My Bets, `/proof`, `/stats`, share page `/b/<code>` with OG image, FAQ, Terms/Privacy/Risk drafts |
-| [`tools`](tools) | Operator CLIs: Phase 0 mainnet spike (T1–T9) and address-lookup-table creation; dry run by default (PLAN calls this folder `scripts/`; root `scripts/` holds design files) |
+| [`tools`](tools) | Operator CLIs: Phase 0 mainnet spike (T1–T9) and address-lookup-table creation; dry run by default (PLAN calls this folder `scripts/`) |
 
 **Transaction safety.** The server never holds user keys or funds and never signs a bet. Every returned transaction has the user as the only signer and fee payer, is simulated first, and passes a program allow-list (ComputeBudget, Phoenix, Flight, Ember, Token, ATA, System, Memo); instructions coming from Phoenix's order builders may only call Phoenix, Flight or Ember. The browser checks the allow-list and the `before:v1:<betId>` memo again before asking the wallet to sign. A posted signature only counts once the chain shows it was paid by the bet's wallet and carries that bet's memo.
 
@@ -148,13 +160,13 @@ pnpm --filter @before/web lint
 pnpm --filter @before/web build
 ```
 
-Everything runs locally with no accounts or keys: without `DATABASE_URL` the database is embedded PGlite under `.data/pglite`; without `HELIUS_RPC_URL` reads and simulations use the public mainnet RPC; `NEXT_PUBLIC_USE_MOCKS=1` serves labelled mock data with no network at all. Quotes are live from Phoenix. Building a real bet transaction needs `FLIGHT_BUILDER_AUTHORITY` (otherwise `POST /api/bets` answers `503 NOT_CONFIGURED`). `next start` locally needs `GEO_ALLOW_UNKNOWN=1` because there are no geo headers. Configuration is in [`.env.example`](.env.example); copy it to `.env.local` at the repo root. Deployment and every environment variable: [STATUS.md](STATUS.md#3-deployment-vercel).
+Everything runs locally with no accounts or keys: without `DATABASE_URL` the database is embedded PGlite under `.data/pglite`; without `HELIUS_RPC_URL` reads and simulations use the public mainnet RPC; `NEXT_PUBLIC_USE_MOCKS=1` serves labelled mock data with no network at all. Quotes are live from Phoenix. Building a real bet transaction needs `FLIGHT_BUILDER_AUTHORITY` (otherwise `POST /api/bets` answers `503 NOT_CONFIGURED`). `next start` locally needs `GEO_ALLOW_UNKNOWN=1` because there are no geo headers. Configuration is in [`.env.example`](.env.example); copy it to `.env.local` at the repo root. Deployment and every environment variable: [docs/STATUS.md](docs/STATUS.md#3-deployment-vercel).
 
 Opt-in live checks (read-only GETs plus builder calls and `simulateTransaction` for a public key; nothing is signed): `PHOENIX_LIVE=1 pnpm --filter @before/phoenix test`.
 
 ## 8. Honest status (PLAN §2 steps)
 
-Status at the time of writing (2026-12-07). See [STATUS.md](STATUS.md) for test results and the remaining runbook.
+Status at the time of writing (2026-12-07). See [docs/STATUS.md](docs/STATUS.md) for test results and the remaining runbook.
 
 | # | Step | Status |
 |---|---|---|
@@ -186,14 +198,23 @@ Status at the time of writing (2026-12-07). See [STATUS.md](STATUS.md) for test 
 
 ## Built during the hackathon
 
-All code in this repository was written during the hackathon. Pre-existing: the idea document (`Before — Prediction Markets Powered by Perp Liquidity.md`) and the design files (`design.pen`, images, shaders).
+All code in this repository was written during the hackathon. Pre-existing: the idea document ([`docs/idea.md`](docs/idea.md)) and the design files in [`design/`](design) (`design.pen`, images, shaders).
 
 **Open-source components:** Next.js, React, Tailwind CSS, `@solana/kit` and `@solana-program/*`, wallet-standard, `@ellipsis-labs/rise` 0.13.0 (Phoenix SDK, pinned), TradingView `lightweight-charts`, Drizzle ORM, PGlite, postgres.js, Zod, Vitest, tsx.
 
 **Thanks:** Phoenix (order book, isolated margin, bracket orders, Flight builder codes), Helius and OrbitFlare (RPC credits).
 
-## Repository notes
+## Repository structure
 
-- Spec: [PLAN.md](PLAN.md). Idea: `Before — Prediction Markets Powered by Perp Liquidity.md`.
-- Root `scripts/`, `design.pen`, `*.png`, `images/`, `shaders/` and `data/` are design files, not part of the app build.
-- Secrets go in a single root `.env.local` (gitignored; template `.env.example`).
+```
+apps/web/          Next.js site + API (UI, bet lifecycle, settlement, demo mode)
+packages/core/     pricing engine: chance, sizing, outcomes, cash-out (single source of truth)
+packages/phoenix/  Phoenix REST client + unsigned transaction composer
+packages/db/       Drizzle schema, migrations, repository (Postgres or embedded PGlite)
+tools/             operator CLIs (Phase 0 mainnet spike, lookup-table creation)
+design/            design.pen (open in pen.dev) + its shaders/, scripts/, images/, data/
+docs/              PLAN.md (spec), STATUS.md (status + runbook), idea.md, submission/, screenshots/
+```
+
+- `design/shaders/*.glsl` are also used by the site: `apps/web/tools/copy-shaders.mjs` copies them into `apps/web/public/shaders/` before `dev` and `build`.
+- Secrets go in a single root `.env.local` (gitignored; template [`.env.example`](.env.example)).

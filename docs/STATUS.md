@@ -1,7 +1,7 @@
 # Before: status and finish-line runbook
 
 Written 2026-12-07 ~02:00 UTC. **Submit by 2026-12-08 18:00 UTC** (the form closes 21:00 UTC; the last 3 h are buffer).
-Spec: [PLAN.md](PLAN.md). Judge-facing overview: [README.md](README.md). Submission kit: [submission/](submission/).
+Spec: [PLAN.md](PLAN.md). Judge-facing overview: [README.md](../README.md). Submission kit: [submission/](submission/).
 
 ---
 
@@ -53,7 +53,7 @@ Final run, 2026-12-07 ~02:10 UTC (Windows 11, Node 24, pnpm 10).
 
 ### Project settings (one time, Vercel dashboard → Project → Settings)
 
-- **Root Directory:** `apps/web`. Keep "Include files outside the root directory in the Build Step" **on** (the workspace packages and root `shaders/` live outside it).
+- **Root Directory:** `apps/web`. Keep "Include files outside the root directory in the Build Step" **on** (the workspace packages and `design/shaders/` live outside it).
 - **Framework:** Next.js. Build and install commands: defaults (pnpm is detected from `pnpm-lock.yaml` at the repo root).
 - **Node.js version:** 24.x.
 - The repository is not a git repo, so deploy with the CLI from the **repo root**: `pnpm dlx vercel@latest deploy --prod`.

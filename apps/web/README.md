@@ -1,9 +1,9 @@
 # Before
 
-Prediction markets powered by Phoenix perp liquidity. The full spec is [`../../PLAN.md`](../../PLAN.md).
+Prediction markets powered by Phoenix perp liquidity. The full spec is [`../../docs/PLAN.md`](../../docs/PLAN.md).
 
 `apps/web`: Next.js App Router + React + Tailwind v4. Design tokens live in `src/lib/theme.ts`
-and are mirrored into `src/app/globals.css`. `public/shaders/` holds copies of the root `shaders/*.glsl`.
+and are mirrored into `src/app/globals.css`. `public/shaders/` holds copies of `design/shaders/*.glsl`.
 
 ## Web UI
 
@@ -15,7 +15,7 @@ pnpm --filter @before/web typecheck | lint | test | build
 
 - **Routes:** `/` landing, `/markets`, `/m/[symbol]` (chart + draggable levels + ticket), `/bets`
   (`?view=empty` previews the empty state), `/proof`.
-- **Shaders:** `tools/copy-shaders.mjs` copies the root `shaders/*.glsl` into `public/shaders/`
+- **Shaders:** `tools/copy-shaders.mjs` copies `design/shaders/*.glsl` into `public/shaders/`
   (runs before `dev` and `build`; `pnpm --filter @before/web shaders` on its own). Never edit the copies.
   `src/components/shader/ShaderCanvas.tsx` parses the pen.dev uniform annotations as-is, supplies
   `u_resolution`/`u_time`, caps DPR at 2, pauses offscreen and draws one still frame under

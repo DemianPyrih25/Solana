@@ -15,10 +15,11 @@ node_modules
 *.tsbuildinfo
 *.log
 
-# Design files: not part of the app build (root shaders/ IS needed: apps/web copies it at build time)
-/design.pen
-/generated*.png
-/images
-/data
-/scripts
+# Design files: not part of the app build (design/shaders/ IS needed: apps/web copies it at build time)
+/design/design.pen
+/design/images
+/design/data
+/design/scripts
+/design/export
+/docs
 /apps/web/design-ref

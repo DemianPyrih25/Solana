@@ -1,6 +1,6 @@
 # tools/ — operator scripts and the Phase 0 runbook
 
-PLAN.md calls this folder `scripts/`. It is **`tools/`** here because the root `scripts/` folder holds the pen.dev design scripts.
+PLAN.md calls this folder `scripts/`. It is **`tools/`** here because `design/scripts/` holds the pen.dev design scripts.
 
 | Script | What | Default |
 |---|---|---|
