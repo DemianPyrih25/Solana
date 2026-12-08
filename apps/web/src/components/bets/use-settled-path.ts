@@ -92,7 +92,7 @@ export function useSettledPath(bet: BetView, tick: number): SettledPathView | nu
     const closeSec = Number.isFinite(closed) ? closed / 1000 : openSec;
     const entryPrice = bet.entryPrice ?? rec.points[0]?.price ?? (t + f) / 2;
     const exitWord = end.at === "cash" ? `Cashed out ≈${price(end.price, tick)}` : bet.status === "LOST_LIQUIDATED" ? `Closed by Phoenix near ${price(end.price, tick)}` : `Touched ${price(end.price, tick)}`;
-    const entry: PathMarker = { time: openSec, price: entryPrice, label: `Entry ${price(entryPrice, tick)} · ${hms(opened).slice(0, 5)} UTC` };
+    const entry: PathMarker = { time: openSec, price: entryPrice, label: `Placed at ${price(entryPrice, tick)} · ${hms(opened).slice(0, 5)} UTC` };
     const exit: PathMarker = { time: closeSec, price: end.price, label: `${exitWord} · ${hms(closeSec * 1000)} UTC` };
     const path = rec.points.length ? recordedPath(entry, exit, rec.points) : null;
     const state: PathChartState = rec.loading ? "loading" : path ? "recorded" : "unavailable";

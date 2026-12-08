@@ -13,27 +13,53 @@ export interface PathMarker {
 export type PathChartState = "loading" | "recorded" | "simulated" | "unavailable";
 
 /**
- * Fine paper grain for a whole area (the settled hero): static fractal noise tinted with the ink colour,
- * so it reads as paper in both themes. Place it as the first child of a `relative` box.
+ * The settled charts' paper (the earlier touch-hero look): warm grey, lighter top-left and darker toward
+ * the bottom, soft mottling, a light vignette and fine grain. Static. Needs a `.paper-art` ancestor
+ * (globals.css) for the theme's paper colours; place it as the first child of a `relative` box.
  */
-export function PaperGrain({ className = "" }: { className?: string }) {
+export function PaperBackground() {
   const id = useId().replace(/:/g, "");
   return (
-    <svg aria-hidden="true" className={`pointer-events-none absolute inset-0 block size-full ${className}`}>
+    <svg aria-hidden="true" className="pointer-events-none absolute inset-0 block size-full">
       <defs>
-        <filter id={`${id}-fine`} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="11" stitchTiles="stitch" result="n" />
-          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.6 0 0 0 -0.45" result="a" />
+        {/* g = 0.5·(1 − y) + 0.22·(1 − x) + mottling: the shader's mix(u_shade, u_light, g). */}
+        <linearGradient id={`${id}-g`} x1="0" y1="0" x2="0.531" y2="1.206">
+          <stop offset="0" stopColor="var(--paper-l)" stopOpacity={0.87} />
+          <stop offset="1" stopColor="var(--paper-l)" stopOpacity={0.15} />
+        </linearGradient>
+        <radialGradient id={`${id}-v`} cx="0.5" cy="0.5" r="0.95">
+          <stop offset="0.32" stopColor="#000" stopOpacity={0} />
+          <stop offset="1" stopColor="#000" stopOpacity={0.09} />
+        </radialGradient>
+        <filter id={`${id}-lit`} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.0045" numOctaves="4" seed="4" result="n" />
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.4 0 0 0 -0.62" result="a" />
           <feComposite in="SourceGraphic" in2="a" operator="in" />
         </filter>
-        <filter id={`${id}-fibre`} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.006 0.03" numOctaves="4" seed="3" result="n" />
-          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.2 0 0 0 -0.9" result="a" />
+        <filter id={`${id}-shade`} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.0045" numOctaves="4" seed="4" result="n" />
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.4 0 0 0 0.78" result="a" />
+          <feComposite in="SourceGraphic" in2="a" operator="in" />
+        </filter>
+        {/* Grain: ± a few percent per pixel, lighter and darker alike, so it reads in both themes. */}
+        <filter id={`${id}-gl`} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="21" stitchTiles="stitch" result="n" />
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2 0 0 0 -1" result="a" />
+          <feComposite in="SourceGraphic" in2="a" operator="in" />
+        </filter>
+        <filter id={`${id}-gd`} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="21" stitchTiles="stitch" result="n" />
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2 0 0 0 1" result="a" />
           <feComposite in="SourceGraphic" in2="a" operator="in" />
         </filter>
       </defs>
-      <rect width="100%" height="100%" fill="var(--c-ink)" opacity={0.018} filter={`url(#${id}-fibre)`} />
-      <rect width="100%" height="100%" fill="var(--c-ink)" opacity={0.085} filter={`url(#${id}-fine)`} />
+      <rect width="100%" height="100%" fill="var(--paper-s)" />
+      <rect width="100%" height="100%" fill={`url(#${id}-g)`} />
+      <rect width="100%" height="100%" fill="var(--paper-l)" opacity={0.5} filter={`url(#${id}-lit)`} />
+      <rect width="100%" height="100%" fill="var(--paper-s)" opacity={0.5} filter={`url(#${id}-shade)`} />
+      <rect width="100%" height="100%" fill={`url(#${id}-v)`} />
+      <rect width="100%" height="100%" fill="#fff" style={{ opacity: "var(--paper-grain)" }} filter={`url(#${id}-gl)`} />
+      <rect width="100%" height="100%" fill="#000" style={{ opacity: "var(--paper-grain)" }} filter={`url(#${id}-gd)`} />
     </svg>
   );
 }
@@ -82,10 +108,11 @@ export function PathChart({
   className?: string;
   ariaLabel: string;
   /**
-   * "art": the settled hero's finished piece (same data, same markers): ink-drawn line, soft gradient
-   * under it, sage/clay glows along the levels, a glowing touch dot. Static. Pair with <PaperGrain />.
+   * "paper": the settled page's look (same data and markers) over <PaperBackground />: thin solid
+   * target/floor lines with their labels above, a thin black price line, a small black end dot with a
+   * thin ring and a faint dotted drop line. Static. Needs a `.paper-art` ancestor.
    */
-  variant?: "plain" | "art";
+  variant?: "plain" | "paper";
 }) {
   const uid = useId().replace(/:/g, "");
   const ref = useRef<HTMLDivElement>(null);
@@ -139,66 +166,47 @@ export function PathChart({
     const onUpper = Math.abs(ey - Math.min(tY, fY)) < 1;
     const levelLabelEnd = x0 + (onUpper === (tY < fY) ? targetLabel.length : floorLabel.length) * CH + 24;
     const crowded = ex - 12 - exit.label.length * CH - 12 < levelLabelEnd;
+    const paper = variant === "paper";
     const exitAbove = exitTone === "ink" ? ey > (yTop + yBot) / 2 : crowded ? !onUpper : onUpper;
-    // "art": sage if won, clay if stopped (the touch dot, its glow and the wash under the line); ink otherwise.
-    const tone = TONE[exitTone];
-    const artSvg = (
+    const paperSvg = (
       <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="absolute inset-0 block overflow-visible" aria-hidden="true">
         <defs>
-          <linearGradient id={`${uid}-area`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor={real ? tone : "var(--c-ink)"} stopOpacity={real ? 0.24 : 0.06} />
-            <stop offset="0.55" stopColor={real ? tone : "var(--c-ink)"} stopOpacity={0.07} />
-            <stop offset="1" stopColor={real ? tone : "var(--c-ink)"} stopOpacity={0} />
+          {/* A faint ink shade just under the line (the shader's 5 %), not a fill. */}
+          <linearGradient id={`${uid}-wash`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="var(--c-ink)" stopOpacity={0.05} />
+            <stop offset="0.35" stopColor="var(--c-ink)" stopOpacity={0.012} />
+            <stop offset="1" stopColor="var(--c-ink)" stopOpacity={0} />
           </linearGradient>
-          <radialGradient id={`${uid}-dot`}>
-            <stop offset="0" stopColor={tone} stopOpacity={0.55} />
-            <stop offset="0.45" stopColor={tone} stopOpacity={0.18} />
-            <stop offset="1" stopColor={tone} stopOpacity={0} />
-          </radialGradient>
-          <filter id={`${uid}-glow`} filterUnits="userSpaceOnUse" x={-2000} y={-40} width={w + 4000} height={h + 80}>
-            <feGaussianBlur stdDeviation="9" />
-          </filter>
-          <filter id={`${uid}-bleed`} filterUnits="userSpaceOnUse" x={-20} y={-20} width={w + 40} height={h + 40}>
-            <feGaussianBlur stdDeviation="1.2" />
-          </filter>
-          {/* Ink: a slight hand wobble and a fibrous edge, fixed seeds (identical on every render). */}
-          <filter id={`${uid}-ink`} filterUnits="userSpaceOnUse" x={-20} y={-20} width={w + 40} height={h + 40}>
-            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="5" result="wobble" />
-            <feDisplacementMap in="SourceGraphic" in2="wobble" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="moved" />
-            <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="9" result="fibre" />
-            <feColorMatrix in="fibre" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 1.25" result="mask" />
-            <feComposite in="moved" in2="mask" operator="in" />
-          </filter>
         </defs>
-        {/* Level glows: soft bands of light along the target (sage) and floor (clay), edge to edge. */}
-        <line x1={-2000} x2={w + 2000} y1={tY} y2={tY} stroke="var(--c-up)" strokeOpacity={0.3} strokeWidth={16} filter={`url(#${uid}-glow)`} />
-        <line x1={-2000} x2={w + 2000} y1={fY} y2={fY} stroke="var(--c-down)" strokeOpacity={0.3} strokeWidth={16} filter={`url(#${uid}-glow)`} />
-        <line x1={-2000} x2={w + 2000} y1={tY} y2={tY} stroke="var(--c-up)" strokeOpacity={0.85} strokeWidth={1} strokeDasharray="4 4" />
-        <line x1={-2000} x2={w + 2000} y1={fY} y2={fY} stroke="var(--c-down)" strokeOpacity={0.85} strokeWidth={1} strokeDasharray="4 4" />
-        <path d={area} fill={`url(#${uid}-area)`} />
-        {real ? (
-          <>
-            {/* Ink bleed under the stroke, then the stroke itself. */}
-            <path d={d} fill="none" stroke="var(--c-ink)" strokeOpacity={0.16} strokeWidth={3.4} strokeLinejoin="round" strokeLinecap="round" filter={`url(#${uid}-bleed)`} />
-            <path d={d} fill="none" stroke="var(--c-ink)" strokeWidth={1.8} strokeLinejoin="round" strokeLinecap="round" filter={`url(#${uid}-ink)`} />
-          </>
-        ) : (
-          <path d={d} fill="none" stroke="var(--c-ink-3)" strokeWidth={1.25} strokeDasharray="2 5" strokeLinejoin="round" strokeLinecap="round" />
-        )}
-        <circle cx={nx} cy={ny} r={4} fill="var(--c-card)" stroke="var(--c-ink)" strokeWidth={1.5} />
+        <line x1={-2000} x2={w + 2000} y1={tY} y2={tY} stroke="var(--c-up)" strokeOpacity={0.9} strokeWidth={1.25} />
+        <line x1={-2000} x2={w + 2000} y1={fY} y2={fY} stroke="var(--c-down)" strokeOpacity={0.9} strokeWidth={1.25} />
+        {real ? <path d={area} fill={`url(#${uid}-wash)`} /> : null}
+        {state !== "loading" ? <line x1={ex} x2={ex} y1={ey + 12} y2={h} stroke="var(--c-ink)" strokeOpacity={0.22} strokeWidth={1} strokeDasharray="2 4" /> : null}
+        <path
+          d={d}
+          fill="none"
+          stroke={real ? "var(--c-ink)" : "var(--c-ink-3)"}
+          strokeOpacity={real ? 0.88 : 1}
+          strokeWidth={real ? 1.4 : 1.25}
+          strokeDasharray={real ? undefined : "2 5"}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+        <circle cx={nx} cy={ny} r={3} fill="var(--paper-l)" stroke="var(--c-ink)" strokeWidth={1.25} />
         {state !== "loading" ? (
           <>
-            <circle cx={ex} cy={ey} r={34} fill={`url(#${uid}-dot)`} />
-            <circle cx={ex} cy={ey} r={10} fill="none" stroke={tone} strokeOpacity={0.4} strokeWidth={1} />
-            <circle cx={ex} cy={ey} r={5.5} fill={tone} stroke="var(--c-card)" strokeWidth={1.5} />
+            <circle cx={ex} cy={ey} r={9} fill="none" stroke="var(--c-ink)" strokeOpacity={0.28} strokeWidth={1} />
+            <circle cx={ex} cy={ey} r={4} fill="var(--c-ink)" />
           </>
         ) : null}
       </svg>
     );
+    // Paper labels: no chips; a soft paper halo keeps them legible where the line passes behind.
+    const halo = paper ? "[text-shadow:0_0_3px_var(--paper-l),0_0_6px_var(--paper-l),0_0_10px_var(--paper-l)]" : "";
     body = (
       <>
-        {variant === "art" ? (
-          artSvg
+        {paper ? (
+          paperSvg
         ) : (
           <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="absolute inset-0 block" aria-hidden="true">
             {real ? <path d={area} fill="var(--c-ink-a1)" /> : null}
@@ -222,22 +230,22 @@ export function PathChart({
             ) : null}
           </svg>
         )}
-        <span className={`absolute whitespace-pre font-mono text-[12px] leading-4 text-up-text ${variant === "art" ? "-ml-1.5 rounded-full bg-card/85 px-1.5" : ""}`} style={{ left: x0, top: tY + (upTop ? -20 : 4) }}>
+        <span className={`absolute whitespace-pre font-mono text-[12px] leading-4 text-up-text ${halo}`} style={{ left: x0, top: tY + (paper || upTop ? -20 : 4) }}>
           {targetLabel}
         </span>
-        <span className={`absolute whitespace-pre font-mono text-[12px] leading-4 text-down-text ${variant === "art" ? "-ml-1.5 rounded-full bg-card/85 px-1.5" : ""}`} style={{ left: x0, top: fY + (upTop ? 4 : -20) }}>
+        <span className={`absolute whitespace-pre font-mono text-[12px] leading-4 text-down-text ${halo}`} style={{ left: x0, top: fY + (!paper && upTop ? 4 : -20) }}>
           {floorLabel}
         </span>
         <span
-          className="absolute whitespace-nowrap rounded-full bg-card/85 px-1.5 font-mono text-[12px] leading-4 text-ink-2"
+          className={`absolute whitespace-nowrap font-mono text-[12px] leading-4 text-ink-2 ${paper ? halo : "rounded-full bg-card/85 px-1.5"}`}
           style={{ left: Math.min(nx + 4, w - 8), top: entryBelow ? ny + 10 : ny - 26, maxWidth: Math.max(80, x1 - nx) }}
         >
           {entry.label}
         </span>
         {state !== "loading" ? (
           <span
-            className={`absolute whitespace-nowrap rounded-full bg-card/85 px-1.5 text-right font-mono text-[12px] leading-4 ${TEXT[exitTone]}`}
-            style={{ right: Math.max(0, w - ex + 12), top: exitAbove ? ey - 26 : ey + 10 }}
+            className={`absolute whitespace-nowrap text-right font-mono text-[12px] leading-4 ${paper ? `text-ink ${halo}` : `rounded-full bg-card/85 px-1.5 ${TEXT[exitTone]}`}`}
+            style={{ left: Math.min(ex - 12, w), top: exitAbove ? ey - 26 : ey + 10, transform: "translateX(-100%)" }}
           >
             {exit.label}
           </span>

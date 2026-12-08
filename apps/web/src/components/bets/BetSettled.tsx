@@ -18,7 +18,7 @@ import { useRealBetsExist } from "@/lib/hooks/use-real-bets-exist";
 import { BetQuestionText, ExampleBadge } from "./bits";
 import { Download, Link2, SlidersH } from "./icons";
 import { ReplaySimulationButton, useDemoSimulation } from "./FastForward";
-import { PaperGrain, PathChart } from "./PathChart";
+import { PaperBackground, PathChart } from "./PathChart";
 import { useSettledPath } from "./use-settled-path";
 
 const solscanTx = (sig: string) => `https://solscan.io/tx/${encodeURIComponent(sig)}`;
@@ -68,10 +68,10 @@ export function BetSettled({ bet, all, suffix, mock, demo = false }: { bet: BetV
       {mock ? <ExampleBadge text="Example data for design review, not a real position" /> : null}
 
       {/* Path hero: the recorded Phoenix mark from entry to close (or the demo's simulated walk), static. */}
-      <section aria-label="How the price settled it" className="relative isolate h-[300px] overflow-hidden border-b border-line bg-card md:h-[360px]">
-        <PaperGrain />
+      <section aria-label="How the price settled it" className="paper-art relative isolate h-[300px] overflow-hidden border-b border-line bg-card md:h-[360px]">
+        <PaperBackground />
         <div className="relative mx-auto h-full max-w-[1440px] px-5 md:px-[72px]">
-          {path ? <PathChart {...path} variant="art" inset={HERO_INSET} className="absolute inset-x-5 bottom-0 top-0 md:inset-x-[72px]" /> : null}
+          {path ? <PathChart {...path} variant="paper" inset={HERO_INSET} className="absolute inset-x-5 bottom-0 top-0 md:inset-x-[72px]" /> : null}
           <span className="absolute left-5 top-6 inline-flex items-center gap-2 rounded-full border border-line bg-card px-3 py-1.5 text-[12px] font-medium leading-[15px] text-ink-2 md:left-[72px]">
             <span aria-hidden="true" className={`size-[7px] rounded-full ${lost ? "bg-down" : kind === "cashed" ? "bg-ink-3" : "bg-up"}`} />
             {demo ? `Demo · ${chip}` : chip}
@@ -249,8 +249,9 @@ export function BetSettled({ bet, all, suffix, mock, demo = false }: { bet: BetV
             </h2>
             {bet.closeSig ? <span className="font-mono text-[12px] leading-4 text-ink-3">tx {shortSig(bet.closeSig)} · finalized</span> : null}
           </div>
-          <div className="relative h-[300px] overflow-hidden rounded-[12px] border border-line bg-card">
-            {path ? <PathChart {...path} inset={CARD_INSET} captionAt="top" className="absolute inset-0" /> : null}
+          <div className="paper-art relative h-[300px] overflow-hidden rounded-[12px] border border-line bg-card">
+            <PaperBackground />
+            {path ? <PathChart {...path} variant="paper" inset={CARD_INSET} captionAt="top" className="absolute inset-0" /> : null}
             <span className="absolute bottom-[20px] left-5 inline-flex max-w-[calc(100%-40px)] items-center gap-2 rounded-full border border-line bg-glass px-3 py-[7px] text-[12px] leading-[15px] text-ink">
               <span aria-hidden="true" className={`size-[7px] shrink-0 rounded-full ${lost ? "bg-down" : kind === "cashed" ? "bg-ink-3" : "bg-up"}`} />
               <span className="truncate tabular-nums">

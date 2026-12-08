@@ -1394,3 +1394,25 @@ body {
     font-feature-settings: "tnum", "cv11";
   }
 }
+
+/*
+ * Paper for the settled-bet charts (the earlier "touch" hero look, drawn in SVG over the real path):
+ * the touch shader's u_light / u_shade per theme.
+ */
+.paper-art {
+  --paper-l: #E9E7E2;
+  --paper-s: #CBC8C0;
+  --paper-grain: 0.16;
+}
+:root[data-theme="dark"] .paper-art {
+  --paper-l: #1B1B19;
+  --paper-s: #101010;
+  --paper-grain: 0.08;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .paper-art {
+    --paper-l: #1B1B19;
+    --paper-s: #101010;
+    --paper-grain: 0.08;
+  }
+}
