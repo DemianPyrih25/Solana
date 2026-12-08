@@ -1,10 +1,12 @@
 "use client";
 
+import { REAL_BETS } from "@/lib/session/real-bets";
 import { useSession } from "@/lib/session/SessionProvider";
 
 /**
  * Thin top banner while demo mode is on (user fix #5): "Demo mode · no real money · Connect wallet
- * for real bets", with the Connect action and an exit link. Mounted once in the root layout.
+ * for real bets", with the Connect action and an exit link. Mounted once in the root layout. While real
+ * bets are off (NEXT_PUBLIC_REAL_BETS) it says "Real bets coming soon" (the action opens that message).
  * In a restricted region the connect action is replaced by a plain note (real bets unavailable).
  */
 export function DemoBanner() {
@@ -19,7 +21,7 @@ export function DemoBanner() {
           <span className="text-ink-2"> · no real money · </span>
           {session.realAvailable ? (
             <button type="button" className="font-medium underline underline-offset-4 hover:text-ink-2" onClick={() => void session.connectWallet()}>
-              Connect wallet for real bets
+              {REAL_BETS ? "Connect wallet for real bets" : "Real bets coming soon"}
             </button>
           ) : (
             <span className="text-ink-2">real bets aren&apos;t available in your region</span>

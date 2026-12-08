@@ -67,24 +67,45 @@ export function autoscaleRange(input: AutoscaleInput): PriceRange {
 export interface EdgeOptions {
   /** Distance from the top/bottom (px) where the range starts to grow. */
   readonly zone?: number;
-  /** Growth at full pressure, in ranges per second (0.9: the range nearly doubles in a second). */
+  /** Growth at full pressure (pointer at the edge), in ranges per second. */
   readonly speed?: number;
   /** The range never grows past these prices (the levels' own limits plus a little air). */
   readonly limit?: PriceRange;
+  /**
+   * Which edges may grow (default both). The chart arms an edge only once the pointer has moved
+   * towards it, so grabbing a level that already sits in the zone doesn't start a zoom-out.
+   */
+  readonly top?: boolean;
+  readonly bottom?: boolean;
+}
+
+/** Pressure on entering the zone: the growth is visible at once, not a crawl. */
+const EDGE_MIN_PRESSURE = 0.3;
+/** Pressure cap, reached `zone` px past the edge (twice the speed at the edge itself). */
+const EDGE_MAX_PRESSURE = 2;
+
+/**
+ * Pressure of a pointer `depth` px into an edge zone of `zone` px (depth `zone` = at the edge):
+ * 0 outside, from 0.3 just inside up to 1 at the edge, then up to 2 at `zone` px past it.
+ */
+export function edgePressure(depth: number, zone: number): number {
+  if (!(depth > 0) || !(zone > 0)) return 0;
+  const k = depth / zone;
+  return k <= 1 ? EDGE_MIN_PRESSURE + (1 - EDGE_MIN_PRESSURE) * k : Math.min(EDGE_MAX_PRESSURE, k);
 }
 
 /**
  * While a level is dragged within `zone` px of the top (or bottom) of the pane, or past it, the
- * range grows on that side in proportion to how deep the pointer is (up to 1.5× past the edge),
- * so the level can keep moving and stays visible. Returns the same object when nothing changes.
+ * range grows on that side by `speed × pressure` ranges per second (see edgePressure). Called once
+ * per animation frame, so it keeps growing while the pointer is held still at the edge. Returns
+ * the same object when nothing changes.
  */
 export function expandForEdge(range: PriceRange, pointerY: number, paneH: number, dtMs: number, opts: EdgeOptions = {}): PriceRange {
-  const { zone = 24, speed = 0.9, limit } = opts;
-  if (!(paneH > 0) || !(dtMs > 0) || !(range.max > range.min)) return range;
+  const { zone = 28, speed = 0.6, limit, top = true, bottom = true } = opts;
+  if (!(paneH > 0) || !(dtMs > 0) || !(range.max > range.min) || !Number.isFinite(pointerY)) return range;
   const span = range.max - range.min;
-  const pressure = (depth: number) => Math.min(1.5, Math.max(0, depth / zone));
-  const up = pressure(zone - pointerY);
-  const down = pressure(pointerY - (paneH - zone));
+  const up = top ? edgePressure(zone - pointerY, zone) : 0;
+  const down = bottom ? edgePressure(pointerY - (paneH - zone), zone) : 0;
   if (up === 0 && down === 0) return range;
   const grow = (p: number) => span * speed * p * (dtMs / 1000);
   let { min, max } = range;

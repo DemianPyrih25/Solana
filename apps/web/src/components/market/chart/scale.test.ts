@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { autoscaleRange, dragLimit, expandForEdge, includePrice, lerpRange, priceAtY, yAtPrice } from "./scale";
+import { autoscaleRange, dragLimit, edgePressure, expandForEdge, includePrice, lerpRange, priceAtY, yAtPrice } from "./scale";
 
 describe("autoscaleRange", () => {
   const base = { mark: 60, upper: 68, lower: 56, paneH: 500, padPx: 50 };
@@ -48,6 +48,18 @@ describe("autoscaleRange", () => {
   });
 });
 
+describe("edgePressure", () => {
+  it("is 0 outside the zone, 0.3 on entering, 1 at the edge, capped at 2 past it", () => {
+    expect(edgePressure(0, 28)).toBe(0);
+    expect(edgePressure(-5, 28)).toBe(0);
+    expect(edgePressure(0.001, 28)).toBeCloseTo(0.3, 3);
+    expect(edgePressure(14, 28)).toBeCloseTo(0.65, 9);
+    expect(edgePressure(28, 28)).toBe(1);
+    expect(edgePressure(42, 28)).toBe(1.5);
+    expect(edgePressure(500, 28)).toBe(2);
+  });
+});
+
 describe("expandForEdge", () => {
   const range = { min: 50, max: 70 };
   const paneH = 400;
@@ -57,20 +69,41 @@ describe("expandForEdge", () => {
     expect(expandForEdge(range, 24, paneH, 16, { zone: 24 })).toBe(range);
   });
 
-  it("grows the top when the pointer is near or past the top", () => {
+  it("grows the top when the pointer is near, at or past the top", () => {
     const near = expandForEdge(range, 12, paneH, 100, { zone: 24, speed: 1 });
-    // Half pressure, 0.1 s, span 20 → +1.
-    expect(near.max).toBeCloseTo(71, 9);
+    // Pressure 0.65, 0.1 s, span 20 → +1.3.
+    expect(near.max).toBeCloseTo(71.3, 9);
     expect(near.min).toBe(50);
+    const edge = expandForEdge(range, 0, paneH, 100, { zone: 24, speed: 1 });
+    expect(edge.max).toBeCloseTo(72, 9);
     const past = expandForEdge(range, -100, paneH, 100, { zone: 24, speed: 1 });
-    // Pressure capped at 1.5 → +3.
-    expect(past.max).toBeCloseTo(73, 9);
+    // Pressure capped at 2 → +4.
+    expect(past.max).toBeCloseTo(74, 9);
   });
 
   it("grows the bottom when the pointer is near the bottom", () => {
     const r = expandForEdge(range, paneH - 6, paneH, 100, { zone: 24, speed: 1 });
-    expect(r.min).toBeCloseTo(48.5, 9);
+    // depth 18 of 24 → pressure 0.3 + 0.7 × 0.75 = 0.825 → −1.65.
+    expect(r.min).toBeCloseTo(48.35, 9);
     expect(r.max).toBe(70);
+  });
+
+  it("only grows the edges it is allowed to", () => {
+    expect(expandForEdge(range, 0, paneH, 100, { top: false })).toBe(range);
+    expect(expandForEdge(range, paneH, paneH, 100, { bottom: false })).toBe(range);
+    expect(expandForEdge(range, paneH, paneH, 100, { top: false }).min).toBeLessThan(50);
+  });
+
+  it("keeps growing frame after frame while the pointer is held still at the edge", () => {
+    let r = range;
+    const seen: number[] = [];
+    for (let i = 0; i < 60; i++) {
+      r = expandForEdge(r, 0, paneH, 16);
+      seen.push(r.max);
+    }
+    // One second held at the edge: strictly increasing, and the range grows by well over half.
+    expect(seen.every((v, i) => i === 0 || v > seen[i - 1]!)).toBe(true);
+    expect(r.max - r.min).toBeGreaterThan(1.5 * 20);
   });
 
   it("is smooth: more time, more growth", () => {
@@ -88,11 +121,13 @@ describe("expandForEdge", () => {
     expect(expandForEdge(wide, 0, paneH, 16, { limit })).toBe(wide);
   });
 
-  it("ignores a zero frame or an empty pane", () => {
+  it("ignores a zero frame, an empty pane or a missing pointer", () => {
     expect(expandForEdge(range, 0, paneH, 0)).toBe(range);
     expect(expandForEdge(range, 0, 0, 16)).toBe(range);
+    expect(expandForEdge(range, Number.NaN, paneH, 16)).toBe(range);
   });
 });
+
 
 describe("pixel ↔ price", () => {
   const r = { min: 50, max: 70 };

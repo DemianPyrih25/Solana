@@ -26,7 +26,7 @@ export function sampleShare(code: string): ShareResponse | null {
     chanceAtEntry: 0.319,
     entryMark: 61.83,
     status: won ? "WON" : lost ? "LOST_STOP" : "OPEN",
-    statusLabel: won ? "Won" : lost ? "Lost" : "Open",
+    statusLabel: won ? "Won" : lost ? "Stopped" : "Open",
     live: !settled,
     settled,
     mark: 61.83,

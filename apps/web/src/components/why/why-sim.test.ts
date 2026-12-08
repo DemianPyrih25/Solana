@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { easeInOutSine, highlightPaths, progressAt, simulate, tallyAt, timeAxis } from "./why-sim";
+import { easeInOutSine, highlightPaths, nextSeed, progressAt, simulate, tallyAt, timeAxis } from "./why-sim";
 
 describe("why-sim (port of scripts/why-paths.js)", () => {
   const sim = simulate({ price: 61.83, upper: 70, lower: 58, n: 1000, seed: 36 });
@@ -81,6 +81,27 @@ describe("why-sim (port of scripts/why-paths.js)", () => {
     }
     // A coin flip is exactly even: every pair splits one up, one down.
     expect(simulate({ price: 64, upper: 70, lower: 58, seed: 5, antithetic: true }).upperHits).toBe(500);
+  });
+
+  it("replays (new seeds, plain paths) give new counts with the natural Monte Carlo spread", () => {
+    // The explainer's run: SOL at the price where b / (a + b) = 28.6 %, plain independent paths.
+    const price = 56 + 0.286 * 11;
+    const counts = [11, 222, 3333, 44444, 555555, 98765, 4242, 777].map((seed) => simulate({ price, upper: 67, lower: 56, seed }).upperHits);
+    expect(new Set(counts).size).toBeGreaterThanOrEqual(6);
+    const mean = counts.reduce((a, b) => a + b, 0) / counts.length;
+    const sd = Math.sqrt(counts.reduce((a, b) => a + (b - mean) ** 2, 0) / counts.length);
+    expect(Math.abs(mean / 1000 - 0.286)).toBeLessThan(0.015);
+    // ≈ 14 paths (1.4 pt) per 1,000 in theory; clearly visible, never a near-constant count.
+    expect(sd).toBeGreaterThan(5);
+    expect(sd).toBeLessThan(30);
+  });
+
+  it("nextSeed never repeats the previous seed", () => {
+    for (let i = 0; i < 50; i++) {
+      const s = nextSeed(i);
+      expect(s).not.toBe(i);
+      expect(Number.isInteger(s) && s > 0).toBe(true);
+    }
   });
 
   it("timeline: progress follows easeInOutSine over 0.6–5.4 s", () => {

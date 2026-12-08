@@ -42,3 +42,15 @@ export function useCandles(symbol: string | null, timeframe: Timeframe) {
     refreshMs: REFRESH[timeframe],
   });
 }
+
+/** Candles per page when the chart scrolls back into older history. */
+export const OLDER_CANDLES_PAGE = 500;
+
+/**
+ * One page of older candles for the chart's scroll-back: the `OLDER_CANDLES_PAGE` candles opening
+ * before `before` (unix s), oldest first; an empty list when the history runs out.
+ */
+export async function loadOlderCandles(symbol: string, timeframe: Timeframe, before: number, signal?: AbortSignal) {
+  const r = await api.candles(symbol, timeframe, OLDER_CANDLES_PAGE, { before, ...(signal ? { signal } : {}) });
+  return r.data.candles;
+}

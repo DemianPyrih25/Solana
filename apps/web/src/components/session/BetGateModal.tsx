@@ -218,7 +218,7 @@ export function BetGateModal({ purpose, onDone }: { purpose: GatePurpose; onDone
                   </span>
                   <div className="min-w-0">
                     <h3 id={`${titleId}-real`} className="t-ui text-ink">
-                      Connect wallet
+                      {REAL_BETS ? "Connect wallet" : "Real bets"}
                     </h3>
                     <p className="mt-1 t-small text-ink-2">Real bet in USDC on Phoenix. Your wallet signs every bet; you see every amount first.</p>
                   </div>
@@ -232,7 +232,7 @@ export function BetGateModal({ purpose, onDone }: { purpose: GatePurpose; onDone
                   </p>
                 ) : !REAL_BETS ? (
                   <button type="button" className="btn btn-primary btn-lg w-full" onClick={chooseWallet} disabled={geo.loading}>
-                    Connect wallet
+                    Real bets coming soon
                   </button>
                 ) : (
                   <>

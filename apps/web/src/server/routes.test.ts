@@ -109,6 +109,20 @@ describe("GET /api/markets/:symbol/candles", () => {
     expect(res.headers.get("cache-control")).toBe("public, max-age=5");
   });
 
+  it("pages back with before=<unix s>: older candles only, then an empty list", async () => {
+    const latest = await read<CandlesResponse>(await candlesGET(get("/markets/SOL/candles?timeframe=1h&limit=20"), params({ symbol: "SOL" })), 200);
+    const first = latest.candles[0]!.time;
+    const res = await candlesGET(get(`/markets/SOL/candles?timeframe=1h&limit=30&before=${first}`), params({ symbol: "SOL" }));
+    const page = await read<CandlesResponse>(res, 200);
+    expect(page.candles).toHaveLength(30);
+    expect(page.candles.at(-1)!.time).toBe(first - 3600);
+    expect(page.candles.every((c) => c.time < first)).toBe(true);
+    expect(res.headers.get("cache-control")).toBe("public, max-age=300");
+    const none = await read<CandlesResponse>(await candlesGET(get("/markets/SOL/candles?timeframe=1h&before=1000"), params({ symbol: "SOL" })), 200);
+    expect(none.candles).toEqual([]);
+    await read(await candlesGET(get("/markets/SOL/candles?before=abc"), params({ symbol: "SOL" })), 400);
+  });
+
   it("validates timeframe and symbol", async () => {
     const bad = await read<ApiErrorBody>(await candlesGET(get("/markets/SOL/candles?timeframe=7m"), params({ symbol: "SOL" })), 400);
     expect(bad.error.code).toBe("INVALID_INPUT");

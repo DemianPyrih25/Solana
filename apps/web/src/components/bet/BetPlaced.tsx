@@ -7,21 +7,21 @@ import type { BuiltBet } from "@/lib/bet-flow/flow";
 import { shareText } from "@/lib/bet-flow/copy";
 import { level, pct, pctSigned, price, shortAddress, usd, usdShort } from "@/lib/format";
 import { useMediaQuery } from "@/lib/hooks/use-media";
-import { useResolvedTheme } from "@/lib/hooks/use-theme";
 import { isDemoBuilt } from "@/lib/demo/flow";
 import { isDemoSignature, liveDemoView } from "@/lib/demo/model";
 import { useDemoMarks, useDemoState } from "@/lib/demo/use-demo";
 import { chance as chanceOf } from "@/lib/levels";
 import { useSession } from "@/lib/session/SessionProvider";
+import { REAL_BETS } from "@/lib/session/real-bets";
+import { useRealBetsExist } from "@/lib/hooks/use-real-bets-exist";
 import { useBetAlerts } from "../bets/use-bet-alerts";
-import { Art } from "../ui/Art";
-import { Grain } from "../ui/Grain";
 import { Nums } from "../ui/Nums";
 import { RangeTrack } from "../ui/BetCard";
 import { chanceFormula } from "../market/BetTicket";
 import { Bell, Check, Close, Send, Ticket, Twitter } from "../ui/icons";
 import { Arrow, CopyIcon, ExternalArrow, LinkIcon, ShareIcon } from "./icons";
 import { WhyLink } from "./WhyLink";
+import { LivePriceThumb } from "./LivePriceThumb";
 import { FastForwardButton, ReplaySimulationButton } from "../bets/FastForward";
 import { BlinkPreview, BlinkStrip, Levels2, LinkRow, useShareUrl, telegramShare, useCopy, xIntent } from "./share";
 
@@ -82,45 +82,62 @@ export function BetPlaced({ placed, mark, tick, onAnother }: { placed: PlacedBet
   return desktop ? <Desktop placed={placed} mark={mark} tick={tick} onAnother={onAnother} /> : <Phone placed={placed} mark={mark} tick={tick} onAnother={onAnother} />;
 }
 
-/** f0vHO "Levels Live Image" (wNHs0): the field shader with the price line drawn up to "now". */
-const LEVELS_LIVE_DARK = { u_target: 0.82, u_floor: 0.2, u_now: 0.42, u_start: 0, u_showLine: 1 } as const;
 /**
- * The field's price path is a function of time; t = 90.3 s is the frame where it falls from the upper
- * left to the "now" dot about 55 % down, as in f0vHO (the light theme uses the matching still image).
- * Held still so the bet's direction reads the same on every visit.
+ * f0vHO "Levels Live Image" (user item 3): the REAL Phoenix mark so far (last 3 h of 1m closes, then
+ * the live mark) between the two levels, sage target and clay floor, a dot at the current price.
  */
-const LEVELS_LIVE_T = 90.3;
-
-function LevelsLive({ target, stop, getBack, getBackWrong, stake, className = "", small = false }: { target: number; stop: number; getBack: number; getBackWrong: number; stake: number; className?: string; small?: boolean }) {
-  const theme = useResolvedTheme();
+function LevelsLive({
+  symbol,
+  mark,
+  target,
+  stop,
+  getBack,
+  getBackWrong,
+  stake,
+  className = "",
+  small = false,
+}: {
+  symbol: string;
+  mark: number;
+  target: number;
+  stop: number;
+  getBack: number;
+  getBackWrong: number;
+  stake: number;
+  className?: string;
+  small?: boolean;
+}) {
   return (
-    <div className={`relative isolate overflow-hidden rounded-card border border-line ${className}`}>
-      {theme === "dark" ? (
-        // `layer`: `.grain` is position: relative (unlayered CSS beats Tailwind's `absolute`), so a plain
-        // className left the canvas 0 px tall at its 300 × 150 default and the thumbnail empty.
-        <Grain layer fill="market.priceChartLevelField" radius={small ? 10 : 14} uniforms={LEVELS_LIVE_DARK} paused stillTime={LEVELS_LIVE_T} />
-      ) : (
-        <Art name="placed" small className="absolute inset-0 size-full object-cover" />
-      )}
-      {small ? (
-        <>
-          <span className="absolute left-2 top-2 text-[12px] font-medium leading-[15px] tracking-[0.12px] text-up-text">
-            <span className="num">{level(target)}</span> · Target
-          </span>
-          <span className="absolute bottom-2 left-2 text-[12px] font-medium leading-[15px] tracking-[0.12px] text-down-text">
-            <span className="num">{level(stop)}</span> · Floor
-          </span>
-        </>
-      ) : (
-        <>
-          <span className="absolute right-[15px] top-11 rounded-full border border-line bg-glass px-2 py-[3px] text-[12px] leading-[15px] text-up-text">
-            <span className="num">{level(target)}</span> first <Arrow /> <span className="num">+{usd(Math.max(0, getBack - stake))}</span>
-          </span>
-          <span className="absolute right-[13px] top-[116px] rounded-full border border-line bg-glass px-2 py-[3px] text-[12px] leading-[15px] text-down-text">
-            <span className="num">{level(stop)}</span> first <Arrow /> <span className="num">−{usd(stake - getBackWrong)}</span>
-          </span>
-        </>
-      )}
+    <div className={`relative isolate overflow-hidden rounded-card border border-line bg-card ${className}`}>
+      <LivePriceThumb
+        symbol={symbol}
+        mark={mark}
+        target={target}
+        floor={stop}
+        className="absolute inset-0"
+        targetLabel={
+          small ? (
+            <span className="text-[12px] font-medium leading-[15px] tracking-[0.12px] text-up-text">
+              <span className="num">{level(target)}</span> · Target
+            </span>
+          ) : (
+            <span className="whitespace-nowrap rounded-full border border-line bg-glass px-2 py-[2px] text-[12px] leading-[15px] text-up-text">
+              <span className="num">{level(target)}</span> first <Arrow /> <span className="num">+{usd(Math.max(0, getBack - stake))}</span>
+            </span>
+          )
+        }
+        floorLabel={
+          small ? (
+            <span className="text-[12px] font-medium leading-[15px] tracking-[0.12px] text-down-text">
+              <span className="num">{level(stop)}</span> · Floor
+            </span>
+          ) : (
+            <span className="whitespace-nowrap rounded-full border border-line bg-glass px-2 py-[2px] text-[12px] leading-[15px] text-down-text">
+              <span className="num">{level(stop)}</span> first <Arrow /> <span className="num">−{usd(stake - getBackWrong)}</span>
+            </span>
+          )
+        }
+      />
     </div>
   );
 }
@@ -161,10 +178,10 @@ function Desktop({ placed, mark, tick, onAnother }: { placed: PlacedBet; mark: n
             </p>
           </div>
           <figure className="flex w-[300px] flex-col gap-2.5">
-            <LevelsLive target={d.target} stop={d.stop} getBack={d.getBackIfTarget} getBackWrong={d.getBackIfStop} stake={d.stakeUsd} className="h-[178px] rounded-btn" />
+            <LevelsLive symbol={d.symbol} mark={mark} target={d.target} stop={d.stop} getBack={d.getBackIfTarget} getBackWrong={d.getBackIfStop} stake={d.stakeUsd} className="h-[178px] rounded-btn" />
             <figcaption className="flex items-center gap-2 text-[12px] leading-[15px] text-ink-2">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-up" />
-              Your levels are live · open, not settled
+              Phoenix mark, last 3 h · your levels are live
             </figcaption>
           </figure>
         </header>
@@ -294,7 +311,7 @@ function Desktop({ placed, mark, tick, onAnother }: { placed: PlacedBet; mark: n
             </p>
           </div>
           <div className="flex items-center gap-1.5" role="group" aria-label="Where to tell you">
-            {/* Push is real (browser notifications) and toggles with the switch; Email and Telegram aren't built yet, so they stay unselected. */}
+            {/* Push is real (browser notifications) and toggles with the switch. */}
             <button
               type="button"
               aria-pressed={armed}
@@ -303,12 +320,6 @@ function Desktop({ placed, mark, tick, onAnother }: { placed: PlacedBet; mark: n
             >
               {armed ? <Check size={11} /> : null} Push
             </button>
-            <span title="Email alerts are coming soon" aria-disabled="true" className="flex h-[25px] items-center gap-1 rounded-full px-2.5 text-[12px] text-ink-3 shadow-[inset_0_0_0_1px_var(--c-line-2)]">
-              Email <span className="opacity-80">· soon</span>
-            </span>
-            <span title="Telegram alerts are coming soon" aria-disabled="true" className="flex h-[25px] items-center gap-1 rounded-full px-2.5 text-[12px] text-ink-3 shadow-[inset_0_0_0_1px_var(--c-line-2)]">
-              Telegram <span className="opacity-80">· soon</span>
-            </span>
           </div>
           <button
             type="button"
@@ -501,7 +512,7 @@ function Phone({ placed, mark, tick, onAnother }: { placed: PlacedBet; mark: num
               </span>
               <h1 className="whitespace-nowrap font-display text-[44px] leading-[1.05] tracking-[-1.4px] text-ink">You&apos;re in.</h1>
             </div>
-            <LevelsLive small target={d.target} stop={d.stop} getBack={d.getBackIfTarget} getBackWrong={d.getBackIfStop} stake={d.stakeUsd} className="h-[120px] w-[180px] shrink-0 rounded-btn" />
+            <LevelsLive small symbol={d.symbol} mark={mark} target={d.target} stop={d.stop} getBack={d.getBackIfTarget} getBackWrong={d.getBackIfStop} stake={d.stakeUsd} className="h-[120px] w-[180px] shrink-0 rounded-btn" />
           </div>
           <p className="text-[15px] leading-[1.55] text-ink-2">
             <Nums>
@@ -589,6 +600,7 @@ function PStat({ k, v, sub, tone }: { k: string; v: string; sub?: string; tone?:
 /** Demo mode in place of the share card: what this bet is (and isn't), and the way to real bets. */
 function DemoCard({ compact = false, betId }: { compact?: boolean; betId: string }) {
   const session = useSession();
+  const realBets = useRealBetsExist();
   const demoBet = useDemoState()?.bets.find((b) => b.id === betId);
   return (
     <section aria-labelledby="demo-card-title" className={`flex flex-col gap-3 rounded-float border border-line bg-card ${compact ? "p-[18px]" : "p-7"}`}>
@@ -599,14 +611,16 @@ function DemoCard({ compact = false, betId }: { compact?: boolean; betId: string
         Demo money, live prices.
       </h2>
       <p className="text-[14px] leading-[1.5] text-ink-2">
-        This bet uses the engine&apos;s real numbers on the live Phoenix price, but nothing was signed or sent on-chain. It never shows on the proof page, and on the leaderboard it sits apart as your unranked demo row.
+        This bet uses the engine&apos;s real numbers on the live Phoenix price, but nothing was signed or sent on-chain.
+        {/* Proof and Leaderboard are hidden until a real bet exists: only mention them once they are there. */}
+        {realBets ? " It never shows on the proof page, and on the leaderboard it sits apart as your unranked demo row." : " It stays on this device."}
       </p>
       {/* Demo only: one simulated path to the first touch, settled with the engine's amounts. */}
       {demoBet ? <FastForwardButton bet={demoBet} className={`self-start ${compact ? "h-10 px-4 text-[14px]" : "h-[42px] px-5 text-[14px]"}`} /> : null}
       <ReplaySimulationButton betId={betId} />
       {session.realAvailable ? (
         <button type="button" onClick={() => void session.connectWallet()} className={`btn btn-secondary self-start ${compact ? "h-10 px-4 text-[14px]" : "h-[42px] px-5 text-[14px]"}`}>
-          Connect wallet for real bets
+          {REAL_BETS ? "Connect wallet for real bets" : "Real bets coming soon"}
         </button>
       ) : null}
     </section>

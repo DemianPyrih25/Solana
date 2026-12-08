@@ -12,7 +12,8 @@ import { constrainLevel, levelIssues, niceStepFor, presetLevels, snap, type Dire
 import { Grain } from "../ui/Grain";
 import { Nums } from "../ui/Nums";
 import { ArrowRight, Check, Close, Info, Minus, Plus, RotateCcw, SlidersHorizontal } from "../ui/icons";
-import { DEFAULT_N, DEFAULT_SEED, nextSeed, simulate } from "./why-sim";
+import { closerCopy, footerAmounts, matchText, runMatches, type CloserCopy, type FooterAmounts } from "./why-copy";
+import { DEFAULT_N, nextSeed, simulate } from "./why-sim";
 import { WhyPaths, type Tally } from "./WhyPaths";
 import s from "./why.module.css";
 
@@ -78,13 +79,6 @@ const PRESETS: readonly Preset[] = [
  * drift is still explained by the caption under the paths ("…from $61.05, where this run began").
  */
 const MOVED_SHARE = 0.005;
-
-/**
- * A settled run "matches the formula" when it lands within the Monte Carlo error of b / (a + b):
- * 1,000 antithetic paths land within about ±1.7 pt 9 times in 10, so 2 pt. Requiring the same
- * 0.1 pt would almost never show the mockup's settled state and would undersell the proof.
- */
-const MATCH_PTS = 0.02;
 
 /** The live "So far" share only shows once this many paths have landed (the first few swing 0 % ↔ 100 %). */
 const SO_FAR_MIN = 30;
@@ -205,7 +199,8 @@ function WhyDialog({
 
   // The run: frozen while it plays, so the paths, chips and steps always agree.
   const [run, setRun] = useState<Run | undefined>(undefined);
-  const [seed, setSeed] = useState(DEFAULT_SEED);
+  // A random seed per open and per Replay: every run is a fresh Monte Carlo sample (tests pin seeds in why-sim).
+  const [seed, setSeed] = useState(() => nextSeed(0));
   const [playKey, setPlayKey] = useState(0);
   const [startAt, setStartAt] = useState(0);
   // Adopt the first numbers, then the numbers for newly tried levels (render-time adjustment, no effect).
@@ -226,9 +221,10 @@ function WhyDialog({
     explainedRef.current?.(explained);
   }, [explained]);
 
-  // Antithetic pairs: a 1,000-path run lands within about ±1.7 pt of the formula 9 times in 10.
+  // Plain independent paths (no antithetic pairs): each Replay lands with the natural Monte Carlo spread
+  // (≈ ±1.5 pt at 1,000 paths), so a new seed visibly gives a new count around the formula.
   const sim = useMemo(
-    () => (run ? simulate({ price: run.mark, upper: run.upper, lower: run.lower, n: DEFAULT_N, seed, antithetic: true }) : null),
+    () => (run ? simulate({ price: run.mark, upper: run.upper, lower: run.lower, n: DEFAULT_N, seed }) : null),
     [run, seed],
   );
   const [tally, setTally] = useState<Tally>({ target: 0, other: 0, open: DEFAULT_N, done: false });
@@ -477,9 +473,8 @@ interface Model {
   readonly aText: string;
   readonly bText: string;
   readonly formula: string;
-  /** Undefined until a quote (or the placed bet) supplies the amounts. */
-  readonly ifRight: string | undefined;
-  readonly ifWrong: string | undefined;
+  /** The ticket's "If right +$12.98 · get back $22.98" amounts; undefined until a quote (or the placed bet) supplies them. */
+  readonly outcome: FooterAmounts | undefined;
   readonly fees: string | undefined;
   readonly upperPrice: string;
   readonly lowerPrice: string;
@@ -495,7 +490,7 @@ interface Model {
   readonly simShare: number;
   readonly matches: boolean;
   /** Step 2. */
-  readonly closer: { readonly line: string; readonly sentence: string; readonly short: string };
+  readonly closer: CloserCopy;
   readonly step1: string;
   readonly step1Short: string;
   readonly summary: string;
@@ -505,12 +500,6 @@ interface Model {
 const num = (v: number) => (Math.abs(v) >= 1000 ? v.toLocaleString("en-US", { maximumFractionDigits: 0 }) : v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 const dist = (v: number) => (Math.abs(v) >= 1000 ? `$${num(v)}` : usd(v));
 const count = (v: number) => v.toLocaleString("en-US");
-
-/** "2×", "2.5×", "4×" (only used from 1.4× up, so it never reads "about 1× closer"). */
-function ratioText(r: number): string {
-  const v = r < 3 ? Math.max(1.5, Math.round(r * 2) / 2) : Math.round(r);
-  return `${v.toLocaleString("en-US")}×`;
-}
 
 /** Width of the sheet's step text on a 390 px phone (350 px sheet − the 22 px badge and 10 px gap). */
 const SHEET_LINE_PX = 318;
@@ -537,8 +526,6 @@ function lineWidth(text: string): number {
     return w + ctx.measureText(part).width;
   }, 0);
 }
-/** The first wording that keeps the sheet's step 2 on one line (as in the mockup); the shortest otherwise. */
-const fitLine = (...variants: string[]) => variants.find((v) => lineWidth(v) <= SHEET_LINE_PX) ?? variants[variants.length - 1]!;
 /** The first wording that fits on one line, or null (the caller then lets its long form wrap). */
 const fitLineOrNull = (...variants: string[]) => variants.find((v) => lineWidth(v) <= SHEET_LINE_PX) ?? null;
 
@@ -563,46 +550,15 @@ function model(
   const chance = q.chance;
   const decided = t.target + t.other;
   const simShare = decided > 0 ? t.target / decided : Number.NaN;
-  const matches = t.done && Number.isFinite(simShare) && Math.abs(simShare - chance) <= MATCH_PTS + 1e-9;
+  const matches = t.done && runMatches(simShare, chance, DEFAULT_N);
 
   const targetCount = t.target;
   const otherCount = t.other;
   const upperCount = up ? targetCount : otherCount;
   const lowerCount = up ? otherCount : targetCount;
 
-  // Step 2: the closer price wins more often.
-  const near = Math.min(a, b);
-  const far = Math.max(a, b);
-  const closerIsTarget = a < b;
-  const closerP = closerIsTarget ? target : other;
-  const fartherP = closerIsTarget ? other : target;
-  const closerCount = closerIsTarget ? targetCount : otherCount;
-  const fartherCount = closerIsTarget ? otherCount : targetCount;
-  const r = near > 0 ? far / near : Number.POSITIVE_INFINITY;
-  // The split is evidence only once the run has landed: "0 vs 0" mid-run would read as a claim.
-  const vs = t.done ? `: ${count(closerCount)} vs ${count(fartherCount)}.` : ".";
-  const x = ratioText(r);
-  const closer =
-    r < 1.1
-      ? {
-          line: `${closerP} and ${fartherP} are about the same distance away`,
-          sentence: `${target} and ${other} are about the same distance from ${symbol}, so each is touched first about equally often${vs}`,
-          short: fitLine(`Similar distances, so each wins about equally often.`, `Similar distances: each wins about as often.`),
-        }
-      : r < 1.4
-        ? {
-            line: `${closerP} is a bit closer`,
-            sentence: `${closerP} is a bit closer than ${fartherP}, so ${symbol} touches it first a bit more often${vs}`,
-            short: fitLine(`${closerP} is a bit closer, so it wins a bit more often.`, `${closerP} is a bit closer: it wins a bit more often.`, `${closerP} is a bit closer, so it wins more often.`),
-          }
-        : {
-            line: `${closerP} is about ${x} closer`,
-            sentence: `${closerP} is about ${x} closer than ${fartherP}, so ${symbol} touches it first about ${x} as often${vs}`,
-            // "about" stays on both ratios (2.42 reads "about 2.5×", never an exact claim); the long form wraps if nothing fits.
-            short:
-              fitLineOrNull(`${closerP} is about ${x} closer, so it wins about ${x} as often.`, `${closerP} is about ${x} closer: it wins about ${x} as often.`) ??
-              `${closerP} is about ${x} closer, so it wins about ${x} as often.`,
-          };
+  // Step 2: the closer price wins more often (distance ratio from the distances, frequency ratio from this run).
+  const closer = closerCopy({ symbol, target, other, a, b, targetCount, otherCount, done: t.done }, fitLineOrNull);
 
   const aText = dist(a);
   const bText = dist(b);
@@ -610,7 +566,6 @@ function model(
     ? `${symbol} is ${aText} below ${target} and ${bText} above ${other}.`
     : `${symbol} is ${aText} above ${target} and ${bText} below ${other}.`;
   const step1Short = up ? `${aText} up to ${target}, ${bText} down to ${other}.` : `${aText} down to ${target}, ${bText} up to ${other}.`;
-  const loss = amounts ? Math.max(0, stake - amounts.getBackIfStop) : 0;
 
   return {
     chance,
@@ -624,8 +579,7 @@ function model(
     aText,
     bText,
     formula: `${num(b)} ÷ (${num(a)} + ${num(b)}) = ${pct(chance)}`,
-    ifRight: amounts ? usd(amounts.getBackIfTarget) : undefined,
-    ifWrong: amounts ? (loss > 0 ? `−${usd(loss)}` : usd(0)) : undefined,
+    outcome: footerAmounts(stake, amounts),
     fees: cost !== undefined ? usd(cost) : undefined,
     upperPrice: level(q.upper),
     lowerPrice: level(q.lower),
@@ -861,11 +815,7 @@ function MatchNote({ m, compact }: { m: Model | null; compact: boolean }) {
       </span>
     );
   }
-  const text = m.matches
-    ? compact
-      ? "Matches the formula"
-      : `Simulated ${pct(m.simShare)} · matches the formula`
-    : `Simulated ${pct(m.simShare)} · formula ${pct(m.chance)}`;
+  const text = matchText(m.simShare, m.chance, DEFAULT_N);
   return (
     // Never truncated: this is the reassurance the run is for. Long prices wrap the legend row instead.
     <span className={`${s.settle} inline-flex tabular-nums min-w-0 items-start ${compact ? "gap-[5px] text-[12px] leading-[15px]" : "gap-1.5 text-[13px] leading-4"} text-ink-2`}>
@@ -1013,8 +963,8 @@ function ModalLayout(p: LayoutProps) {
           </PillButton>
         </div>
         <div className="flex items-center gap-6">
-          <Amount label="If right" value={m?.ifRight} tone="up" />
-          <Amount label="If wrong" value={m?.ifWrong} tone="down" />
+          <Amount label="If right" value={m?.outcome?.right} back={m?.outcome?.backRight} tone="up" />
+          <Amount label="If wrong" value={m?.outcome?.wrong} back={m?.outcome?.backWrong} tone="down" />
           <Cta cta={p.cta} className="px-[22px] py-[13px] text-[15px] leading-[18px]" />
         </div>
       </footer>
@@ -1150,11 +1100,17 @@ function PillButton({
   );
 }
 
-function Amount({ label, value, tone }: { label: string; value: string | undefined; tone: "up" | "down" }) {
+/** The bet ticket's outcome format: "If right +$12.98" (profit / loss, signed, sage / clay), "get back $22.98" under it. */
+function Amount({ label, value, back, tone }: { label: string; value: string | undefined; back: string | undefined; tone: "up" | "down" }) {
   return (
     <div className="flex flex-col items-end gap-px">
-      <span className="text-[12px] leading-[15px] text-ink-2">{label}</span>
-      <span className={`num text-[16px] font-semibold leading-[19px] ${tone === "up" ? "text-up-text" : "text-down-text"}`}>{value ?? "…"}</span>
+      <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
+        <span className="text-[13px] leading-4 text-ink-2">{label}</span>
+        <span className={`num text-[16px] font-semibold leading-[19px] ${tone === "up" ? "text-up-text" : "text-down-text"}`}>{value ?? "…"}</span>
+      </span>
+      <span className="whitespace-nowrap text-[12px] leading-[15px] text-ink-2">
+        get back <span className="num">{back ?? "…"}</span>
+      </span>
     </div>
   );
 }
@@ -1282,10 +1238,16 @@ function SheetLayout(p: LayoutProps) {
           </PillButton>
           <Cta cta={{ ...p.cta, label: p.cta.label.replace(/ · \$[\d,.]+$/, "") }} className="h-[46px] min-w-0 flex-1 px-4 text-[15px] leading-[18px]" />
         </div>
-        <p className="text-center text-[12px] leading-[15px] text-ink-2">
-          If right <span className="num font-semibold text-up-text">{m?.ifRight ?? "…"}</span> · If wrong{" "}
-          <span className="num font-semibold text-down-text">{m?.ifWrong ?? "…"}</span>
-        </p>
+        {/* The bet ticket's format: profit / loss first, what comes back on the line under it. */}
+        <div className="flex flex-col items-center gap-0.5 text-center text-ink-2">
+          <p className="text-[13px] leading-4">
+            If right <span className="num font-semibold text-up-text">{m?.outcome?.right ?? "…"}</span> · If wrong{" "}
+            <span className="num font-semibold text-down-text">{m?.outcome?.wrong ?? "…"}</span>
+          </p>
+          <p className="text-[12px] leading-[15px]">
+            get back <span className="num">{m?.outcome?.backRight ?? "…"}</span> if right · <span className="num">{m?.outcome?.backWrong ?? "…"}</span> if wrong
+          </p>
+        </div>
       </div>
       <LiveSummary m={m} mock={p.mock} />
     </div>

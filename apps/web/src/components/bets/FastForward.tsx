@@ -22,11 +22,12 @@ import { isSettled } from "@/lib/bet-status";
 import type { BetStatus } from "@/lib/api/types";
 import { level, price, usd, usdSigned } from "@/lib/format";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-media";
-import { FF_EXPECTED_STEPS, frameIndex, newSeed, outcomeOfHit, playbackMs, realizedSigmaDay, simHoursPerSecond, simulateWalk, type Walk } from "@/lib/demo/fast-forward";
+import { FF_EXPECTED_STEPS, frameIndex, newSeed, outcomeOfHit, playbackMs, realizedSigmaDay, simHoursPerSecond, simulateWalk, storedWalk, type Walk } from "@/lib/demo/fast-forward";
 import { applyMark, DemoError, isDemoId, settleDemoBySimulation, type DemoBet, type DemoSimulation } from "@/lib/demo/model";
 import { demoStore } from "@/lib/demo/store";
 import { useDemoState } from "@/lib/demo/use-demo";
 import { useSession } from "@/lib/session/SessionProvider";
+import { useRealBetsExist } from "@/lib/hooks/use-real-bets-exist";
 import { DemoTag } from "../ui/DemoTag";
 
 // ------------------------------------------------------------------ open / close (module store)
@@ -150,6 +151,7 @@ interface Prepared {
 const hoursText = (h: number) => (h < 1 ? `${Math.max(1, Math.round(h * 60))} min` : h < 48 ? `${h < 10 ? h.toFixed(1) : Math.round(h)} h` : `${(h / 24).toFixed(1)} days`);
 
 function FastForwardDialog({ req, onClose }: { req: Request; onClose: () => void }) {
+  const realBets = useRealBetsExist();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const pathname = usePathname();
@@ -180,7 +182,8 @@ function FastForwardDialog({ req, onClose }: { req: Request; onClose: () => void
       if (req.mode === "replay") {
         const s = b0.simulation;
         if (!s) return fail("This bet wasn't settled by a simulation, so there is no path to replay.");
-        const walk = simulateWalk({ start: s.start, upper: b0.upper, lower: b0.lower, sigmaDay: s.sigmaDay, seed: s.seed });
+        const walk = storedWalk(b0, s);
+        if (!walk) return fail("This simulated path can't be re-made on this device, so there is nothing to replay.");
         if (!off) {
           setPrep({ walk, sim: s });
           setPhase({ kind: "run" });
@@ -224,8 +227,18 @@ function FastForwardDialog({ req, onClose }: { req: Request; onClose: () => void
       const realized = realizedSigmaDay(closes);
       const sigmaDay = realized ?? b1.sigmaDay;
       if (!(sigmaDay > 0)) return fail("No volatility estimate for this market right now. Try again in a moment.");
-      const walk = simulateWalk({ start: mark, upper: b1.upper, lower: b1.lower, sigmaDay, seed: newSeed() });
-      const sim: DemoSimulation = { seed: walk.seed, start: mark, sigmaDay, sigmaSource: realized ? "realized-1h" : "quote", hit: walk.hit, simDays: walk.simDays };
+      const walk = simulateWalk({ start: mark, upper: b1.upper, lower: b1.lower, sigmaDay, seed: newSeed(), expectedSteps: FF_EXPECTED_STEPS });
+      const sim: DemoSimulation = {
+        seed: walk.seed,
+        start: mark,
+        sigmaDay,
+        sigmaSource: realized ? "realized-1h" : "quote",
+        hit: walk.hit,
+        simDays: walk.simDays,
+        // Stored with the bet so the settled page re-makes exactly this path (fast-forward storedWalk).
+        expectedSteps: FF_EXPECTED_STEPS,
+        steps: walk.prices.length - 1,
+      };
       setPrep({ walk, sim });
       setPhase({ kind: "run" });
     })();
@@ -347,7 +360,7 @@ function FastForwardDialog({ req, onClose }: { req: Request; onClose: () => void
         <p className="text-[12px] leading-[1.45] text-ink-3">
           {req.mode === "replay" || run > 0
             ? "Replay shows the same simulated path again. The result doesn't change."
-            : "One random path from the live price with the asset's real volatility, sped up. Not a forecast. Demo only: never sent to a server, the proof page or the leaderboard."}
+            : `One random path from the live price with the asset's real volatility, sped up. Not a forecast. Demo only: never sent to a server${realBets ? ", the proof page or the leaderboard" : ""}.`}
           {phase.kind === "run" && req.mode === "run" && run === 0 ? " Closing now settles it with this path's result." : ""}
         </p>
 

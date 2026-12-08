@@ -16,7 +16,8 @@ export const STATUS_COPY: Record<BetStatus, { label: string; tone: StatusTone; s
   LONG_OPEN: { label: "Still open", tone: "neutral", settled: false },
   WON: { label: "Won", tone: "up", settled: true },
   LOST_STOP: { label: "Stopped", tone: "down", settled: true },
-  LOST_LIQUIDATED: { label: "Price gapped past stop", tone: "down", settled: true },
+  // A floor gapped through is still "Stopped" for the person (the status line says it gapped).
+  LOST_LIQUIDATED: { label: "Stopped", tone: "down", settled: true },
   CASHED_OUT: { label: "Cashed out", tone: "neutral", settled: true },
   CLOSED_EXTERNALLY: { label: "Closed outside Before", tone: "neutral", settled: true },
   CLOSED_BY_EXCHANGE: { label: "Closed by exchange", tone: "neutral", settled: true },

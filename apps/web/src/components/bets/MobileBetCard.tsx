@@ -12,6 +12,7 @@ import { howSettled, SettleThumb } from "./SettledRow";
 import { WhyChanceTrigger } from "../why/WhyChanceTrigger";
 import { nearBadgeOf } from "@/lib/near-level";
 import { FastForwardButton } from "./FastForward";
+import type { TimedMark } from "./settled-path";
 
 /** M7 open bet card (SOL Bet pT9Mn): question, live-chance tug, worth now + cash out. */
 export function MobileOpenCard({
@@ -104,11 +105,11 @@ export function MobileOpenCard({
 }
 
 /** Settled bet on phones (no mockup; same card language as M7). */
-export function MobileSettledCard({ bet, href }: { bet: BetView; href: string }) {
+export function MobileSettledCard({ bet, href, marks }: { bet: BetView; href: string; marks?: readonly TimedMark[] }) {
   const r = resultOf(bet);
   return (
     <Link href={href} className="flex items-center gap-3 rounded-[14px] border border-line bg-card p-4">
-      <SettleThumb bet={bet} />
+      <SettleThumb bet={bet} marks={marks} />
       <span className="flex min-w-0 flex-1 flex-col gap-1.5">
         <span className="flex items-center gap-2">
           <ResultPill bet={bet} />

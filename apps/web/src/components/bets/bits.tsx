@@ -66,14 +66,14 @@ export function BetQuestionText({
   );
 }
 
-/** Settled result pill (Result Pill): Won sage, Lost clay, Cashed out neutral. */
+/** Settled result pill (Result Pill): Won sage, Stopped clay (at the floor, gapped through too), Cashed out neutral. */
 export function ResultPill({ bet }: { bet: BetView }) {
   const k = settledKind(bet);
   const [label, box, dot, text] =
     k === "won"
       ? ["Won", "bg-up-soft", "bg-up", "text-up-text"]
       : k === "lost"
-        ? ["Lost", "bg-down-soft", "bg-down", "text-down-text"]
+        ? ["Stopped", "bg-down-soft", "bg-down", "text-down-text"]
         : k === "cashed"
           ? ["Cashed out", "bg-canvas", "bg-ink-3", "text-ink-2"]
           : [bet.status === "FAILED_OPEN" ? "Not placed" : "Reversed", "bg-canvas", "bg-ink-3", "text-ink-2"];

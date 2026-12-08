@@ -23,6 +23,7 @@ import {
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import type { Candle, Timeframe } from "@/lib/api/types";
 import { displayDecimals, level, pctSigned, price as fmtPrice } from "@/lib/format";
+import { loadOlderCandles } from "@/lib/hooks/use-markets";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-media";
 import { useResolvedTheme } from "@/lib/hooks/use-theme";
 import { constrainLevel, type Direction, type Levels } from "@/lib/levels";
@@ -32,6 +33,8 @@ import { MoveVertical } from "../bet/icons";
 import { liveBar, toBars, type Bar } from "./chart/bars";
 import { ChartToolbar, type ChartStyle } from "./chart/ChartToolbar";
 import { monoFontFamily, readChartColors, type ChartColors } from "./chart/colors";
+import { createHistoryStore, mergeCandles, nearLeftEdge } from "./chart/history";
+import { clearTicks, noteX, nowLabelCutoff, type AxisKeepout } from "./chart/labels";
 import { autoscaleRange, dragLimit, expandForEdge, includePrice, lerpRange, priceAtY, type PriceRange } from "./chart/scale";
 
 export interface PriceChartProps {
@@ -67,8 +70,13 @@ const PAD_DESKTOP = { left: 24, top: 60, bottom: 24, scale: 80 } as const;
 const PAD_COMPACT = { left: 0, top: 0, bottom: 0, scale: 0 } as const;
 /** A level pill outside the visible range is pinned this far inside the plot. */
 const EDGE = 14;
-/** Dragging a level this close to the top/bottom (px) widens the price range that way. */
-const EDGE_ZONE = 24;
+/**
+ * Dragging a level this close to the top/bottom (px), or past it, widens the price range that way
+ * (kept under FIT_PAD, so a level the auto-fit placed doesn't start in the zone).
+ */
+const EDGE_ZONE = { desktop: 30, compact: 22 } as const;
+/** The pointer must move this far towards an edge before that edge may grow. */
+const EDGE_ARM_PX = 4;
 /** Auto-fit air above/below the highest/lowest of price, target and floor (px): room for the pills. */
 const FIT_PAD = { desktop: 34, compact: 26 } as const;
 /** After a drag the range eases back to the auto-fit over this long (instant with reduced motion). */
@@ -77,6 +85,14 @@ const RELEASE_MS = 260;
 const FUTURE = 0.32;
 /** M4: "now" sits at ~74 % of the phone chart (mBet.levelField u_now). */
 const FUTURE_COMPACT = 0.26;
+/** Time-axis labels centred closer than this to "now" are hidden (the "Now" marker sits there). */
+const NOW_CLEAR_PX = 36;
+/** The phone's level pills (h-7 w-[78px], at the right edge). */
+const COMPACT_PILL = { w: 78, h: 28 } as const;
+/** Price-axis tick labels this close (px, centre to centre) to the price tag / a level pill are hidden. */
+const KEEPOUT = { tag: 20, pill: 24 } as const;
+/** Older history, per market and timeframe, for the whole session (survives timeframe switches). */
+const HISTORY = createHistoryStore();
 
 interface Drag {
   which: Which;
@@ -84,6 +100,10 @@ interface Drag {
   range: PriceRange;
   /** Pointer y in pane pixels (may be outside the pane). */
   y: number;
+  /** Pointer y at the start; an edge may grow only once the pointer has moved towards it. */
+  startY: number;
+  top: boolean;
+  bottom: boolean;
   /** Was the price scale on auto-fit when the drag started (return to it after). */
   auto: boolean;
   snap: number;
@@ -148,7 +168,19 @@ export function PriceChart(props: PriceChartProps) {
   const ruleRef = useRef<HTMLDivElement>(null);
   const chipRef = useRef<HTMLDivElement>(null);
   const nowAxisRef = useRef<HTMLDivElement>(null);
+  const markLabelRef = useRef<HTMLSpanElement>(null);
   const [ready, setReady] = useState(false);
+  /** The latest candles from the props (older history is merged in front of them). */
+  const candlesRef = useRef(candles);
+  const historyKey = `${symbol}:${timeframe}`;
+  const historyKeyRef = useRef(historyKey);
+  /** Which market and timeframe `barsRef` holds. */
+  const barsKeyRef = useRef("");
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  /** Price-axis bands kept clear of tick labels (price tag, level pills), in pane px. */
+  const keepoutsRef = useRef<readonly AxisKeepout[]>([]);
+  /** Time-axis labels from this (shifted) bar time on are hidden: they would run into "Now". */
+  const nowCutRef = useRef(Infinity);
 
   const levelsRef = useRef(levels);
   const shownLevelsRef = useRef(levels);
@@ -158,6 +190,8 @@ export function PriceChart(props: PriceChartProps) {
   useEffect(() => {
     levelsRef.current = levels;
     markRef.current = mark;
+    candlesRef.current = candles;
+    historyKeyRef.current = historyKey;
     live.current = { tick, step, timeframe, reduce, direction, decimals, pad, windowLabel, visibleBars, compact };
   });
 
@@ -233,7 +267,10 @@ export function PriceChart(props: PriceChartProps) {
     const bars = barsRef.current;
     let lo = Infinity;
     let hi = -Infinity;
-    for (const b of bars) {
+    // The window's own bars ("7-day low"), not the older history scrolled into.
+    for (let i = Math.max(0, bars.length - L.visibleBars); i < bars.length; i++) {
+      const b = bars[i];
+      if (!b) continue;
       lo = Math.min(lo, b.close);
       hi = Math.max(hi, b.close);
     }
@@ -289,6 +326,9 @@ export function PriceChart(props: PriceChartProps) {
       localization: {
         locale: "en-US",
         priceFormatter: priceFormatter(L.decimals),
+        // Tick labels that would sit under the price tag or a level pill are left out.
+        tickmarksPriceFormatter: (prices: number[]) =>
+          clearTicks(prices, prices.map(priceFormatter(live.current.decimals)), (p) => seriesRef.current?.priceToCoordinate(p) ?? null, keepoutsRef.current),
         timeFormatter: (t: Time) => (live.current.timeframe === "1d" ? dayLabel(t as number) : `${dayLabel(t as number)}  ${timeLabel(t as number)}`),
       },
       rightPriceScale: {
@@ -313,6 +353,8 @@ export function PriceChart(props: PriceChartProps) {
         fixLeftEdge: true,
         tickMarkFormatter: (t: Time, type: TickMarkType) => {
           const s = t as number;
+          // The "Now" marker owns the axis next to the last bar.
+          if (s >= nowCutRef.current) return "";
           if (type === TickMarkType.Year) return String(new Date(s * 1000).getUTCFullYear());
           if (type === TickMarkType.Month || type === TickMarkType.DayOfMonth) return dayLabel(s);
           return timeLabel(s);
@@ -430,7 +472,7 @@ export function PriceChart(props: PriceChartProps) {
     const chart = chartRef.current;
     if (!chart) return;
     const n = barsRef.current.length;
-    if (n > 1) fitWindow(chart, n, live.current.visibleBars, live.current.compact ? FUTURE_COMPACT : FUTURE);
+    if (n > 1) fitWindow(chart, () => barsRef.current.length, live.current.visibleBars, live.current.compact ? FUTURE_COMPACT : FUTURE);
     releaseRef.current = null;
     chart.priceScale("right").setAutoScale(true);
     timeMovedRef.current = false;
@@ -438,21 +480,87 @@ export function PriceChart(props: PriceChartProps) {
     syncChanged();
   }, [syncChanged]);
 
-  // Data (and the live price on top of it); a new market or window starts from the fitted view.
-  useEffect(() => {
+  /**
+   * Older history (this market and timeframe) in front of the latest candles, into the series.
+   * lightweight-charts keeps the view anchored to the last bar, so bars put in front of the first
+   * one leave what the user is looking at in place.
+   */
+  const syncBars = useCallback(() => {
     const series = seriesRef.current;
-    const chart = chartRef.current;
-    if (!series || !chart) return;
-    const rows = toBars(candles, localShiftSeconds());
+    if (!series) return;
+    const rows = toBars(mergeCandles(HISTORY.older(historyKeyRef.current), candlesRef.current), localShiftSeconds());
+    // Keep the live bar opened since the last candle refresh, so the bar count (and the view
+    // anchored to the last bar) doesn't jump by one.
+    const key = historyKeyRef.current;
+    const same = barsKeyRef.current === key;
+    const open = same ? barsRef.current[barsRef.current.length - 1] : undefined;
+    const tail = rows[rows.length - 1];
+    if (open && tail && open.time > tail.time && open.time - tail.time <= BAR_SECONDS[live.current.timeframe]) rows.push(open);
+    const oldFirst = same ? barsRef.current[0]?.time : undefined;
     barsRef.current = rows;
+    barsKeyRef.current = key;
     series.setData(rows.map((b) => toItem(b, kindRef.current)));
     applyLive(shownMarkRef.current);
+    // Older bars went in front while the view is still the fitted one: refit, so a range set just
+    // before (applied on the next paint, in bar indices) can't land on the oldest bars instead.
+    const chart = chartRef.current;
+    const first = rows[0];
+    if (chart && !timeMovedRef.current && oldFirst !== undefined && first && first.time < oldFirst) {
+      fitWindow(chart, () => barsRef.current.length, live.current.visibleBars, live.current.compact ? FUTURE_COMPACT : FUTURE);
+    }
+  }, [applyLive]);
+
+  // Data (and the live price on top of it); a new market or window starts from the fitted view.
+  useEffect(() => {
+    candlesRef.current = candles;
+    historyKeyRef.current = `${symbol}:${timeframe}`;
+    syncBars();
     const key = `${symbol}:${timeframe}:${visibleBars}:${compact}`;
-    if (fitKeyRef.current !== key && rows.length > 1) {
+    if (fitKeyRef.current !== key && barsRef.current.length > 1) {
       fitKeyRef.current = key;
       resetView();
     }
-  }, [candles, symbol, timeframe, visibleBars, compact, applyLive, resetView]);
+  }, [candles, symbol, timeframe, visibleBars, compact, syncBars, resetView]);
+
+  // Scrolling back: once the view's left edge nears the first loaded bar, fetch the page before it
+  // and put it in front (one request at a time, per market and timeframe, until the history ends).
+  useEffect(() => {
+    const chart = chartRef.current;
+    if (!chart) return;
+    const key = `${symbol}:${timeframe}`;
+    let alive = true;
+    let timer = 0;
+    const check = () => {
+      timer = 0;
+      const bars = barsRef.current;
+      const first = bars[0];
+      if (!alive || !first || bars.length < 2 || HISTORY.done(key) || HISTORY.loading(key)) return;
+      if (!nearLeftEdge(chart.timeScale().getVisibleLogicalRange())) return;
+      // Bars are in shifted local time; the API speaks UTC seconds.
+      const before = first.time - localShiftSeconds();
+      setLoadingOlder(true);
+      void HISTORY.loadOlder(key, before, (b) => loadOlderCandles(symbol, timeframe, b)).then((added) => {
+        if (!alive) return;
+        setLoadingOlder(false);
+        if (added > 0 && historyKeyRef.current === key) {
+          syncBars();
+          // Still at the edge (a short page, or a fast fling)? Keep going.
+          schedule();
+        }
+      });
+    };
+    const schedule = () => {
+      if (!timer) timer = window.setTimeout(check, 150);
+    };
+    chart.timeScale().subscribeVisibleLogicalRangeChange(schedule);
+    schedule();
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+      setLoadingOlder(false);
+      chart.timeScale().unsubscribeVisibleLogicalRangeChange(schedule);
+    };
+  }, [symbol, timeframe, compact, syncBars]);
 
   // Refit on resize so "now" stays at ~68 % of the plot (unless the user has moved the view).
   useEffect(() => {
@@ -461,7 +569,7 @@ export function PriceChart(props: PriceChartProps) {
     const ro = new ResizeObserver(() => {
       const chart = chartRef.current;
       const n = barsRef.current.length;
-      if (chart && n > 1 && !timeMovedRef.current) fitWindow(chart, n, visibleBars, compact ? FUTURE_COMPACT : FUTURE);
+      if (chart && n > 1 && !timeMovedRef.current) fitWindow(chart, () => barsRef.current.length, visibleBars, compact ? FUTURE_COMPACT : FUTURE);
     });
     ro.observe(host);
     return () => ro.disconnect();
@@ -490,6 +598,9 @@ export function PriceChart(props: PriceChartProps) {
     let prev = performance.now();
     let lastBucket = 0;
     const last = { key: "" };
+    /** What the axis label rules were last applied for. */
+    let keepoutYs: number[] = [];
+    let nowCut = Infinity;
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       const dt = Math.min(64, now - prev);
@@ -498,7 +609,7 @@ export function PriceChart(props: PriceChartProps) {
       const chart = chartRef.current;
       const fieldEl = fieldRef.current;
       if (!series || !chart || !fieldEl || document.visibilityState !== "visible") return;
-      const { reduce: still, tick: tk, timeframe: tf, pad: P } = live.current;
+      const { reduce: still, tick: tk, timeframe: tf, pad: P, compact: small } = live.current;
       const scale = chart.priceScale("right");
       const pane = chart.paneSize();
       const paneW = pane.width;
@@ -544,14 +655,20 @@ export function PriceChart(props: PriceChartProps) {
         refit = true;
       }
 
-      // 3. A level held near the top/bottom edge widens the range that way, and follows the pointer.
+      // 3. A level held near (or past) the top/bottom edge widens the range that way, every frame
+      //    while the pointer stays there, and the level follows the pointer to the new prices.
       const drag = dragRef.current;
       if (drag && paneH > 0) {
-        const next = expandForEdge(drag.range, drag.y, paneH, dt, { zone: EDGE_ZONE, limit: dragLimit(markRef.current) });
+        const next = expandForEdge(drag.range, drag.y, paneH, dt, {
+          zone: small ? EDGE_ZONE.compact : EDGE_ZONE.desktop,
+          limit: dragLimit(markRef.current),
+          top: drag.top,
+          bottom: drag.bottom,
+        });
         if (next !== drag.range) {
           drag.range = next;
           scale.setVisibleRange({ from: next.min, to: next.max });
-          commitRef.current(drag.which, priceAtY(next, clamp(drag.y, 2, paneH - 2), paneH), drag.snap);
+          commitRef.current(drag.which, priceAtY(next, dragY(drag.y, paneH), paneH), drag.snap);
         }
       }
 
@@ -622,19 +739,24 @@ export function PriceChart(props: PriceChartProps) {
       };
       band(bandURef.current, fyU, nowY);
       band(bandLRef.current, nowY, fyL);
-      // Notes sit inside their band: below a line above now, above a line below now.
-      const noteU = noteURef.current;
-      const noteL = noteLRef.current;
-      place(noteU, nowX + 16, fyU + 18);
-      place(noteL, nowX + 16, fyL - 31);
-      const roomR = plotR - nowX > 220;
-      if (noteU) noteU.style.opacity = nowY - fyU > 52 && offU === "none" && roomR ? "1" : "0";
-      if (noteL) noteL.style.opacity = fyL - nowY > 52 && offL === "none" && roomR ? "1" : "0";
+      // Notes sit inside their band (below a line above now, above a line below now) and end
+      // before the price scale: short of room right of now they slide left, onto a backdrop.
+      const note = (node: HTMLElement | null, y: number, on: boolean) => {
+        if (!node) return;
+        const x = noteX(nowX, plotR, node.offsetWidth, { minX: P.left + 8 });
+        if (x !== null) place(node, x, y);
+        const shifted = x !== null && x < nowX + 6;
+        if (node.dataset["shifted"] !== String(shifted)) node.dataset["shifted"] = String(shifted);
+        node.style.opacity = on && x !== null ? "1" : "0";
+      };
+      note(noteURef.current, fyU + 18, nowY - fyU > 52 && offU === "none");
+      note(noteLRef.current, fyL - 31, fyL - nowY > 52 && offL === "none");
       // Live chip above the now line when there is room under the upper note.
       const chip = chipRef.current;
       if (chip) {
-        place(chip, nowX + 16, nowY - 62);
-        chip.style.opacity = nowY - 62 > fyU + 40 && nowInX && nowInY && roomR ? "1" : "0";
+        const x = noteX(nowX, plotR, chip.offsetWidth);
+        if (x !== null) place(chip, x, nowY - 62);
+        chip.style.opacity = x !== null && nowY - 62 > fyU + 40 && nowInX && nowInY ? "1" : "0";
       }
       const guide = guideRef.current;
       if (guide) {
@@ -647,6 +769,16 @@ export function PriceChart(props: PriceChartProps) {
       show(tagRef.current, nowInY);
       place(dotRef.current, nowX, nowY);
       show(dotRef.current, nowInX && nowInY);
+      // Phone: the price beside the dot moves to its left when a level pill sits at the same height.
+      const markLabel = markLabelRef.current;
+      if (markLabel) {
+        // Width as drawn beside the dot; flipped it gains 4 px of padding each side (its backdrop).
+        const w = markLabel.offsetWidth - (markLabel.dataset["flip"] === "true" ? 8 : 0);
+        const hitsPill = (fy: number) => Math.abs(nowY - fy) < COMPACT_PILL.h / 2 + 10 && nowX + 12 + w > W - COMPACT_PILL.w - 4;
+        const flip = hitsPill(fyU) || hitsPill(fyL);
+        markLabel.dataset["flip"] = String(flip);
+        markLabel.style.transform = flip ? `translateX(${-(12 + w + 8 + 8)}px)` : "";
+      }
       const rule = ruleRef.current;
       if (rule) {
         rule.style.left = `${nowX}px`;
@@ -654,8 +786,43 @@ export function PriceChart(props: PriceChartProps) {
         rule.style.height = `${paneH}px`;
         show(rule, nowInX);
       }
-      place(nowAxisRef.current, nowX - 6, P.top + paneH + AXIS_TEXT_Y - 2);
-      show(nowAxisRef.current, nowInX && plotR - nowX > 60);
+      const nowAxis = nowAxisRef.current;
+      if (nowAxis) {
+        place(nowAxis, nowX - 6, P.top + paneH + AXIS_TEXT_Y - 2);
+        show(nowAxis, nowInX && plotR - nowX > 40);
+        // "Until it touches a line" only when it fits before the card's edge.
+        const hint = nowAxis.lastElementChild as HTMLElement | null;
+        if (hint) hint.style.visibility = nowX - 6 + nowAxis.scrollWidth < W - 8 ? "" : "hidden";
+      }
+
+      // 6. Axis labels never collide with the overlays (desktop axes only).
+      if (!small) {
+        // Price ticks under the price tag or a level pill go.
+        const ys = [nowInY ? ny : Number.NaN, cu, cl];
+        const moved = ys.some((y, i) => {
+          const was = keepoutYs[i];
+          return was === undefined || (Number.isNaN(y) ? !Number.isNaN(was) : !(Math.abs(y - was) < 2));
+        });
+        if (moved) {
+          keepoutYs = ys;
+          keepoutsRef.current = [
+            ...(nowInY ? [{ y: ny, r: KEEPOUT.tag }] : []),
+            { y: cu, r: KEEPOUT.pill },
+            { y: cl, r: KEEPOUT.pill },
+          ];
+          // Any scale option change makes lightweight-charts re-label its ticks.
+          scale.applyOptions({ scaleMargins: { top: 0, bottom: 0 } });
+        }
+        // Time labels next to the last bar go ("Now" sits there).
+        const vr = chart.timeScale().getVisibleLogicalRange();
+        const spacing = vr && vr.to > vr.from ? paneW / (vr.to - vr.from) : 0;
+        const cut = nowLabelCutoff(bars, spacing, NOW_CLEAR_PX);
+        if (cut !== nowCut) {
+          nowCut = cut;
+          nowCutRef.current = cut;
+          chart.applyOptions({ timeScale: {} });
+        }
+      }
       setReady(true);
     };
     raf = requestAnimationFrame(frame);
@@ -684,7 +851,8 @@ export function PriceChart(props: PriceChartProps) {
     if (!vr) return;
     const range = { min: Math.min(vr.from, vr.to), max: Math.max(vr.from, vr.to) };
     releaseRef.current = null;
-    dragRef.current = { which, range, y: paneY(e.clientY), auto: scale.options().autoScale, snap: e.altKey ? tick : step };
+    const y = paneY(e.clientY);
+    dragRef.current = { which, range, y, startY: y, top: false, bottom: false, auto: scale.options().autoScale, snap: e.altKey ? tick : step };
     // Freeze the range for the drag: the level must stay under the pointer.
     scale.setVisibleRange({ from: range.min, to: range.max });
     if (tipRef.current) tipRef.current.style.opacity = "0";
@@ -698,7 +866,10 @@ export function PriceChart(props: PriceChartProps) {
     const paneH = chart.paneSize().height;
     drag.y = paneY(e.clientY);
     drag.snap = e.altKey ? tick : step;
-    commit(which, priceAtY(drag.range, clamp(drag.y, 2, paneH - 2), paneH), drag.snap);
+    // An edge may widen the range once the pointer heads that way.
+    if (drag.y < drag.startY - EDGE_ARM_PX) drag.top = true;
+    if (drag.y > drag.startY + EDGE_ARM_PX) drag.bottom = true;
+    commit(which, priceAtY(drag.range, dragY(drag.y, paneH), paneH), drag.snap);
   };
 
   const endDrag = (e: PointerEvent<HTMLElement>) => {
@@ -773,10 +944,10 @@ export function PriceChart(props: PriceChartProps) {
             </div>
             {notes ? (
               <>
-                <p ref={noteURef} aria-hidden="true" className={`pointer-events-none absolute left-0 top-0 whitespace-nowrap font-mono text-[11px] leading-[14px] opacity-0 ${roles.upper.tone === "up" ? "text-up-text" : "text-down-text"}`}>
+                <p ref={noteURef} aria-hidden="true" className={`pointer-events-none absolute left-0 top-0 whitespace-nowrap rounded-[3px] font-mono data-[shifted=true]:-mx-1 data-[shifted=true]:bg-[color-mix(in_srgb,var(--c-card)_82%,transparent)] data-[shifted=true]:px-1 text-[11px] leading-[14px] opacity-0 ${roles.upper.tone === "up" ? "text-up-text" : "text-down-text"}`}>
                   {direction === "up" ? notes.target : notes.stop}
                 </p>
-                <p ref={noteLRef} aria-hidden="true" className={`pointer-events-none absolute left-0 top-0 whitespace-nowrap font-mono text-[11px] leading-[14px] opacity-0 ${roles.lower.tone === "up" ? "text-up-text" : "text-down-text"}`}>
+                <p ref={noteLRef} aria-hidden="true" className={`pointer-events-none absolute left-0 top-0 whitespace-nowrap rounded-[3px] font-mono data-[shifted=true]:-mx-1 data-[shifted=true]:bg-[color-mix(in_srgb,var(--c-card)_82%,transparent)] data-[shifted=true]:px-1 text-[11px] leading-[14px] opacity-0 ${roles.lower.tone === "up" ? "text-up-text" : "text-down-text"}`}>
                   {direction === "up" ? notes.stop : notes.target}
                 </p>
               </>
@@ -821,7 +992,14 @@ export function PriceChart(props: PriceChartProps) {
         <div ref={dotRef} aria-hidden="true" className="pointer-events-none absolute left-0 top-0">
           <span className={`absolute -left-[14px] -top-[14px] size-7 rounded-full bg-ink-a2 ${reduce ? "" : "animate-[live-pulse_2.4s_ease-in-out_infinite]"}`} />
           <span className="absolute -left-[5px] -top-[5px] size-2.5 rounded-full border-2 border-canvas bg-ink" />
-          {compact ? <span className="absolute left-3 -top-2 font-mono text-[12px] leading-4 text-ink">{fmtPrice(mark, tick)}</span> : null}
+          {compact ? (
+            <span
+              ref={markLabelRef}
+              className="absolute left-3 -top-2 whitespace-nowrap rounded-[3px] font-mono text-[12px] leading-4 text-ink data-[flip=true]:bg-[color-mix(in_srgb,var(--c-canvas)_78%,transparent)] data-[flip=true]:px-1"
+            >
+              {fmtPrice(mark, tick)}
+            </span>
+          ) : null}
         </div>
 
         {(["upper", "lower"] as const).map((which) => {
@@ -888,6 +1066,17 @@ export function PriceChart(props: PriceChartProps) {
           </p>
         ) : null}
 
+        {loadingOlder ? (
+          <p
+            role="status"
+            className={`pointer-events-none absolute z-20 flex items-center gap-2 rounded-full bg-glass text-ink-2 ${compact ? "px-2 py-1 text-[11px] leading-[14px]" : "px-3 py-1.5 text-[12px] leading-[15px]"}`}
+            style={compact ? { left: 6, bottom: 6 } : { left: pad.left + 8, bottom: pad.bottom + 34 }}
+          >
+            <span aria-hidden="true" className="size-1.5 animate-pulse rounded-full bg-ink-3" />
+            Loading earlier prices…
+          </p>
+        ) : null}
+
         {!compact ? (
           <div
             ref={tipRef}
@@ -905,6 +1094,14 @@ const AXIS_TEXT_Y = 8;
 
 function clamp(v: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, v));
+}
+
+/**
+ * Where the dragged level sits for pointer `y`: under the pointer, but never closer than EDGE to the
+ * top/bottom, so the line and its pill stay in view (not pinned "off") while the range widens.
+ */
+function dragY(y: number, paneH: number): number {
+  return paneH > 2 * EDGE ? clamp(y, EDGE, paneH - EDGE) : paneH / 2;
 }
 
 function easeOut(t: number): number {
@@ -940,10 +1137,14 @@ function paintSeries(series: AnySeries, kind: Kind, c: ChartColors) {
   }
 }
 
-/** Show the last `bars` bars, with ~32 % of the plot left empty after now. */
-function fitWindow(chart: IChartApi, total: number, bars: number, futureShare: number = FUTURE, retry = 30) {
+/**
+ * Show the last `bars` bars, with ~32 % of the plot left empty after now. `count` reads the bar
+ * count when the range is set (a retry may run after older history was put in front).
+ */
+function fitWindow(chart: IChartApi, count: () => number, bars: number, futureShare: number = FUTURE, retry = 30) {
   const ts = chart.timeScale();
   const w = ts.width();
+  const total = count();
   const n = Math.min(bars, total);
   if (w <= 0 || n < 2) {
     ts.fitContent();
@@ -951,7 +1152,7 @@ function fitWindow(chart: IChartApi, total: number, bars: number, futureShare: n
     if (n >= 2 && retry > 0)
       requestAnimationFrame(() => {
         try {
-          fitWindow(chart, total, bars, futureShare, retry - 1);
+          fitWindow(chart, count, bars, futureShare, retry - 1);
         } catch {
           // chart removed meanwhile
         }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chance, constrainLevel, distances, headlineLevels, levelIssues, matchPreset, PRESETS, presetLevels, sameShapeLevels, snap } from "./levels";
+import { chance, constrainLevel, distances, headlineLevels, levelIssues, matchPreset, PRESETS, presetLevels, sameDistanceHref, sameDistanceLevels, snap } from "./levels";
 
 describe("chance (PLAN §4.2)", () => {
   it("is (P0 − L)/(U − L) up first and the complement down first", () => {
@@ -75,19 +75,35 @@ describe("guards", () => {
   });
 });
 
-describe("sameShapeLevels (bet again on the same levels)", () => {
-  it("moves the shape to today's mark on round levels", () => {
-    // Cash-out case: BTC $53,000 / $44,000 entered at $46,949, today $46,997.6 → $53,000 / $44,000, not $53,058 / $44,058.
-    expect(sameShapeLevels(46949, 53000, 44000, 46997.6, 0.1)).toEqual({ upper: 53000, lower: 44000 });
-    // SOL $70 / $58 from $61.83, today $64.20 → $72 / $60 on the $1 grid (+$8 / −$4).
-    expect(sameShapeLevels(61.83, 70, 58, 64.2, 0.01)).toEqual({ upper: 72, lower: 60 });
+describe("sameDistanceLevels (Bet again: same distances, today's price)", () => {
+  it("keeps the % distances from entry, moved to today's mark, on the tick", () => {
+    // +13.5 % / −6.5 % from $60 → the same from $64.20, snapped to $0.01.
+    const l = sameDistanceLevels(60, 68.1, 56.1, 64.2, 0.01);
+    expect(l).toEqual({ upper: 72.87, lower: 60.03, above: expect.closeTo(0.135, 9), below: expect.closeTo(0.065, 9) });
+    // BTC on a $0.1 tick.
+    expect(sameDistanceLevels(46949, 53000, 44000, 46997.6, 0.1)).toMatchObject({ upper: 53054.9, lower: 44045.5 });
+  });
+
+  it("is the same bet when the price hasn't moved", () => {
+    expect(sameDistanceLevels(61.83, 70, 58, 61.83, 0.01)).toMatchObject({ upper: 70, lower: 58 });
   });
 
   it("always straddles the mark", () => {
     for (const mark of [60.01, 60.49, 60.5, 61.99]) {
-      const l = sameShapeLevels(60, 60.3, 59.8, mark, 0.01);
+      const l = sameDistanceLevels(60, 60.003, 59.998, mark, 0.01);
       expect(l.upper).toBeGreaterThan(mark);
       expect(l.lower).toBeLessThan(mark);
     }
+  });
+});
+
+describe("sameDistanceHref (Bet again link)", () => {
+  const bet = { symbol: "SOL", direction: "up" as const, upper: 68.1, lower: 56.1, entryPrice: 60 };
+  it("passes the shifted levels in the market screen's query", () => {
+    expect(sameDistanceHref(bet, 64.2, 0.01, 10)).toBe("/m/SOL?u=72.87&l=60.03&d=up&s=10");
+  });
+  it("never sends the old levels when today's price or the entry is unknown", () => {
+    expect(sameDistanceHref(bet, undefined, 0.01, 10)).toBe("/m/SOL?d=up&s=10");
+    expect(sameDistanceHref({ ...bet, entryPrice: null }, 64.2, 0.01, 12.4)).toBe("/m/SOL?d=up&s=12");
   });
 });

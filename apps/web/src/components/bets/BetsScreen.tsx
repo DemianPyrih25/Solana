@@ -25,6 +25,7 @@ import { OPEN_COLS, OpenBetRow, ThinArrow } from "./OpenBetRow";
 import { SettledRow } from "./SettledRow";
 import { SuggestMini } from "./SuggestMini";
 import { ALERT_DISTANCE, useBetAlerts } from "./use-bet-alerts";
+import { candlesFromCloses } from "./use-bet-candles";
 import { previewCashOutState, useCashOut } from "./use-cash-out";
 import { useMyBets } from "./use-my-bets";
 import { Nums } from "../ui/Nums";
@@ -74,6 +75,11 @@ export function BetsScreen() {
   const alerts = useBetAlerts(p.open);
   const now = Date.parse(bets.data?.updatedAt ?? "") || mountedAt;
   const marketBy = useMemo(() => new Map<string, MarketSummary>((markets.data?.markets ?? []).map((m) => [m.symbol, m])), [markets.data]);
+  // The feed's hourly closes with their times: settled thumbnails draw the recorded marks between entry and settlement.
+  const marksBy = useMemo(
+    () => new Map((markets.data?.markets ?? []).map((m) => [m.symbol, candlesFromCloses(m.closes, markets.data?.asOf)] as const)),
+    [markets.data],
+  );
   const hrefSuffix = search.get("mock") === "1" ? "?mock=1" : "";
   const hrefOf = (b: BetView) => `/bets/${encodeURIComponent(b.id)}${hrefSuffix}`;
 
@@ -161,7 +167,7 @@ export function BetsScreen() {
     .sort((a, b) => Date.parse(b.settledAt ?? b.openedAt) - Date.parse(a.settledAt ?? a.openedAt));
   const settledShown = settledAll.filter(matches);
   const recent = settledShown.filter((b) => now - Date.parse(b.settledAt ?? b.openedAt) <= RECENT_MS);
-  const recentNet = recent.reduce((s, b) => s + (b.result ?? (b.returned != null ? b.returned - b.stake : 0)), 0);
+  const recentNet = recent.reduce((s, b) => s + (resultOf(b) ?? 0), 0);
   const recentStake = recent.reduce((s, b) => s + b.stake, 0);
   const settledNet = settledShown.reduce((s, b) => s + (resultOf(b) ?? 0), 0);
   const nearest = [...p.open].filter((b) => b.mark != null).sort((a, b) => nearestFrac(a) - nearestFrac(b))[0];
@@ -287,7 +293,7 @@ export function BetsScreen() {
             </p>
           )
         ) : settledAll.length ? (
-          settledAll.map((b) => <MobileSettledCard key={b.id} bet={b} href={hrefOf(b)} />)
+          settledAll.map((b) => <MobileSettledCard key={b.id} bet={b} href={hrefOf(b)} marks={marksBy.get(b.symbol)} />)
         ) : (
           <p className="rounded-[14px] border border-line bg-card p-5 text-[14px] text-ink-2">Nothing settled yet. Settled bets land here with the touch{demo ? " price" : " and a Solscan receipt"}.</p>
         )}
@@ -509,7 +515,7 @@ export function BetsScreen() {
         {settledList.length ? (
           <div className="overflow-hidden rounded-[14px] border border-line bg-card">
             {settledList.map((b) => (
-              <SettledRow key={b.id} bet={b} href={hrefOf(b)} tick={tickOf(b.symbol, marketBy.get(b.symbol)?.tick)} />
+              <SettledRow key={b.id} bet={b} href={hrefOf(b)} tick={tickOf(b.symbol, marketBy.get(b.symbol)?.tick)} marks={marksBy.get(b.symbol)} />
             ))}
           </div>
         ) : (

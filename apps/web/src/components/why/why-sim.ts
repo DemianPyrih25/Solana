@@ -24,7 +24,8 @@ export interface SimInput {
    * Antithetic pairs: walk 2k+1 takes walk 2k's steps with the sign flipped. Still exact driftless
    * walks (each one on its own is unchanged in distribution), but the pair's errors cancel, so a
    * 1,000-path run lands much closer to b / (a + b): p90 error ≈ 1.7 pt instead of ≈ 2.5 pt at
-   * 25–32 %, and exactly 50 / 50 on a coin flip. Off by default (the design script's port: seed 36 → 319).
+   * 25–32 %, and exactly 50 / 50 on a coin flip. Off by default (the design script's port: seed 36 → 319),
+   * and off in the explainer: a Replay should show the natural spread of a new sample, not a near-constant count.
    */
   readonly antithetic?: boolean;
 }
@@ -204,7 +205,7 @@ export function progressAt(sec: number): number {
   return easeInOutSine((sec - TIMELINE.runFrom) / (TIMELINE.runTo - TIMELINE.runFrom));
 }
 
-/** A fresh seed for Replay (never the default one, so a replay always shows a new run). */
+/** A fresh random seed for each open and each Replay (never `prev`, so a replay always shows a new run). */
 export function nextSeed(prev: number): number {
   let s = (Math.floor(Math.random() * 1e6) + 1) | 0;
   if (s === prev) s = prev + 1;

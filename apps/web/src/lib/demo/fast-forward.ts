@@ -15,7 +15,9 @@
  * slower, so it never lasts more than FF_MAX_MS. The price path itself never changes with the speed.
  *
  * Seeded (mulberry32 + Box–Muller): the same seed and inputs give the same path, which is how
- * "Replay" re-draws a settled bet's own path without storing it.
+ * "Replay", the settled page, its Summary card and the My bets thumbnail re-draw a settled bet's own
+ * path without storing every price: the bet stores the seed, start, σ, step count and the number of
+ * steps shown, and {@link storedWalk} re-makes the walk and checks it is that one.
  */
 
 /** Steps in a path of average length (E[τ]). */
@@ -183,4 +185,29 @@ export function outcomeOfHit(bet: { readonly target: number; readonly upper: num
 /** A fresh 32-bit seed. */
 export function newSeed(random: () => number = Math.random): number {
   return Math.floor(random() * 4294967296) >>> 0;
+}
+
+/** What a demo bet stores about its Fast-forward walk (model.DemoSimulation). */
+export interface StoredWalk {
+  readonly seed: number;
+  readonly start: number;
+  readonly sigmaDay: number;
+  readonly hit: "upper" | "lower";
+  readonly expectedSteps?: number;
+  readonly steps?: number;
+}
+
+/**
+ * The exact walk a Fast-forward showed, re-made from what the bet stored, or null when it can't be
+ * (levels or σ out of range, or the re-made walk is not the one recorded: different length or end).
+ */
+export function storedWalk(levels: { readonly upper: number; readonly lower: number }, s: StoredWalk): Walk | null {
+  try {
+    const walk = simulateWalk({ start: s.start, upper: levels.upper, lower: levels.lower, sigmaDay: s.sigmaDay, seed: s.seed, ...(s.expectedSteps ? { expectedSteps: s.expectedSteps } : {}) });
+    if (walk.hit !== s.hit) return null;
+    if (s.steps !== undefined && walk.prices.length - 1 !== s.steps) return null;
+    return walk;
+  } catch {
+    return null;
+  }
 }

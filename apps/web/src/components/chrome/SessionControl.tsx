@@ -6,6 +6,7 @@ import { DEMO_START_BALANCE } from "@/lib/demo/model";
 import { useDemoBets } from "@/lib/demo/use-demo";
 import { usd } from "@/lib/format";
 import { useSession } from "@/lib/session/SessionProvider";
+import { REAL_BETS } from "@/lib/session/real-bets";
 import { useWallet } from "@/lib/wallet/WalletProvider";
 import { ArrowRight, ChevronDown, RotateCcw, Wallet } from "../ui/icons";
 import { Nums } from "../ui/Nums";
@@ -125,7 +126,7 @@ function DemoMenu({ className = "", block }: { className?: string; block: boolea
                   void session.connectWallet();
                 }}
               >
-                Connect wallet for real bets <ArrowRight size={14} className="text-ink-3" />
+                {REAL_BETS ? "Connect wallet for real bets" : "Real bets coming soon"} <ArrowRight size={14} className="text-ink-3" />
               </button>
             ) : null}
             <Link role="menuitem" href="/bets" onClick={() => setOpen(false)} className={item}>

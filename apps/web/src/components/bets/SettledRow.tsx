@@ -1,45 +1,68 @@
 "use client";
 
 import Link from "next/link";
+import { useMemo } from "react";
 import type { BetView } from "@/lib/api/types";
+import { isDemoId } from "@/lib/demo/model";
+import { useDemoState } from "@/lib/demo/use-demo";
 import { level, pct, price, usd, usdSigned } from "@/lib/format";
-import { chanceOverlay, Grain } from "../ui/Grain";
 import { Nums } from "../ui/Nums";
-import { dayTimeUtc, floorOf, resultOf, settledKind, targetOf } from "./bet-math";
-import { BetQuestionText, ResultPill, stillPoster, tugPoster } from "./bits";
+import { dayTimeUtc, floorOf, resultOf, returnedOf, settledKind, targetOf } from "./bet-math";
+import { useBetPricePath } from "./use-price-path";
+import { BetQuestionText, ResultPill } from "./bits";
+import { LevelSpark } from "./LevelSpark";
+import { cashedAtPrice, settledPath, type TimedMark } from "./settled-path";
 
-/** Thumb chance for a cashed-out bet: where the returned amount sits between the two settlement amounts. */
-function cashedChance(b: BetView): number {
-  const span = b.getBackIfTarget - b.getBackIfStop;
-  if (b.returned == null || !(span > 0)) return 0.5;
-  return Math.min(1, Math.max(0, (b.returned - b.getBackIfStop) / span));
+export { cashedAtPrice } from "./settled-path";
+
+/** The demo record behind a demo bet (its Fast-forward walk and exit price), or null. */
+function useDemoRecord(id: string) {
+  const state = useDemoState();
+  return isDemoId(id) ? (state?.bets.find((b) => b.id === id) ?? null) : null;
 }
 
-/** Settle Thumb (64×34): the touch shader (target or floor touched) or a tug at the cash-out point. */
-export function SettleThumb({ bet, className = "" }: { bet: BetView; className?: string }) {
-  const k = settledKind(bet);
-  if (k === "won") return <Grain fill="bets.settleThumbTargetTouched" style={stillPoster("thumb-won")} className={`h-[34px] w-16 shrink-0 border border-line ${className}`} />;
-  if (k === "lost") return <Grain fill="bets.settleThumbFloorTouched" style={stillPoster("thumb-lost")} className={`h-[34px] w-16 shrink-0 border border-line ${className}`} />;
-  const c = cashedChance(bet);
-  // The mockup's tug shader (u_vertical 0: sage above the closing line, clay below, the touch ring where
-  // it closed), tinted top-to-bottom like the 08 thumb so it reads in the same grain family as Won / Lost.
-  return (
-    <Grain fill="bets.settleThumbCashedOutAt192" uniforms={{ u_chance: c }} style={tugPoster(c, 180)} className={`h-[34px] w-16 shrink-0 border border-line ${className}`}>
-      <span aria-hidden="true" className="absolute inset-0" style={{ background: chanceOverlay(c, 180, "thumb") }} />
-    </Grain>
-  );
-}
+const END_DOT = { target: "var(--c-up)", floor: "var(--c-down)", cash: "var(--c-ink-2)" } as const;
 
 /**
- * The price a cash-out closed at, read back from the amount returned: the position's value is linear
- * in price between the floor (back if wrong) and the target (back if right), so this is close to the
- * fill but not exact (fees, funding). Shown with "≈".
+ * Settle Thumb (64×34): the bet's own path with the target (sage) and floor (clay) lines, ending on
+ * the level it touched (or the cash-out price) with a dot there. The path is the stored Fast-forward
+ * walk for simulated demo bets, the recorded hourly marks when the bet lived long enough to have
+ * them (`marks`, from the markets feed), else a schematic path from the entry to that level.
  */
-export function cashedAtPrice(b: BetView): number | null {
-  const span = b.getBackIfTarget - b.getBackIfStop;
-  if (b.returned == null || !(span > 0)) return null;
-  const f = floorOf(b);
-  return f + cashedChance(b) * (targetOf(b) - f);
+export function SettleThumb({ bet, marks, className = "" }: { bet: BetView; marks?: readonly TimedMark[]; className?: string }) {
+  const demo = useDemoRecord(bet.id);
+  const sim = demo?.settledBy === "simulation" ? (demo.simulation ?? null) : null;
+  const exitPrice = demo?.exitPrice ?? null;
+  // The recorded mark from entry to settlement (not for a Fast-forward bet: its path is the simulation).
+  const opened = Date.parse(bet.openedAt);
+  const closed = bet.settledAt ? Date.parse(bet.settledAt) : Number.NaN;
+  const rec = useBetPricePath(bet.symbol, opened, closed, { max: 64, enabled: !sim && settledKind(bet) !== "void" && bet.entryPrice != null });
+  const recorded = rec.points.length ? rec.points : null;
+  const path = useMemo(
+    () => (rec.loading && !sim ? null : settledPath(bet, { simulation: sim, exitPrice, recorded, marks })),
+    [bet, sim, exitPrice, recorded, marks, rec.loading],
+  );
+  const label = path
+    ? `${path.source === "schematic" ? "Schematic path" : path.source === "simulation" ? "Simulated path (demo)" : "Recorded price"} from entry to ${
+        path.at === "target" ? `the target ${level(path.end)}` : path.at === "floor" ? `the floor ${level(path.end)}` : `the cash-out price ≈${level(path.end)}`
+      }`
+    : undefined;
+  return (
+    <span className={`block h-[34px] w-16 shrink-0 overflow-hidden border border-line bg-canvas ${className}`} title={path?.source === "schematic" ? "Schematic: entry to the level touched" : undefined}>
+      {path ? (
+        <LevelSpark
+          values={path.values}
+          target={targetOf(bet)}
+          floor={floorOf(bet)}
+          height={32}
+          lineWidth={1.1}
+          area={false}
+          endDot={{ color: END_DOT[path.at], r: 2.5 }}
+          label={label}
+        />
+      ) : null}
+    </span>
+  );
 }
 
 /** "Touched $54 · Dec 5, 12:00" / "Cashed out at ≈$67.73 · Dec 3, 06:00". */
@@ -61,16 +84,16 @@ export function howSettled(b: BetView, tick?: number): string {
 }
 
 /** One row of the 08 Settled Card: result · thumb + question + entry · how · stake · P&L. */
-export function SettledRow({ bet, tick, href }: { bet: BetView; tick: number; href: string }) {
+export function SettledRow({ bet, tick, href, marks }: { bet: BetView; tick: number; href: string; marks?: readonly TimedMark[] }) {
   const r = resultOf(bet);
-  const back = bet.returned;
+  const back = returnedOf(bet);
   return (
     <div className="grid grid-cols-1 items-center gap-x-10 gap-y-3 border-b border-line px-7 py-[18px] last:border-b-0 lg:grid-cols-[110px_minmax(0,1fr)_auto_110px_112px]">
       <div>
         <ResultPill bet={bet} />
       </div>
       <div className="flex min-w-0 items-center gap-3">
-        <SettleThumb bet={bet} />
+        <SettleThumb bet={bet} marks={marks} />
         <span className="text-[12px] leading-[15px] text-ink-2">{bet.symbol}</span>
         <Link href={href} className="shrink-0 rounded-sm hover:underline hover:decoration-line-2 hover:underline-offset-4">
           <BetQuestionText bet={bet} size={21} tracking={-0.525} gap={5} />
@@ -79,14 +102,8 @@ export function SettledRow({ bet, tick, href }: { bet: BetView; tick: number; hr
           <Nums>
           {bet.entryPrice != null ? `entry ${price(bet.entryPrice, tick).replace(/\.00$/, "")} · ` : ""}
           {pct(bet.chanceAtEntry)}
-          {/* "back" is what a right call pays (08): the amount returned on a win, the quoted back-if-right on a loss. */}
-          {settledKind(bet) === "cashed" && bet.returned != null
-            ? ` · out at ${pct(cashedChance(bet))}`
-            : settledKind(bet) === "lost"
-              ? ` · back ${usd(bet.getBackIfTarget)}`
-              : back != null
-                ? ` · back ${usd(back)}`
-                : ""}
+          {/* What the bet actually paid back (won: the target payout, stopped: the floor payout, cashed out: the cash-out). */}
+          {back != null ? ` · back ${usd(back)}` : ""}
           </Nums>
         </span>
       </div>

@@ -8,6 +8,7 @@
 | `WhyExplainer.tsx` | Controlled dialog (`open`, `onClose`). Native `<dialog>.showModal()` portalled to `<body>`: inert page = focus trap, Esc closes, focus returns to the opener. Uses the opener's `quote` when it is for the prices shown (no fetch of its own, so no doubled quote traffic); fetches `/api/quote` itself (5 s refresh) only for tried prices or openers without a quote. Phones: the M11 sheet has a pinned footer and drag-down-to-dismiss on the grabber/header. |
 | `WhyPaths.tsx` | Canvas of the simulation (DPR-aware, 60 fps, aria-hidden). Settled paths are committed to an offscreen layer once; a frame only redraws paths in flight. |
 | `why-sim.ts` | Pure port of `scripts/why-paths.js` (seeded mulberry32 driftless walks, step = range / 30, 0.5826 σ overshoot correction, time warp 0.75). Seed 36 at $61.83 / $70 / $58 → 319 / 1000; the spec checkpoints are unit-tested. |
+| `why-copy.ts` | Pure copy: step 2's ratios (`ratioText`, `closerCopy`), the settled note (`matchText`, 2 standard errors) and the footer amounts (`footerAmounts`, the ticket's `outcomeCopy`). |
 
 ```tsx
 <WhyChanceTrigger symbol="SOL" direction="up" upper={70} lower={58} stake={10} chance={q.chance} quote={q} />
@@ -25,13 +26,17 @@ screen shows one number: `WhyChanceTrigger` does this itself, the 05 market scre
 
 Honesty rules: the title, steps and formula use the engine chance from `/api/quote`. The big counter is the simulation
 while it runs ("So far"); once the run lands it settles on the quoted chance ("Chance", as in the mockup) and the note
-under it says what this run gave: "Simulated x% · matches the formula" (M11: "Matches the formula") when the run is
-within 2 pt of the formula (the Monte Carlo error), else "Simulated x% · formula y%". This note is never truncated: with long prices the "n touched … first" label wraps to its own line instead. The running "So far" figure is set in
-ink-3 and shows "—" until 30 paths have landed, so an early 2.6 % never reads as the chance. M11 has no label over the figure. Runs use
-antithetic pairs (`simulate({ antithetic: true })`, each walk still an exact driftless walk), so 1,000 paths land within
-about ±1.7 pt of b / (a + b) 9 times in 10 (exactly 50/50 on a coin flip); the design-script port without pairs stays the
-default of `simulate()` (seed 36 → 319, the spec checkpoints). Step 2 quotes the "681 vs 319" split only once the run has
-landed; near-equal distances read "about the same distance" (< 1.1×) or "a bit closer" (< 1.4×), never "about 1× closer".
+under it says what this run gave, on desktop and phone alike: "Simulated x% · matches the formula" when the run is
+within two Monte Carlo standard errors of the formula (2·√(p(1 − p)/1000) ≈ ±2.9 pt at 29 %, `why-copy.ts`), else
+"Simulated x% · formula y%". This note is never truncated: with long prices the "n touched … first" label wraps to its own line instead. The running "So far" figure is set in
+ink-3 and shows "—" until 30 paths have landed, so an early 2.6 % never reads as the chance. M11 has no label over the figure.
+Every open and every Replay uses a new random seed (`nextSeed`) and plain independent paths (no antithetic pairs), so each
+run lands with the natural spread (≈ ±1.5 pt at 1,000 paths: e.g. 291, 305, 302 of 1,000); seeded runs stay deterministic
+in tests (seed 36 → 319, the spec checkpoints). Step 2 gives the real ratios with one decimal: the distance ratio from the
+distances (far / near, "2.4× closer") and, once the run has landed, the frequency ratio from its counts (closer / farther,
+"about 2.3× as often: 697 vs 303"); mid-run it says "more often" without a number. Near-equal distances (< 1.1×) read
+"about the same distance". The footer uses the bet ticket's outcome format and helper (`outcomeCopy`): "If right +$12.98 ·
+If wrong −$5.97" with "get back $X" under each, so the numbers equal the ticket's for the same stake.
 The header chip is the mockup's "● Live price $…" (solid sage dot with a soft halo, no fade); when the live price has ticked
 away from the run's, the caption says where the run began; a move worth ≥ 0.5 pt (`MOVED_SHARE`) switches the chip to
 "Explained at $… · live $…" and shows "Price moved to $… · chance now y% · Replay at this price" UNDER the

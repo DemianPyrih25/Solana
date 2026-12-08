@@ -115,17 +115,23 @@ export const api = {
       o.mode,
     ),
 
-  candles: (symbol: string, timeframe: Timeframe, limit: number, o: ClientOptions = {}) =>
+  /** The latest `limit` candles; with `before` (unix s) the `limit` candles opening before it (older history). */
+  candles: (symbol: string, timeframe: Timeframe, limit: number, o: ClientOptions & { readonly before?: number } = {}) =>
     withMock<CandlesResponse>(
       async () =>
         adaptCandles(
           await request<S.CandlesResponse>(
-            `/api/markets/${encodeURIComponent(symbol)}/candles?timeframe=${timeframe}&limit=${limit}`,
+            `/api/markets/${encodeURIComponent(symbol)}/candles?timeframe=${timeframe}&limit=${limit}${o.before === undefined ? "" : `&before=${Math.floor(o.before)}`}`,
             { signal: o.signal },
           ),
           timeframe,
         ),
-      () => mock.mockCandles(symbol, timeframe, limit),
+      () => {
+        const r = mock.mockCandles(symbol, timeframe, limit);
+        // The mock is one fixed stretch: nothing older than what it already served.
+        const before = o.before;
+        return before === undefined ? r : { ...r, candles: r.candles.filter((c) => c.time < before) };
+      },
       o.mode,
     ),
 

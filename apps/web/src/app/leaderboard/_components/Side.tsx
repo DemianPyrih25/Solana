@@ -171,7 +171,7 @@ function DemoYouRow({ from }: { from: string | null }) {
 
 // ------------------------------------------------------------------------------------ Live feed
 
-const VERB: Record<string, string> = { WON: "won", LOST_STOP: "lost", LOST_LIQUIDATED: "lost", CASHED_OUT: "cashed out" };
+const VERB: Record<string, string> = { WON: "won", LOST_STOP: "stopped", LOST_LIQUIDATED: "stopped", CASHED_OUT: "cashed out" };
 
 /** A feed line as the mockup prints it (k2xiZ7). `meta` is the grey third line. */
 interface Line {
@@ -253,7 +253,7 @@ function lineOf(it: FeedItem, now: number): Line {
 }
 
 function FeedRow({ line: l }: { line: Line }) {
-  const Icon = l.won ? Check : l.verb === "cashed out" ? CornerDownLeft : l.verb === "lost" ? X : ArrowUpRight;
+  const Icon = l.won ? Check : l.verb === "cashed out" ? CornerDownLeft : l.verb === "stopped" ? X : ArrowUpRight;
   const body = (
     <>
       <span className={`flex size-[26px] shrink-0 items-center justify-center rounded-full ${l.won ? "bg-up-soft text-up" : "bg-ink-a1 text-ink-2"}`}>

@@ -8,6 +8,8 @@ import type { Quote } from "@/lib/api/types";
 import type { FlowState, RequotePrevious } from "@/lib/bet-flow/controller";
 import { isDemoBuilt, type BetFlowDriver } from "@/lib/demo/flow";
 import { useSession } from "@/lib/session/SessionProvider";
+import { REAL_BETS } from "@/lib/session/real-bets";
+import { useRealBetsExist } from "@/lib/hooks/use-real-bets-exist";
 import type { FlowError } from "@/lib/bet-flow/errors";
 import type { BuiltBet } from "@/lib/bet-flow/flow";
 import { level, pct, pctSigned, price, shortAddress, usd } from "@/lib/format";
@@ -533,6 +535,7 @@ function Steps({ state, shown, walletName, walletAddress, solUsd }: { state: Flo
  * one on the live Phoenix price; the signature is simulated and the bet is stored on this device.
  */
 function DemoSteps({ state, shown }: { state: FlowState; shown: Shown }) {
+  const realBets = useRealBetsExist();
   const phase = phaseOf(state);
   const built = shown.built;
   const buildNote = state.step === "checking" || state.step === "building" ? state.note : "Getting a live quote…";
@@ -586,7 +589,10 @@ function DemoSteps({ state, shown }: { state: FlowState; shown: Shown }) {
           detail={phase === "confirm" ? "Placing your demo bet…" : "Settles on live Phoenix prices, first touch wins"}
         />
       </ol>
-      <p className="text-[12px] leading-[1.45] text-ink-3">Demo bets never reach Solana or the proof page, and they are not ranked on the leaderboard. Connect a wallet for real bets.</p>
+      <p className="text-[12px] leading-[1.45] text-ink-3">
+        {realBets ? "Demo bets never reach Solana or the proof page, and they are not ranked on the leaderboard." : "Demo bets never reach Solana."}
+        {REAL_BETS ? " Connect a wallet for real bets." : " Real bets coming soon."}
+      </p>
     </>
   );
 }

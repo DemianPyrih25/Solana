@@ -200,7 +200,11 @@ export interface MarketService {
   /** Throws ApiError 404 for symbols outside the MVP list. */
   snapshot(symbol: string): Promise<MarketSnapshot>;
   all(): Promise<MarketSnapshot[]>;
-  candles(symbol: MvpSymbol, timeframe: string, limit: number): Promise<ApiCandle[]>;
+  /**
+   * The latest `limit` candles; with `before` (unix seconds), the `limit` candles opening before it
+   * (older history for the chart's scroll-back; not cached here, the route lets the browser cache it).
+   */
+  candles(symbol: MvpSymbol, timeframe: string, limit: number, before?: number): Promise<ApiCandle[]>;
 }
 
 export function assertMvpSymbol(raw: string): MvpSymbol {
@@ -305,19 +309,20 @@ export function createMarketService(phoenix: PhoenixReader, now: () => number = 
   return {
     snapshot,
     all: () => Promise.all(MVP_SYMBOLS.map((s) => snapshot(s))),
-    candles: (symbol, timeframe, limit) =>
-      candleCache
-        .getOrLoad(`${symbol}:${timeframe}:${limit}`, TTL.candlesMs, () => phoenix.candles(symbol, { timeframe, limit }))
-        .then(
-          (value) => {
-            lastCandles.set(`${symbol}:${timeframe}:${limit}`, { value, at: now() });
-            return value;
-          },
-          (err: unknown) => {
-            const last = lastCandles.get(`${symbol}:${timeframe}:${limit}`);
-            if (last && now() - last.at < 3_600_000) return last.value;
-            throw err;
-          },
-        ),
+    candles: (symbol, timeframe, limit, before) => {
+      if (before !== undefined) return phoenix.candles(symbol, { timeframe, limit, endTime: before * 1000 - 1 });
+      const key = `${symbol}:${timeframe}:${limit}`;
+      return candleCache.getOrLoad(key, TTL.candlesMs, () => phoenix.candles(symbol, { timeframe, limit })).then(
+        (value) => {
+          lastCandles.set(key, { value, at: now() });
+          return value;
+        },
+        (err: unknown) => {
+          const last = lastCandles.get(key);
+          if (last && now() - last.at < 3_600_000) return last.value;
+          throw err;
+        },
+      );
+    },
   };
 }

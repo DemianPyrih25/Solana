@@ -115,7 +115,7 @@ function Loaded({ s }: { s: StatsResponse }) {
           <ul className="card flex flex-col gap-3 p-5 sm:p-6">
             {statuses.map(([status, n]) => (
               <li key={status} className="grid grid-cols-[minmax(120px,190px)_1fr_auto] items-center gap-4">
-                <span className="t-body-sm text-ink-2">{STATUS_COPY[status]?.label ?? status}</span>
+                <span className="t-body-sm text-ink-2">{status === "LOST_LIQUIDATED" ? "Stopped · gapped past the floor" : (STATUS_COPY[status]?.label ?? status)}</span>
                 <span className="h-2 rounded-full bg-ink-a1" aria-hidden="true">
                   <span className="block h-2 rounded-full bg-ink-2" style={{ width: `${(n / maxStatus) * 100}%` }} />
                 </span>

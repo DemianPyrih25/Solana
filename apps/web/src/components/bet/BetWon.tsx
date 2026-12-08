@@ -8,7 +8,7 @@ import { level, pct, price, shortAddress, usd, usdShort } from "@/lib/format";
 import { useMediaQuery } from "@/lib/hooks/use-media";
 import { useMarkets } from "@/lib/hooks/use-markets";
 import { useQuote } from "@/lib/hooks/use-quote";
-import { chance as chanceOf, snap, type Direction } from "@/lib/levels";
+import { chance as chanceOf, sameDistanceHref, sameDistanceLevels, type Direction } from "@/lib/levels";
 import { Grain } from "../ui/Grain";
 import { Nums } from "../ui/Nums";
 import { Art } from "../ui/Art";
@@ -37,7 +37,7 @@ const time = (iso: string | null, withSeconds = false) =>
 export interface BetWonProps {
   /** A settled bet whose target came first (status "won"). */
   readonly bet: MyBetView;
-  /** Today's mark, for "Bet again on the same levels" (same shape, moved to now). */
+  /** Today's mark, for "Bet again" (same % distances, moved to now). */
   readonly mark: number;
   readonly tick?: number;
   /** Wallet balance before → after, when known. */
@@ -47,20 +47,15 @@ export interface BetWonProps {
   readonly onClose?: () => void;
 }
 
-/** "Same shape, moved to today": target and stop keep their distance from entry. */
+/** "Bet again" (user item 5): target and stop keep their % distance from entry, moved to today's mark, on the tick. */
 function again(bet: MyBetView, mark: number, tick: number) {
   const entry = bet.entryPrice ?? (bet.direction === "up" ? bet.lower : bet.upper);
-  // Round the distances to a "nice" step (~1 % of the price, a power of ten): $8.17 → $8 on SOL.
-  const nice = Math.max(tick, 10 ** Math.round(Math.log10(mark / 100)));
-  const round = (d: number) => Math.max(nice, Math.round(Math.abs(d) / nice) * nice) * Math.sign(d);
-  // Levels land on the same "nice" grid ($69, $57 — not $69.47, $57.47), so they read like the
-  // mockup's round prices and don't shift (and re-quote) on every tick of the live mark.
-  const onGrid = (p: number) => snap(Math.round(p / nice) * nice, tick);
-  const target = onGrid(mark + round(bet.target - entry));
-  const stop = onGrid(mark - round(entry - bet.stop));
+  const l = sameDistanceLevels(entry, bet.upper, bet.lower, mark, tick);
   const direction: Direction = bet.direction;
-  const levels = { upper: Math.max(target, stop), lower: Math.min(target, stop) };
-  return { target, stop, levels, direction, chance: chanceOf(mark, levels, direction), href: `/m/${bet.symbol}?u=${levels.upper}&l=${levels.lower}&d=${direction}&s=${bet.stake}` };
+  const levels = { upper: l.upper, lower: l.lower };
+  const target = direction === "up" ? l.upper : l.lower;
+  const stop = direction === "up" ? l.lower : l.upper;
+  return { target, stop, levels, direction, chance: chanceOf(mark, levels, direction), href: sameDistanceHref({ ...bet, entryPrice: entry }, mark, tick, bet.stake) };
 }
 
 /** 12 "Bet Won" (X1pZRS / eq53S) and M9 (y1f2M). Paid automatically: nothing to claim. */
@@ -241,7 +236,7 @@ function Desktop({ bet, mark: markProp, tick = 0.01, wallet, strip }: BetWonProp
           </section>
           <section aria-labelledby="bet-again" className="flex min-w-0 flex-1 flex-col gap-3">
             <h2 id="bet-again" className="text-[12px] font-medium leading-[15px] tracking-[0.12px] text-ink-3">
-              Bet again on the same levels
+              Bet again · same distances, today&apos;s price
             </h2>
             <div className="flex flex-1 flex-col gap-[18px] rounded-card border border-line bg-card px-[26px] py-6">
               <p className="font-display text-[32px] leading-[1.1] tracking-[-0.8px] text-ink">
@@ -252,7 +247,7 @@ function Desktop({ bet, mark: markProp, tick = 0.01, wallet, strip }: BetWonProp
               </p>
               <p className="text-[14px] leading-[1.5] text-ink-2">
                 <Nums>
-                Same shape as the bet you just won, moved to today&apos;s {price(mark, tick)}: {usdShort(Math.abs(a.target - mark))} {a.target >= mark ? "up" : "down"} to the target, {usdShort(Math.abs(mark - a.stop))} {a.stop < mark ? "down" : "up"} to the {a.direction === "up" ? "floor" : "ceiling"}.
+                Same distances as the bet you just won, moved to today&apos;s {price(mark, tick)}: {usdShort(Math.abs(a.target - mark))} {a.target >= mark ? "up" : "down"} to the target, {usdShort(Math.abs(mark - a.stop))} {a.stop < mark ? "down" : "up"} to the floor.
                 </Nums>
               </p>
               {/* Chance and both payouts come from the same live quote, so they appear (or stay pending) together. */}

@@ -77,9 +77,10 @@ export function createFixtureReader(opts: FixtureOptions = {}): FixtureReader {
       const price = opts.marks?.[symbol];
       return price === undefined ? base : { ...base, markPrice: { price, slot: base.slot } };
     },
-    async candles(symbol, { limit }) {
+    async candles(symbol, { limit, endTime }) {
       guard(`candles:${symbol}`);
-      return need(CANDLES, symbol, "candles").slice(-limit);
+      const all = need(CANDLES, symbol, "candles");
+      return (endTime === undefined ? all : all.filter((c) => c.time <= endTime)).slice(-limit);
     },
     async fundingRates(symbol, { limit }) {
       guard(`funding:${symbol}`);

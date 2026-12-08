@@ -18,6 +18,7 @@ export function LevelSpark({
   className = "",
   label,
   belowRoom = 0,
+  endDot,
 }: {
   values: readonly number[];
   target: number;
@@ -31,6 +32,8 @@ export function LevelSpark({
   label?: string;
   /** Extra room under the lower level, as a share of the price range (08: the grey area runs on below the floor). */
   belowRoom?: number;
+  /** The end dot's colour and radius (default: the line colour, r 3), e.g. sage / clay on the level a settled bet touched. */
+  endDot?: { color: string; r?: number };
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(0);
@@ -65,7 +68,7 @@ export function LevelSpark({
         <line x1={0} x2={w} y1={y(target)} y2={y(target)} stroke="var(--c-up)" strokeWidth={1} strokeDasharray="3 3" />
         <line x1={0} x2={w} y1={y(floor)} y2={y(floor)} stroke="var(--c-down)" strokeWidth={1} strokeDasharray="3 3" />
         <path d={d} fill="none" stroke={stroke} strokeWidth={lineWidth} strokeLinejoin="round" strokeLinecap="round" />
-        <circle cx={last[0]} cy={last[1]} r={3} fill={stroke} />
+        <circle cx={last[0]} cy={last[1]} r={endDot?.r ?? 3} fill={endDot?.color ?? stroke} />
       </svg>
     );
   }

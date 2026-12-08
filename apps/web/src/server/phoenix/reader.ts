@@ -19,7 +19,8 @@ export interface PhoenixReader {
   markets(): Promise<ExchangeMarketConfig[]>;
   exchangeStatus(): Promise<ExchangeStatusView>;
   markPrice(symbol: string): Promise<MarkPriceResponse>;
-  candles(symbol: string, opts: { timeframe: string; limit: number }): Promise<ApiCandle[]>;
+  /** The latest `limit` candles, or the `limit` candles up to `endTime` (ms, inclusive) for older history. */
+  candles(symbol: string, opts: { timeframe: string; limit: number; endTime?: number }): Promise<ApiCandle[]>;
   fundingRates(symbol: string, opts: { limit: number }): Promise<FundingRateHistoryResponse>;
 }
 
@@ -92,7 +93,8 @@ export function createHttpPhoenixReader(opts: HttpReaderOptions): PhoenixReader 
     markets: () => get<ExchangeMarketConfig[]>("/v1/view/exchange/markets"),
     exchangeStatus: () => get<ExchangeStatusView>("/v1/view/exchange/status"),
     markPrice: (symbol) => get<MarkPriceResponse>(`/v1/market/${enc(symbol)}/mark-price`),
-    candles: (symbol, { timeframe, limit }) => get<ApiCandle[]>(`/v1/candles/${enc(symbol)}`, { timeframe, limit }),
+    candles: (symbol, { timeframe, limit, endTime }) =>
+      get<ApiCandle[]>(`/v1/candles/${enc(symbol)}`, endTime === undefined ? { timeframe, limit } : { timeframe, limit, endTime }),
     fundingRates: (symbol, { limit }) => get<FundingRateHistoryResponse>(`/v1/funding/${enc(symbol)}/rates`, { limit }),
   };
 }

@@ -119,17 +119,40 @@ export function constrainLevel(which: "upper" | "lower", price: number, mark: nu
 }
 
 /**
- * "Bet again on the same levels": the same distances from entry, moved to today's mark and put on
- * a round grid (~1 % of the price, a power of ten): BTC $47,000 → $500 steps, SOL $60 → $1. So a
- * $53,058 / $44,058 shift reads as $53,000 / $44,000, and the levels always straddle the mark.
+ * "Bet again" (user item 5): the same % distances from entry, moved to today's mark and snapped to the
+ * market tick. Target +13.5 % and floor −6.5 % from the entry become +13.5 % and −6.5 % from today's
+ * price. The levels always straddle the mark (a level that rounds onto it moves one tick out).
  */
-export function sameShapeLevels(entry: number, upper: number, lower: number, mark: number, tick = 0.01): { upper: number; lower: number } {
-  const nice = Math.max(tick, 10 ** Math.round(Math.log10(mark / 100)));
-  const dist = (d: number) => Math.max(nice, Math.round(Math.abs(d) / nice) * nice);
-  const onGrid = (p: number) => snap(Math.round(p / nice) * nice, tick);
-  let u = onGrid(mark + dist(upper - entry));
-  let l = onGrid(mark - dist(entry - lower));
-  if (!(u > mark)) u = snap(u + nice, tick);
-  if (!(l < mark)) l = snap(l - nice, tick);
-  return { upper: u, lower: l };
+export function sameDistanceLevels(
+  entry: number,
+  upper: number,
+  lower: number,
+  mark: number,
+  tick = 0.01,
+): { upper: number; lower: number; above: number; below: number } {
+  const above = upper / entry - 1;
+  const below = 1 - lower / entry;
+  let u = snap(mark * (1 + above), tick);
+  let l = snap(mark * (1 - below), tick);
+  if (!(u > mark)) u = snap(Math.floor(mark / tick) * tick + tick, tick);
+  if (!(l < mark)) l = snap(Math.ceil(mark / tick) * tick - tick, tick);
+  return { upper: u, lower: l, above, below };
+}
+
+/**
+ * The ticket link for "Bet again": the same % distances from entry moved to today's `mark` (see
+ * {@link sameDistanceLevels}), in the market screen's own query (`u`, `l`, `d`, `s`). Without a live
+ * mark (or an entry price) the link carries only the direction and stake, never the old levels.
+ */
+export function sameDistanceHref(
+  bet: { readonly symbol: string; readonly direction: Direction; readonly upper: number; readonly lower: number; readonly entryPrice: number | null },
+  mark: number | null | undefined,
+  tick: number,
+  stake: number,
+): string {
+  const base = `/m/${encodeURIComponent(bet.symbol)}`;
+  const s = Math.round(stake);
+  if (!(mark != null && mark > 0) || !(bet.entryPrice != null && bet.entryPrice > 0)) return `${base}?d=${bet.direction}&s=${s}`;
+  const l = sameDistanceLevels(bet.entryPrice, bet.upper, bet.lower, mark, tick);
+  return `${base}?u=${l.upper}&l=${l.lower}&d=${bet.direction}&s=${s}`;
 }

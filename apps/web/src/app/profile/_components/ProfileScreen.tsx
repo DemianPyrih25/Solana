@@ -5,14 +5,14 @@ import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ConnectOrDemo } from "@/components/session/ConnectOrDemo";
 import { Shimmer } from "@/components/skeleton/Skeletons";
 import { DemoTag } from "@/components/ui/DemoTag";
-import { Download, FileText, KeyRound, Mail, Plug, ShieldCheck, Smartphone, SunMedium } from "@/components/proof/icons";
+import { Download, FileText, KeyRound, Plug, ShieldCheck, Smartphone, SunMedium } from "@/components/proof/icons";
 
 import { RealBetsOnly } from "@/components/chrome/RealBetsOnly";
 import { LIVE_STATUSES, resultOf, SETTLED_STATUSES, stopOf, targetOf, useMyBets } from "@/components/proof/use-my-bets";
 import { Art } from "@/components/ui/Art";
 import { Nums } from "@/components/ui/Nums";
 import { Grain } from "@/components/ui/Grain";
-import { ArrowRight, ArrowUpRight, Send } from "@/components/ui/icons";
+import { ArrowRight, ArrowUpRight } from "@/components/ui/icons";
 import { Copy } from "@/components/wallet/wallet-icons";
 import type { BetView } from "@/lib/api/types";
 import { level, pct, price, shortAddress, usd, usdSigned } from "@/lib/format";
@@ -20,6 +20,8 @@ import { useMarkets } from "@/lib/hooks/use-markets";
 import { DEMO_START_BALANCE, type DemoSummary } from "@/lib/demo/model";
 import { useDemoBets } from "@/lib/demo/use-demo";
 import { useSession } from "@/lib/session/SessionProvider";
+import { REAL_BETS } from "@/lib/session/real-bets";
+import { useRealBetsExist } from "@/lib/hooks/use-real-bets-exist";
 import { useBalance } from "@/lib/wallet/use-balance";
 import { useWallet } from "@/lib/wallet/WalletProvider";
 import { PnlChart, type PnlPoint } from "./PnlChart";
@@ -537,7 +539,7 @@ function activityOf(bets: readonly BetView[]): Act[] {
 const KIND: Record<Act["kind"], { label: string; tone: string; dot: string }> = {
   open: { label: "Bet opened", tone: "text-ink", dot: "bg-ink-3" },
   won: { label: "Won", tone: "text-up-text", dot: "bg-up" },
-  lost: { label: "Lost", tone: "text-down-text", dot: "bg-down" },
+  lost: { label: "Stopped", tone: "text-down-text", dot: "bg-down" },
   cashed: { label: "Cashed out", tone: "text-ink", dot: "bg-ink-3" },
 };
 
@@ -763,8 +765,6 @@ function AlertsCard({ open }: { open: readonly BetView[] }) {
         <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
           <span className="flex-1 whitespace-nowrap font-sans text-[13px] leading-4 text-ink-3">Send to</span>
           <Channel icon={<Smartphone size={12} />} label="Push" on />
-          <Channel icon={<Mail size={12} />} label="Email" on />
-          <Channel icon={<Send size={12} />} label="Telegram" on={false} />
         </div>
       </div>
     </section>
@@ -989,7 +989,7 @@ function DemoWalletCard({ balance, summary, open }: { balance: number; summary: 
       <div className="flex gap-2.5">
         {session.realAvailable ? (
           <button type="button" onClick={() => void session.connectWallet()} className="btn btn-primary h-11 flex-1 rounded-full text-[15px] font-medium">
-            Connect wallet
+            {REAL_BETS ? "Connect wallet" : "Real bets coming soon"}
           </button>
         ) : null}
         <button
@@ -1018,6 +1018,7 @@ function DemoWalletCard({ balance, summary, open }: { balance: number; summary: 
 /** In place of Security / Export in demo mode: what the demo is, plainly, and how to leave it. */
 function DemoModeCard() {
   const session = useSession();
+  const realBets = useRealBetsExist();
   return (
     <section aria-labelledby="demo-mode-title" className="flex flex-col gap-1.5 rounded-card border border-line bg-card px-6 pb-3.5 pt-5">
       <h2 id="demo-mode-title" className="flex items-center gap-2.5 font-display text-[22px] leading-[1.2] tracking-[-0.4px] text-ink">
@@ -1025,7 +1026,7 @@ function DemoModeCard() {
       </h2>
       <SecRow badge={<SunMedium size={16} />} night title="Live prices" sub="Phoenix mark price · the same engine as real bets" action={<Pill>Live</Pill>} />
       <SecRow badge={<KeyRound size={16} />} title="Simulated signatures" sub="No wallet · nothing is signed or sent on-chain" action={<Pill>Demo</Pill>} />
-      <SecRow badge={<ShieldCheck size={16} />} title="Stored on this device" sub="Never on the proof page; not ranked on the leaderboard" action={<Pill>Local</Pill>} />
+      <SecRow badge={<ShieldCheck size={16} />} title="Stored on this device" sub={realBets ? "Never on the proof page; not ranked on the leaderboard" : "Never sent to a server or on-chain"} action={<Pill>Local</Pill>} />
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pb-0.5 pt-3">
         <p className="font-sans text-[12px] leading-[15px] text-ink-3">Exit keeps your demo bets for next time.</p>
         <button type="button" onClick={() => session.endDemo()} className="rounded-full border border-line-2 px-3 py-1.5 font-sans text-[12px] leading-[15px] text-ink-2 hover:text-ink">

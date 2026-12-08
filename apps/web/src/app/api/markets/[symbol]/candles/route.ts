@@ -1,4 +1,8 @@
-/** GET /api/markets/:symbol/candles?timeframe=1h&limit=300: mark-price candles, cached 5 s (PLAN §7.4). */
+/**
+ * GET /api/markets/:symbol/candles?timeframe=1h&limit=300: the latest mark-price candles, cached 5 s
+ * (PLAN §7.4). `&before=<unix s>` pages back: the `limit` candles opening strictly before that time
+ * (an empty list once the history runs out); those never change, so the browser keeps them 5 min.
+ */
 import { z } from "zod";
 import type { CandlesResponse } from "@/lib/api-types";
 import { CANDLE_TIMEFRAMES } from "@/server/config";
@@ -10,20 +14,25 @@ import { toCandle } from "@/server/views";
 const query = z.object({
   timeframe: z.enum(CANDLE_TIMEFRAMES).default("1h"),
   limit: z.coerce.number().int().min(1).max(1000).default(300),
+  before: z.coerce.number().int().min(1).max(4_102_444_800).optional(),
 });
 
 export const GET = handle(async (request: Request, ctx: { params: Promise<{ symbol: string }> }) => {
   const symbol = assertMvpSymbol((await ctx.params).symbol);
   const sp = new URL(request.url).searchParams;
-  const { timeframe, limit } = query.parse({
+  const { timeframe, limit, before } = query.parse({
     timeframe: sp.get("timeframe") ?? undefined,
     limit: sp.get("limit") ?? undefined,
+    before: sp.get("before") ?? undefined,
   });
-  const raw = await getDeps().markets.candles(symbol, timeframe, limit);
+  const raw = await getDeps().markets.candles(symbol, timeframe, limit, before);
   const body: CandlesResponse = {
     symbol,
     timeframe,
-    candles: [...raw].sort((a, b) => a.time - b.time).map(toCandle),
+    candles: [...raw]
+      .sort((a, b) => a.time - b.time)
+      .map(toCandle)
+      .filter((c) => before === undefined || c.time < before),
   };
-  return json(body, { headers: { "cache-control": "public, max-age=5" } });
+  return json(body, { headers: { "cache-control": before === undefined ? "public, max-age=5" : "public, max-age=300" } });
 });

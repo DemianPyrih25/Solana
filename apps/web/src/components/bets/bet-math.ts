@@ -91,7 +91,22 @@ export function settledKind(b: BetView): SettledKind {
   }
 }
 
-export const resultOf = (b: BetView): number | null => b.result ?? (b.returned != null ? b.returned - b.stake : null);
+/**
+ * What a settled bet actually paid back: the returned amount (won → the target payout, stopped → the
+ * floor payout, cashed out → the cash-out amount). A floor gapped through with nothing returned is $0.
+ * Never the quoted "back if right" of a bet that didn't win. null while open or when unknown.
+ */
+export function returnedOf(b: Pick<BetView, "status" | "returned">): number | null {
+  if (b.returned != null) return b.returned;
+  return b.status === "LOST_LIQUIDATED" ? 0 : null;
+}
+
+/** The settled P&L: returned − stake (the API's `result` when it sent one). */
+export const resultOf = (b: BetView): number | null => {
+  if (b.result != null) return b.result;
+  const back = returnedOf(b);
+  return back != null ? back - b.stake : null;
+};
 
 /** Portfolio numbers for the summary row and the night bar. */
 export function portfolio(all: readonly BetView[]) {

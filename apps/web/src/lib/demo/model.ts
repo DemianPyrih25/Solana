@@ -87,6 +87,13 @@ export interface DemoSimulation {
   readonly hit: "upper" | "lower";
   /** Simulated days to the touch (funding is charged for real time open + these). */
   readonly simDays: number;
+  /**
+   * The walk's own parameters, stored so the settled page re-makes exactly the path that was shown:
+   * steps of an average path, and the number of steps the shown path took (a check on the re-made one).
+   * Optional only for bets stored before they were recorded.
+   */
+  readonly expectedSteps?: number;
+  readonly steps?: number;
 }
 
 export interface DemoState {
