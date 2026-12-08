@@ -299,7 +299,7 @@ function DesktopHero({ sol, closes, levels, chart, quote, feed = "live", onRetry
           </div>
         </div>
 
-        <div ref={stageRef} className="relative mt-[72px] h-[420px] lg:mt-[103px] lg:h-[470px]">
+        <div ref={stageRef} className="relative mt-10 h-[420px] lg:mt-8 lg:h-[440px]">
           <LevelChart
             className="absolute inset-0"
             values={values}
@@ -337,7 +337,7 @@ function DesktopHero({ sol, closes, levels, chart, quote, feed = "live", onRetry
             </span>
           ) : null}
           <div
-            className={`z-20 mx-auto mt-6 w-full max-w-[380px] lg:absolute lg:right-0 lg:top-[40px] lg:mt-0 ${s.cardIn}`}
+            className={`z-20 mx-auto mt-6 w-full max-w-[380px] lg:absolute lg:right-0 lg:top-0 lg:mt-0 ${s.cardIn}`}
             style={{ "--d": "1300ms" } as CSSProperties}
           >
             <HeroBetCard sol={sol} levels={shown} quote={cardQuote} feed={feed} onRetry={onRetry} onUsePrices={usePrices} />

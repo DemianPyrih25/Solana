@@ -174,8 +174,8 @@
    after "Live price" (mockup: SOL ~40 px after the label); items fade out across 54–8 px of it
    (eased), so a half-scrolled figure never sits legibly against the label. */
 .marqueeBox {
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 8px, rgb(0 0 0 / 0.35) 30px, #000 54px, #000 calc(100% - 40px), transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, transparent 8px, rgb(0 0 0 / 0.35) 30px, #000 54px, #000 calc(100% - 40px), transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 20px, rgb(0 0 0 / 0.25) 64px, #000 112px, #000 calc(100% - 40px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, transparent 20px, rgb(0 0 0 / 0.25) 64px, #000 112px, #000 calc(100% - 40px), transparent 100%);
 }
 .marquee {
   display: flex;

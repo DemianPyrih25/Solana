@@ -110,7 +110,7 @@ export function Landing() {
     <>
       <Splash ready={!markets.loading} />
       <Hero sol={sol} closes={closes} levels={levels} chart={chart} quote={quote} feed={feed} onRetry={markets.reload} />
-      <LiveTicker markets={list} feed={feed} shared={quote} />
+      <LiveTicker markets={list} feed={feed} />
       <HowItWorks sol={sol} closes={closes} levels={levels} quote={quote} chart={chart} />
       <FairOdds sol={sol} closes={closes} levels={levels} quote={quote} feed={feed} />
       <MarketsSection markets={list} shared={quote} feed={feed} onRetry={markets.reload} />
