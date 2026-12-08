@@ -34,7 +34,7 @@ const SECTIONS: DocSection[] = [
           </Nums>
         </p>
         <p>
-          Under the hood every bet is a real order on Phoenix, a Solana exchange: a small position in its own isolated account with two exit orders
+          Under the hood each bet is designed as a real order on Phoenix, a Solana exchange (real bets are switched off for now; the demo uses live prices): a small position in its own isolated account with two exit orders
           attached, one at the target and one at the floor. Whichever one Phoenix&apos;s mark price touches first settles it. Before runs no resolution step and holds
           no funds.
         </p>

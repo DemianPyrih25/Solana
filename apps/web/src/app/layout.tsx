@@ -32,7 +32,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: { default: "Before — Which comes first?", template: "%s · Before" },
   description:
-    "Bet on which of two prices a coin hits first. See the chance and exactly what you get back either way before you bet. Every bet is a real order on Phoenix.",
+    "Bet on which of two prices a coin hits first. See the chance and exactly what you get back either way before you bet. Built on Phoenix perps; try it in demo mode on live prices.",
 };
 
 export const viewport: Viewport = {

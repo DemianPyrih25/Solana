@@ -8,7 +8,7 @@ import { RevealSection, Rv } from "./motion";
 import { SectionHeader, Soft } from "./SectionHeader";
 
 const FACTS = [
-  ["01", "A real order book", "Every bet is placed as a real order on Phoenix’s SOL, ETH or BTC perp market, filled against live bids and asks."],
+  ["01", "A real order book", "Each bet is built as a real order on Phoenix’s SOL, ETH or BTC perp market, filled against live bids and asks. Real bets are off for now; the demo uses the same live prices."],
   ["02", "Loss capped at your stake", "Each bet is its own isolated position. Its margin is your stake, so $10 in means at most $10 lost."],
   ["03", "Settled by the mark price", "Target and floor are checked against Phoenix’s mark price. Whichever is touched first closes the bet."],
 ] as const;
