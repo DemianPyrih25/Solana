@@ -1,0 +1,1327 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens: mirror of src/lib/theme.ts (design.pen variables c-* + repeated shadow effects).
+ * Light is the default; dark follows prefers-color-scheme unless <html data-theme="light|dark">
+ * overrides it. Type scale, surfaces and components below follow the mockup exactly — see
+ * DESIGN-PORT.md for the full reference.
+ */
+:root {
+  color-scheme: light;
+  --c-canvas: #ECEBE7;
+  --c-card: #FBFBF9;
+  --c-white: #FFFFFF;
+  --c-ink: #161615;
+  --c-ink-2: #5E5D58;
+  --c-ink-3: #6B6A64;
+  --c-line: #16161517;
+  --c-line-2: #1616152B;
+  --c-night: #151514;
+  --c-night-2: #1E1E1C;
+  --c-night-3: #2A2A27;
+  --c-on-night: #EDECE8;
+  --c-on-night-2: #A6A49D;
+  --c-night-line: #EDECE81A;
+  --c-up: #4E7A5D;
+  --c-up-soft: #4E7A5D1F;
+  --c-down: #B5654A;
+  --c-down-soft: #B5654A1F;
+  --c-up-night: #8DB89A;
+  --c-down-night: #E0937A;
+  --c-on-ink: #F4F3EF;
+  --c-on-ink-2: #F4F3EFB3;
+  --c-glass: #FBFBF9E6;
+  --c-glass-2: #FBFBF9CC;
+  --c-ink-a1: #1616150F;
+  --c-ink-a2: #16161526;
+  --c-ink-a3: #16161566;
+  --c-shade: #D9D6CC;
+  --c-up-text: #45705A;
+  --c-down-text: #9E543A;
+  --sh-float: 0 24px 56px #1616152E;
+  --sh-pill: 0 6px 18px #1616152E;
+  --sh-handle: 0 4px 12px #16161526;
+  --sh-tooltip: 0 10px 28px var(--c-shade);
+  --sh-crosshair: 0 6px 18px var(--c-shade);
+  --sh-segment: 0 1px 3px #16161514;
+  --sh-tab: 0 1px 3px var(--c-ink-a2);
+  --sh-popover: 0 18px 48px #1616152E;
+  --sh-modal: 0 30px 80px #15151459;
+  --sh-preview: 0 16px 40px #15151459;
+  --sh-sheet: 0 -10px 40px #15151440;
+  --sh-share: 0 24px 60px var(--c-shade);
+  --sh-tabbar: 0 10px 30px #1616151F;
+  --sh-chip: 0 6px 18px #1616150F;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --c-canvas: #121211;
+    --c-card: #1A1A18;
+    --c-white: #232321;
+    --c-ink: #EDECE8;
+    --c-ink-2: #A6A49D;
+    --c-ink-3: #9A9892;
+    --c-line: #EDECE81A;
+    --c-line-2: #EDECE82E;
+    --c-night: #1D1D1B;
+    --c-night-2: #252523;
+    --c-night-3: #30302D;
+    --c-on-night: #EDECE8;
+    --c-on-night-2: #A6A49D;
+    --c-night-line: #EDECE81A;
+    --c-up: #8DB89A;
+    --c-up-soft: #8DB89A24;
+    --c-down: #E0937A;
+    --c-down-soft: #E0937A24;
+    --c-up-night: #8DB89A;
+    --c-down-night: #E0937A;
+    --c-on-ink: #121211;
+    --c-on-ink-2: #121211B3;
+    --c-glass: #1C1C1AE6;
+    --c-glass-2: #1C1C1ACC;
+    --c-ink-a1: #EDECE80F;
+    --c-ink-a2: #EDECE826;
+    --c-ink-a3: #EDECE866;
+    --c-shade: #2E2E2B;
+    --c-up-text: #8DB89A;
+    --c-down-text: #E0937A;
+    --sh-float: 0 24px 56px #00000073;
+    --sh-pill: 0 6px 18px #00000066;
+    --sh-handle: 0 4px 12px #00000073;
+    --sh-tooltip: 0 10px 28px var(--c-shade);
+    --sh-crosshair: 0 6px 18px var(--c-shade);
+    --sh-segment: 0 1px 3px #00000040;
+    --sh-tab: 0 1px 3px var(--c-ink-a2);
+    --sh-popover: 0 18px 48px #00000073;
+    --sh-modal: 0 30px 80px #00000080;
+    --sh-preview: 0 16px 40px #00000080;
+    --sh-sheet: 0 -10px 40px #00000080;
+    --sh-share: 0 24px 60px var(--c-shade);
+    --sh-tabbar: 0 10px 30px #00000066;
+    --sh-chip: 0 6px 18px #00000040;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --c-canvas: #121211;
+  --c-card: #1A1A18;
+  --c-white: #232321;
+  --c-ink: #EDECE8;
+  --c-ink-2: #A6A49D;
+  --c-ink-3: #9A9892;
+  --c-line: #EDECE81A;
+  --c-line-2: #EDECE82E;
+  --c-night: #1D1D1B;
+  --c-night-2: #252523;
+  --c-night-3: #30302D;
+  --c-on-night: #EDECE8;
+  --c-on-night-2: #A6A49D;
+  --c-night-line: #EDECE81A;
+  --c-up: #8DB89A;
+  --c-up-soft: #8DB89A24;
+  --c-down: #E0937A;
+  --c-down-soft: #E0937A24;
+  --c-up-night: #8DB89A;
+  --c-down-night: #E0937A;
+  --c-on-ink: #121211;
+  --c-on-ink-2: #121211B3;
+  --c-glass: #1C1C1AE6;
+  --c-glass-2: #1C1C1ACC;
+  --c-ink-a1: #EDECE80F;
+  --c-ink-a2: #EDECE826;
+  --c-ink-a3: #EDECE866;
+  --c-shade: #2E2E2B;
+  --c-up-text: #8DB89A;
+  --c-down-text: #E0937A;
+  --sh-float: 0 24px 56px #00000073;
+  --sh-pill: 0 6px 18px #00000066;
+  --sh-handle: 0 4px 12px #00000073;
+  --sh-tooltip: 0 10px 28px var(--c-shade);
+  --sh-crosshair: 0 6px 18px var(--c-shade);
+  --sh-segment: 0 1px 3px #00000040;
+  --sh-tab: 0 1px 3px var(--c-ink-a2);
+  --sh-popover: 0 18px 48px #00000073;
+  --sh-modal: 0 30px 80px #00000080;
+  --sh-preview: 0 16px 40px #00000080;
+  --sh-sheet: 0 -10px 40px #00000080;
+  --sh-share: 0 24px 60px var(--c-shade);
+  --sh-tabbar: 0 10px 30px #00000066;
+  --sh-chip: 0 6px 18px #00000040;
+}
+
+@theme inline {
+  /* c-white is a raised surface (#232321 in dark), so it is exposed as `raised`, not `white`. */
+  --color-canvas: var(--c-canvas);
+  --color-card: var(--c-card);
+  --color-raised: var(--c-white);
+  --color-ink: var(--c-ink);
+  --color-ink-2: var(--c-ink-2);
+  --color-ink-3: var(--c-ink-3);
+  --color-line: var(--c-line);
+  --color-line-2: var(--c-line-2);
+  --color-night: var(--c-night);
+  --color-night-2: var(--c-night-2);
+  --color-night-3: var(--c-night-3);
+  --color-on-night: var(--c-on-night);
+  --color-on-night-2: var(--c-on-night-2);
+  --color-night-line: var(--c-night-line);
+  --color-up: var(--c-up);
+  --color-up-soft: var(--c-up-soft);
+  --color-down: var(--c-down);
+  --color-down-soft: var(--c-down-soft);
+  --color-up-night: var(--c-up-night);
+  --color-down-night: var(--c-down-night);
+  --color-on-ink: var(--c-on-ink);
+  --color-on-ink-2: var(--c-on-ink-2);
+  --color-glass: var(--c-glass);
+  --color-glass-2: var(--c-glass-2);
+  --color-ink-a1: var(--c-ink-a1);
+  --color-ink-a2: var(--c-ink-a2);
+  --color-ink-a3: var(--c-ink-a3);
+  --color-shade: var(--c-shade);
+  --color-up-text: var(--c-up-text);
+  --color-down-text: var(--c-down-text);
+
+  --shadow-float: var(--sh-float);
+  --shadow-pill: var(--sh-pill);
+  --shadow-handle: var(--sh-handle);
+  --shadow-tooltip: var(--sh-tooltip);
+  --shadow-crosshair: var(--sh-crosshair);
+  --shadow-segment: var(--sh-segment);
+  --shadow-tab: var(--sh-tab);
+  --shadow-popover: var(--sh-popover);
+  --shadow-modal: var(--sh-modal);
+  --shadow-preview: var(--sh-preview);
+  --shadow-sheet: var(--sh-sheet);
+  --shadow-share: var(--sh-share);
+  --shadow-tabbar: var(--sh-tabbar);
+  --shadow-chip: var(--sh-chip);
+
+  /* Radii the mockup repeats: chips 4–6, fields/tabs 8–10, cards 12–16, pills 999. */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-field: 10px;
+  --radius-btn: 12px;
+  --radius-card: 14px;
+  --radius-float: 16px;
+
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html {
+  --header-h: 64px;
+  background: var(--c-canvas);
+  color: var(--c-ink);
+  /* In-page anchors land below the sticky header. */
+  scroll-padding-top: var(--header-h);
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Theme wave (lib/hooks/use-theme.ts → setTheme). The new theme is revealed by a growing
+ * clip-path circle animated from JS; switch off the default root cross-fade. Scoped to
+ * .theme-wave so route view transitions keep their own defaults.
+ * ------------------------------------------------------------------------------------------- */
+html.theme-wave::view-transition-old(root),
+html.theme-wave::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.theme-wave::view-transition-old(root) {
+  z-index: 1;
+}
+html.theme-wave::view-transition-new(root) {
+  z-index: 2;
+}
+
+/*
+ * Soft-edged wave: where supported, the new theme is revealed through a radial mask whose edge
+ * is feathered over --wave-soft, so the switch reads as a ripple rather than a hard circle.
+ * use-theme.ts animates --wave-r (a registered length) on the pseudo-element.
+ */
+@property --wave-r {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+html.theme-wave-soft::view-transition-new(root) {
+  -webkit-mask-image: radial-gradient(
+    circle at var(--wave-x, 50%) var(--wave-y, 0px),
+    #000 calc(var(--wave-r) - var(--wave-soft, 120px)),
+    rgb(0 0 0 / 0.55) calc(var(--wave-r) - var(--wave-soft, 120px) * 0.45),
+    transparent var(--wave-r)
+  );
+  mask-image: radial-gradient(
+    circle at var(--wave-x, 50%) var(--wave-y, 0px),
+    #000 calc(var(--wave-r) - var(--wave-soft, 120px)),
+    rgb(0 0 0 / 0.55) calc(var(--wave-r) - var(--wave-soft, 120px) * 0.45),
+    transparent var(--wave-r)
+  );
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+
+/* ---------------------------------------------------------------------------------------------
+ * Base, type scale, surfaces and components (v3 Grain). Values are design.pen's, at the 1440 px
+ * desktop frame and the 390 px mobile frame; display sizes interpolate between the two
+ * (fluid: exact at 390 and at ≥1440). Spacing: 56 px page gutters (20 px mobile), 1328 px
+ * content, 112–128 px section padding. Reference: DESIGN-PORT.md → "Type scale".
+ * ------------------------------------------------------------------------------------------- */
+
+@layer base {
+  ::selection {
+    background: var(--c-ink);
+    color: var(--c-on-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--c-ink);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Numbers in the UI (daily-use rule): tabular figures; Inter also gets cv11 (single-storey a),
+     the "tnum","cv11" setting pen.dev cannot express. Use .num on any live figure in Inter. */
+  .font-mono,
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    font-feature-settings: "tnum", "cv11";
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* ---- Layout ------------------------------------------------------------------------------ */
+
+  /* Page column: 1440 frame, 56 px gutters (→ 1328 content); 20 px on phones. */
+  .page {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+  @media (min-width: 768px) {
+    .page {
+      padding-inline: 56px;
+    }
+  }
+  /* App screens (04–14, unified shell) use 32 px gutters on the 1440 frame (1376 content). */
+  .page-app {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+  @media (min-width: 768px) {
+    .page-app {
+      padding-inline: 32px;
+    }
+  }
+
+  /* Home sections: 128 px top/bottom (How it works 112), 72 px on phones. */
+  .section {
+    padding-block: 72px;
+  }
+  @media (min-width: 768px) {
+    .section {
+      padding-block: 128px;
+    }
+  }
+  .section-sm {
+    padding-block: 64px;
+  }
+  @media (min-width: 768px) {
+    .section-sm {
+      padding-block: 112px;
+    }
+  }
+
+  /* Section bands (the home page alternates them; never leave a long page one flat colour). */
+  .band-canvas {
+    background: var(--c-canvas);
+  }
+  .band-paper {
+    background: var(--c-card);
+    border-block: 1px solid var(--c-line);
+  }
+  /* Night band (Fair odds): use text-on-night / text-on-night-2 / border-night-line inside. */
+  .band-night {
+    background: var(--c-night);
+    color: var(--c-on-night);
+  }
+
+  /* ---- Type: serif display (Newsreader 400; the "before" word is italic 300) ---------------- */
+
+  .t-display {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(54px, calc(54px + 50 * (100vw - 390px) / 1050), 104px);
+    line-height: 1.02;
+    letter-spacing: -0.0385em;
+  }
+  @media (min-width: 1024px) {
+    .t-display {
+      line-height: 0.94;
+    }
+  }
+  .t-display-2 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(44px, calc(44px + 40 * (100vw - 390px) / 1050), 84px);
+    line-height: 1;
+    letter-spacing: -0.0333em;
+  }
+  .t-display-3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(40px, calc(40px + 32 * (100vw - 390px) / 1050), 72px);
+    line-height: 1;
+    letter-spacing: -0.0333em;
+  }
+  /* Section titles ("Two prices. One question."). */
+  .t-h1 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(40px, calc(40px + 24 * (100vw - 390px) / 1050), 64px);
+    line-height: 1.02;
+    letter-spacing: -0.03125em;
+  }
+  .t-h2 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(36px, calc(36px + 20 * (100vw - 390px) / 1050), 56px);
+    line-height: 1.02;
+    letter-spacing: -0.032em;
+  }
+  /* Onboarding / page heroes ("Create your account", "Good evening, calla" is 46). */
+  .t-h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(34px, calc(34px + 10 * (100vw - 390px) / 1050), 44px);
+    line-height: 1.05;
+    letter-spacing: -0.0318em;
+  }
+  /* App page titles ("Markets", "My bets"). */
+  .t-h4 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 36px;
+    line-height: 1.05;
+    letter-spacing: -0.0306em;
+  }
+  /* Bet questions in cards ("Will SOL hit $70 before $58?" 32/1.12). */
+  .t-title-l {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 32px;
+    line-height: 1.12;
+    letter-spacing: -0.031em;
+  }
+  .t-title {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 28px;
+    line-height: 1.1;
+    letter-spacing: -0.0286em;
+  }
+  .t-title-s {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 24px;
+    line-height: 1.1;
+    letter-spacing: -0.0167em;
+  }
+  .t-title-xs {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 22px;
+    line-height: 1.2;
+    letter-spacing: -0.018em;
+  }
+  /* Serif numbers (lh 1): 60 / 44 / 34 / 28 / 26 (stat value) / 22. */
+  .t-num-xl {
+    font-family: var(--font-serif);
+    font-size: 60px;
+    line-height: 1;
+    letter-spacing: -0.0333em;
+    font-variant-numeric: tabular-nums;
+  }
+  .t-num-l {
+    font-family: var(--font-serif);
+    font-size: 44px;
+    line-height: 1;
+    letter-spacing: -0.0295em;
+    font-variant-numeric: tabular-nums;
+  }
+  .t-num-m {
+    font-family: var(--font-serif);
+    font-size: 34px;
+    line-height: 1;
+    letter-spacing: -0.0235em;
+    font-variant-numeric: tabular-nums;
+  }
+  .t-num {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    line-height: 1;
+    letter-spacing: -0.0214em;
+    font-variant-numeric: tabular-nums;
+  }
+  .t-stat {
+    font-family: var(--font-serif);
+    font-size: 26px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .t-num-s {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    line-height: 1;
+    letter-spacing: -0.018em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The word "before" inside a serif question (≥ 20 px): Newsreader italic 400, ink-2. */
+  .before-word {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--c-ink-2);
+  }
+  /* "before" inside Inter text under 20 px ("Chance SOL hits $70 before $58"): roman 400, ink-2. */
+  .before-word-ui {
+    font-family: var(--font-sans);
+    font-style: normal;
+    font-weight: 400;
+    color: var(--c-ink-2);
+  }
+  /* Older name for a serif headline; prefer the t-* classes. */
+  .headline {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+  }
+
+  /* App page title ("Markets", "My bets", "Leaderboard", "Profile"): Newsreader 32/1.15, −0.48 px. */
+  .t-page {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 32px;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+  /* App section title ("All markets" 30, "Your open bets" 22): use t-title / t-title-xs. */
+
+  /* ---- Type: sans (Inter) — daily-use pass ---------------------------------------------------
+   * Mono is only for hashes, links, formulas, keyboard keys and chart chips/axes; every other
+   * label, amount and table value is Inter. Nothing under 12 px except 11 px chart mono. */
+
+  /* Section intro / hero sub: 17/1.55 ink-2. */
+  .t-lead {
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--c-ink-2);
+  }
+  .t-body {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .t-body-sm {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .t-small {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .t-caption {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  /* Nav links, buttons, list titles: 14 / 500. */
+  .t-ui {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 17px;
+  }
+  /* Sentence-case label (table heads, "Portfolio · Dec 6, 2026", figure captions): 12/500, +0.12 px,
+     ink-3. Replaces the old uppercase mono kickers. */
+  .t-label {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 15px;
+    letter-spacing: 0.01em;
+    color: var(--c-ink-3);
+  }
+  /* Stat label above a value ("Chance", "Stake", "If right", "In play"): 13/500 ink-2. */
+  .t-stat-label {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 16px;
+    color: var(--c-ink-2);
+  }
+  /* Marketing overline only ("BEFORE YOU BET", "STATUS"): 11/600, +0.88 px, uppercase, ink-3. */
+  .overline {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--c-ink-3);
+  }
+
+  /* ---- Type: Inter figures (tabular, cv11) -------------------------------------------------- */
+
+  /* KPI value (Markets summary, My bets tiles, Profile stats): 24/500, lh 1 (1.2 in tiles), −0.24 px. */
+  .t-kpi {
+    font-family: var(--font-sans);
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    font-feature-settings: "tnum", "cv11";
+  }
+  /* Bet Card amounts (Stake · If right · If wrong): 20/500/1.3, −0.2 px. */
+  .t-amount {
+    font-family: var(--font-sans);
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    font-feature-settings: "tnum", "cv11";
+  }
+  /* Row figure (table chance "31.9%", settled P&L, explainer If right/If wrong): 16/600/1.3. */
+  .t-figure {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+    font-feature-settings: "tnum", "cv11";
+  }
+  /* Inline payout line ("If right $31.33 · If wrong −$10"): 12, values 500 in up-text/down-text. */
+  .t-payout {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 15px;
+    color: var(--c-ink-3);
+    font-feature-settings: "tnum", "cv11";
+  }
+  .t-payout b,
+  .t-payout strong {
+    font-weight: 500;
+  }
+  /* Section eyebrow ("How it works" above a title): 14 ink-3. */
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 17px;
+    color: var(--c-ink-3);
+  }
+
+  /* ---- Type: mono (Geist Mono, tabular) ---------------------------------------------------- */
+
+  .t-mono {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 17px;
+    font-variant-numeric: tabular-nums;
+  }
+  .t-mono-sm {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+  .t-mono-xs {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .t-mono-2xs {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Former mono kickers: now the sentence-case Inter label (daily-use pass). Kept as aliases so
+     older markup inherits the new style; prefer .t-label in new code. */
+  .label-mono,
+  .t-kicker {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 15px;
+    letter-spacing: 0.01em;
+    color: var(--c-ink-3);
+  }
+
+  /* ---- Surfaces ----------------------------------------------------------------------------- */
+
+  /* Market card / panel: paper, hairline, 14 px. */
+  .card {
+    background: var(--c-card);
+    border: 1px solid var(--c-line);
+    border-radius: 14px;
+  }
+  .glass {
+    background: var(--c-glass);
+    border: 1px solid var(--c-line);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+  }
+  /* Floating bet card (Bet Card kh56F): glass, 16 px, float shadow, blur 24. */
+  .float-card {
+    background: var(--c-glass);
+    border: 1px solid var(--c-line);
+    border-radius: 16px;
+    box-shadow: var(--sh-float);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+    overflow: hidden;
+  }
+  /* Hairline rule between stacked rows. */
+  .divider-y > * + * {
+    border-top: 1px solid var(--c-line);
+  }
+
+  /* Artwork from lib/art.ts: cover, and 85 % opacity on dark surfaces (as in the dark mockup). */
+  .art-img {
+    object-fit: cover;
+  }
+  :root[data-theme="dark"] .art-img {
+    opacity: 0.85;
+  }
+
+  /* ---- Buttons (Button / Primary kSiwr and the variants the screens use) -------------------- */
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 17px;
+    padding: 14px 22px;
+    border: 0;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      opacity 150ms ease,
+      transform 150ms ease;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .btn:not(:disabled):active {
+    transform: translateY(1px);
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  /* Sizes: default 45 px (kSiwr 14/22 padding) · lg 48 px (hero / page CTAs, 15 px) · xl 56 px (mobile, 17 px)
+     · sm 32 px (row "Bet" buttons, 13 px). */
+  .btn-lg {
+    font-size: 15px;
+    line-height: 18px;
+    padding: 15px 24px;
+  }
+  .btn-xl {
+    font-size: 17px;
+    line-height: 20px;
+    padding: 18px 24px;
+  }
+  .btn-sm {
+    font-size: 13px;
+    line-height: 16px;
+    padding: 8px 14px;
+  }
+  /* Compact pill for dense bars (header "Connect wallet", 38 px): 14 px, 10.5 × 16. */
+  .btn-compact {
+    padding: 10.5px 16px;
+  }
+  .btn-primary {
+    background: var(--c-ink);
+    color: var(--c-on-ink);
+  }
+  .btn-primary:not(:disabled):hover {
+    background: color-mix(in srgb, var(--c-ink) 86%, var(--c-canvas));
+  }
+  /* Outline on canvas ("Browse 60+ markets"): hairline-2 border, ink text. */
+  .btn-secondary {
+    background: transparent;
+    color: var(--c-ink);
+    box-shadow: inset 0 0 0 1px var(--c-line-2);
+  }
+  .btn-secondary:not(:disabled):hover {
+    background: var(--c-ink-a1);
+  }
+  /* Glass with an ink border, over grain ("Open in Solflare" on the closing field). */
+  .btn-glass {
+    background: var(--c-glass-2);
+    color: var(--c-ink);
+    box-shadow: inset 0 0 0 1px var(--c-ink);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  .btn-glass:not(:disabled):hover {
+    background: var(--c-glass);
+  }
+  /* Paper button on cards ("Cash out" outline, "I have an account"). */
+  .btn-paper {
+    background: var(--c-card);
+    color: var(--c-ink);
+    box-shadow: inset 0 0 0 1px var(--c-line-2);
+  }
+  .btn-paper:not(:disabled):hover {
+    background: var(--c-white);
+  }
+  /* Full-width bet button inside a card: 12 px radius, 46 px tall, 15 px. */
+  .btn-block {
+    width: 100%;
+    border-radius: 12px;
+    font-size: 15px;
+    line-height: 18px;
+    padding: 14px 20px;
+  }
+  /* Text link button ("How it works" next to the hero CTA): 15 px ink. */
+  .btn-ghost {
+    color: var(--c-ink);
+    font-size: 15px;
+    font-weight: 400;
+    padding: 0;
+    background: transparent;
+    border-radius: 4px;
+  }
+  .btn-ghost:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  /* Round 38 px icon button (header alerts, mobile back / info). */
+  .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: var(--c-card);
+    border: 1px solid var(--c-line);
+    color: var(--c-ink-2);
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+  .btn-icon:hover {
+    color: var(--c-ink);
+    background: var(--c-white);
+  }
+
+  /* ---- Chips, tabs, pills -------------------------------------------------------------------- */
+
+  /* Filter chip (M3 "All · SOL · BTC"): paper + hairline, 14/500 ink-2; selected = ink. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 999px;
+    background: var(--c-card);
+    border: 1px solid var(--c-line);
+    padding: 8px 15px;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 17px;
+    color: var(--c-ink-2);
+    white-space: nowrap;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+  .chip:hover {
+    color: var(--c-ink);
+  }
+  .chip[aria-pressed="true"],
+  .chip[aria-checked="true"],
+  .chip[aria-current="true"],
+  .chip[aria-selected="true"] {
+    background: var(--c-ink);
+    border-color: var(--c-ink);
+    color: var(--c-on-ink);
+  }
+
+  /* Segmented tabs (Markets "All · Trending · Near a level"): ink-a1 track, paper thumb. */
+  .segmented {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--c-ink-a1);
+  }
+  .segmented > * {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 16px;
+    color: var(--c-ink-2);
+    white-space: nowrap;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      box-shadow 150ms ease;
+  }
+  .segmented > *:hover {
+    color: var(--c-ink);
+  }
+  .segmented > [aria-selected="true"],
+  .segmented > [aria-pressed="true"],
+  .segmented > [aria-current="page"],
+  .segmented > [aria-checked="true"] {
+    background: var(--c-card);
+    color: var(--c-ink);
+    font-weight: 600;
+    box-shadow: var(--sh-tab);
+  }
+
+  /* Glass live chip on charts ("● SOL $61.83 · live price"): Inter 12 ink, 6 px radius. */
+  .live-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: var(--c-glass);
+    border: 1px solid var(--c-line);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 15px;
+    font-feature-settings: "tnum", "cv11";
+    color: var(--c-ink);
+    white-space: nowrap;
+  }
+  /* Level handle on charts (Target / Floor): solid sage or clay, mono 11/500 +0.5 px caps. */
+  .level-handle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px 6px 8px;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 14px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--c-on-ink);
+    box-shadow: var(--sh-handle);
+    white-space: pre;
+  }
+  :root[data-theme="dark"] .level-handle {
+    color: #121211;
+  }
+  .level-handle[data-level="target"] {
+    background: var(--c-up);
+  }
+  .level-handle[data-level="floor"] {
+    background: var(--c-down);
+  }
+
+  /* Count badge (header "My bets 3"): ink pill, Inter 12/600 on-ink, 2 × 6 padding (themed). */
+  .count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--c-ink);
+    color: var(--c-on-ink);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 15px;
+    font-feature-settings: "tnum", "cv11";
+  }
+
+  /* Keyboard hint ("⌘K" in the header search: mono 12 ink-3, 1 × 6, 5 px, line-2 hairline;
+     "R" in the explainer: mono 11, 1 × 5, 4 px). */
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1px 6px;
+    border-radius: 5px;
+    border: 1px solid var(--c-line-2);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--c-ink-3);
+  }
+
+  /* ---- Fields --------------------------------------------------------------------------------- */
+
+  /* Compact field (search, sort): paper, hairline-2, 10 px, 38 px tall, 13–14 px. */
+  .field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 0 10px 0 12px;
+    background: var(--c-card);
+    border: 1px solid var(--c-line-2);
+    border-radius: 10px;
+    color: var(--c-ink);
+    transition: border-color 150ms ease;
+  }
+  .field:focus-within {
+    border-color: var(--c-ink);
+  }
+  .field input {
+    min-width: 0;
+    flex: 1;
+    background: transparent;
+    outline: none;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    color: var(--c-ink);
+  }
+  .field input::placeholder {
+    color: var(--c-ink-3);
+  }
+  /* Form field (username, amount): 48 px, 12 px radius, 16 px text, 1.5 px ink border on focus. */
+  .field-lg {
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: 12px;
+    gap: 2px;
+  }
+  .field-lg input {
+    font-size: 16px;
+  }
+  .field-lg:focus-within {
+    box-shadow: inset 0 0 0 0.5px var(--c-ink);
+  }
+  .field[data-invalid="true"] {
+    border-color: var(--c-down);
+  }
+  .field-label {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 16px;
+    color: var(--c-ink);
+  }
+  .field-hint {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--c-ink-3);
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Grain fills (components/ui/Grain.tsx). The box is its own stacking context; the canvas sits
+ * at z-index −1 so content paints above it. Under the canvas: poster still + paper colour, per
+ * theme via CSS so nothing flashes before hydration.
+ * ------------------------------------------------------------------------------------------- */
+.grain {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--grain-pl, none) center / cover no-repeat, var(--grain-l, var(--c-canvas));
+}
+:root[data-theme="dark"] .grain {
+  background: var(--grain-pd, none) center / cover no-repeat, var(--grain-d, var(--c-canvas));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .grain {
+    background: var(--grain-pd, none) center / cover no-repeat, var(--grain-d, var(--c-canvas));
+  }
+}
+/* Section background: the parent needs `relative isolate` (Tailwind) so content paints above. */
+.grain.grain-layer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.grain > .grain-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+@keyframes live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.live-dot {
+  animation: live-pulse 2.4s ease-in-out infinite;
+}
+
+/* Mobile menu sheet. */
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.sheet-in {
+  animation: sheet-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Home page motion (components/landing). Everything here is off under prefers-reduced-motion.
+ * ------------------------------------------------------------------------------------------- */
+
+/* Scroll reveal: fade + 12 px rise, once (Reveal sets .is-in). Hidden only when JS can reveal it. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+    transition:
+      opacity 700ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .reveal.is-in {
+    opacity: 1;
+    transform: none;
+  }
+  /* SVG strokes drawn in when their Reveal enters (paths use pathLength="1"). */
+  .reveal .draw-path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1400ms cubic-bezier(0.45, 0, 0.2, 1);
+    transition-delay: calc(var(--reveal-delay, 0ms) + 200ms);
+  }
+  .reveal.is-in .draw-path {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Endless ticker: the track holds two identical halves and slides one half to the left. */
+.marquee {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 64px, #000 calc(100% - 64px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 64px, #000 calc(100% - 64px), transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: ticker-scroll var(--marquee-duration, 40s) linear infinite;
+  will-change: transform;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+/* A number that just changed: its text briefly takes the up/down tone, then fades back. */
+@keyframes value-flash {
+  from {
+    color: var(--flash, var(--c-ink));
+  }
+}
+.value-flash {
+  animation: value-flash 1200ms ease-out;
+}
+
+/* Hero level chips: a slow breathing halo in the chip's own tone. */
+@keyframes level-breathe {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.32;
+    transform: scale(1.06);
+  }
+}
+.breathe::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  border-radius: 9px;
+  background: var(--glow, var(--c-ink));
+  animation: level-breathe 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Auto-demo progress under the active preset. */
+@keyframes demo-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.demo-progress {
+  transform-origin: left center;
+  animation: demo-progress var(--demo-ms, 6000ms) linear forwards;
+}
+.demo-paused .demo-progress {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .breathe::after,
+  .value-flash {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Chrome bits (components/ui/Logo.tsx, chrome/SiteFooter.tsx, chrome/MobileTabBar.tsx).
+ * ------------------------------------------------------------------------------------------- */
+
+/* Logo level lines. brand: sage/clay night tones on the light page, deep tones on the dark page. */
+.logo-brand .logo-l1 {
+  fill: var(--c-up-night);
+}
+.logo-brand .logo-l2 {
+  fill: var(--c-down-night);
+}
+:root[data-theme="dark"] .logo-brand .logo-l1 {
+  fill: #4e7a5d;
+}
+:root[data-theme="dark"] .logo-brand .logo-l2 {
+  fill: #b5654a;
+}
+.logo-app .logo-l1,
+.logo-app .logo-l2 {
+  fill: var(--c-canvas);
+}
+.logo-app .logo-l2 {
+  opacity: 0.6;
+}
+
+/* Footer social ring: 34 px, hairline, ink-2 icon. */
+.social-ring {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--c-line);
+  color: var(--c-ink-2);
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+.social-ring:hover {
+  color: var(--c-ink);
+  background: var(--c-ink-a1);
+}
+
+/* Room for the floating mobile tab bar on app screens. */
+@media (max-width: 767.98px) {
+  body:has([data-tabbar]) {
+    padding-bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+}
+
+/*
+ * design.pen renders Newsreader at its ~18 pt optical size at every font size (measured against the
+ * 01 Home exports at 28, 42, 64 and 104 px: opsz 18 matches each line's width within 1–3 px, while the
+ * browser's automatic optical sizing sets 3–10 % wider and heavier at display sizes). Pin it so serif
+ * titles, questions and figures match the mockup everywhere. Added by the home agent (additive).
+ */
+.font-serif,
+.t-display,
+.t-display-2,
+.t-display-3,
+.t-h1,
+.t-h2,
+.t-h3,
+.t-h4,
+.t-page,
+.t-title-l,
+.t-title,
+.t-title-s,
+.t-title-xs,
+.t-num-xl,
+.t-num-l,
+.t-num-m,
+.t-num,
+.t-stat,
+.t-num-s,
+.before-word,
+.headline {
+  font-variation-settings: "opsz" 18;
+}

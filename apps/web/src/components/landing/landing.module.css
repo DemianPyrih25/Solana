@@ -1,0 +1,342 @@
+/*
+ * 01b Home — Motion Spec (design.pen z6kqFW). One easing for everything:
+ * cubic-bezier(0.22, 1, 0.36, 1). Under prefers-reduced-motion nothing here runs: the field and
+ * chart render still and values swap instantly.
+ */
+
+/* ---- Opening sequence ------------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 0–300 ms: logo and nav fade in, 8 px down → 0 (the shared <Header> is the wrapper's child). */
+  .navIn > header {
+    animation: navIn 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* 200–950 ms: each headline line rises 24 px, opacity 0 → 1, 90 ms apart. */
+  .rise {
+    animation: rise 660ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--d, 200ms);
+  }
+  /* "before" un-blurs 8 px → 0 as it lands. */
+  .unblur {
+    animation: unblur 660ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--d, 290ms);
+  }
+
+  /* 1300–2200 ms: the bet card rises 32 px and fades in; level handles fade in with it. */
+  .cardIn {
+    /* backwards, not both: a filling opacity animation would make this a backdrop root and the card's glass blur would see nothing. */
+    animation: cardIn 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: var(--d, 1300ms);
+  }
+  .fadeIn {
+    animation: fadeIn 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--d, 1300ms);
+  }
+
+  /* Chart draw-in: 900 ms ease-out, left → right; the area trails 200 ms behind. */
+  .draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .draw[data-drawn="true"] {
+    stroke-dashoffset: 0;
+    animation: drawLine 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .areaDraw {
+    clip-path: inset(0 100% 0 0);
+  }
+  .areaDraw[data-drawn="true"] {
+    clip-path: inset(0 0 0 0);
+    animation: drawArea 900ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+  }
+  @keyframes drawLine {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes drawArea {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes dotIn {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  /* The now-dot pops 0.6 → 1× at the end of the draw… */
+  .dotPop {
+    opacity: 0;
+    transform: scale(0.6);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .dotPop[data-drawn="true"] {
+    opacity: 1;
+    transform: none;
+    animation: dotIn 420ms cubic-bezier(0.22, 1, 0.36, 1) 900ms both;
+  }
+  /* …and pulses from then on (28 px halo, 2 s). */
+  .halo {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: halo 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  /* Live dot breathes every 2 s. */
+  .breathe {
+    animation: breathe 2s ease-in-out infinite;
+  }
+  /* "● Live" labels: lit most of the cycle with a short dip, so the dot reads as on, not grey. */
+  .breatheSoft {
+    animation: breatheSoft 2.4s ease-in-out infinite;
+  }
+
+  /* Digits roll vertically, 240 ms, 20 ms stagger per digit. */
+  .digitCol {
+    transition:
+      transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 160ms ease-out;
+    transition-delay: calc(var(--i, 0) * 20ms);
+  }
+
+  /* Live price: digits cross-fade on change. */
+  .xfade {
+    animation: xfade 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* On scroll: heading, body and action rise 20 px, 70 ms apart, once per section. */
+  @media (scripting: enabled) {
+    .reveal:not([data-in="true"]) .rv {
+      opacity: 0;
+      transform: translate3d(0, 20px, 0);
+    }
+    .reveal:not([data-in="true"]) .numeral {
+      opacity: 0;
+    }
+  }
+  .rv {
+    transition:
+      opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--i, 0) * 70ms);
+  }
+  /* Step numerals i.–iv. fade in left to right. */
+  .numeral {
+    transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(200ms + var(--i, 0) * 140ms);
+  }
+
+  /* Market cards on hover: lift 2 px, border to line-2, "Bet →" arrow nudges 4 px. 200 ms. */
+  .marketCard {
+    transition:
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      outline-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .marketCard:hover,
+  .marketCard:focus-within {
+    transform: translateY(-2px);
+  }
+  .nudge {
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .marketCard:hover .nudge,
+  .marketCard:focus-within .nudge,
+  .otherRow:hover .nudge,
+  .otherRow:focus-visible .nudge {
+    transform: translateX(4px);
+  }
+
+}
+
+.marketCard {
+  outline: 1px solid var(--c-line);
+  outline-offset: -1px;
+}
+.marketCard:hover,
+.marketCard:focus-within {
+  outline-color: var(--c-line-2);
+}
+
+/* Endless ticker marquee (pauses on hover/focus). The box starts with a 46 px padded gutter
+   after "Live price" (mockup: SOL ~40 px after the label); items fade out across 54–8 px of it
+   (eased), so a half-scrolled figure never sits legibly against the label. */
+.marqueeBox {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 8px, rgb(0 0 0 / 0.35) 30px, #000 54px, #000 calc(100% - 40px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, transparent 8px, rgb(0 0 0 / 0.35) 30px, #000 54px, #000 calc(100% - 40px), transparent 100%);
+}
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-duration, 40s) linear infinite;
+}
+.marqueeBox:hover .marquee,
+.marqueeBox:focus-within .marquee {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    animation: none;
+  }
+}
+
+@keyframes navIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes unblur {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translate3d(0, 24px, 0);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes halo {
+  0% {
+    transform: scale(0.55);
+    opacity: 1;
+  }
+  70% {
+    transform: scale(1);
+    opacity: 0.35;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes breatheSoft {
+  0%,
+  55%,
+  100% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 0.5;
+  }
+}
+@keyframes xfade {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes splashOut {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Dark mockup only: hairlines above and below the night bands (ticker, Fair odds, Closing). */
+:global(:root[data-theme="dark"]) .darkRules {
+  border-block: 1px solid var(--c-line);
+}
+
+/* M0 Splash fades out once Phoenix answers. Defined outside the motion query on purpose: under
+   reduced motion the global rule shortens it to ~0 ms, so animationend still fires and it unmounts
+   (Splash.tsx also has a timer fallback). */
+.splashOut {
+  animation: splashOut 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* M0 Splash hides itself after 2.6 s even without JS (JS removes it as soon as Phoenix answers). */
+.splashAuto {
+  animation: splashOut 420ms cubic-bezier(0.22, 1, 0.36, 1) 2.6s both;
+}
+
+/* Dark mockup: the leaders panel sits on a hairline outline. */
+:global(:root[data-theme="dark"]) .darkOutline {
+  outline: 1px solid var(--c-line);
+  outline-offset: -1px;
+}
+
+/* 01b "Page change": the shared Level Field glides to its place on the next page (500 ms, spec easing). */
+:global(::view-transition-group(.level-field)) {
+  animation-duration: 500ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Home header: tucks up while scrolling down, back on scroll up (uses `translate`, which the
+   navIn transform animation leaves alone). */
+.tuck > header {
+  transition: translate 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tuck[data-tucked] > header {
+  translate: 0 -100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tuck > header {
+    transition: none;
+  }
+}

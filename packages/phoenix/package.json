@@ -1,0 +1,27 @@
+{
+  "name": "@before/phoenix",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Typed Phoenix REST client (reads + /v1/ix builder calls) and the unsigned-transaction composer for bets, cash-outs and onboarding (PLAN §4.6, §7.3).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "record-fixtures": "node test/record-fixtures.ts"
+  },
+  "dependencies": {
+    "@before/core": "workspace:*",
+    "@ellipsis-labs/rise": "0.13.0",
+    "@solana-program/compute-budget": "0.20.0",
+    "@solana-program/memo": "0.16.0",
+    "@solana/kit": "8.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

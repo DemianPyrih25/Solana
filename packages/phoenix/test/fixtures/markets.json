@@ -1,0 +1,249 @@
+[
+  {
+    "symbol": "SOL",
+    "assetId": 0,
+    "marketStatus": "active",
+    "metadata": {
+      "earningsDates": [],
+      "earningsDatesV2": [],
+      "name": "Solana",
+      "description": "Solana is a blockchain for smart contracts and decentralized applications with a focus on scalability.",
+      "classifications": [
+        "solana",
+        "l1",
+        "featured"
+      ],
+      "assetClass": "crypto",
+      "logoUri": "https://phoenixcdn.trade/logos/SOL/b82944495839f0a92b535eaa8923ea68283b875e8c444840b9eff4fac8819c01.svg",
+      "coinGeckoId": "solana",
+      "coinMarketCapId": 5426,
+      "tokensXyzAssetId": null,
+      "displayColor": "#9945FF",
+      "circulatingSupply": 587296838.8226068
+    },
+    "marketPubkey": "71Si24E4uc3oCaPbPZTozC1ptSNNqygjjebxSmErSsC2",
+    "splinePubkey": "EVhkquLbfm5rDRXtZu9FoyDSXX5mYq2EYU6yD8zfKEqM",
+    "tickSize": 100,
+    "baseLotsDecimals": 2,
+    "takerFee": 0.00035,
+    "makerFee": 0.00005,
+    "leverageTiers": [
+      {
+        "maxLeverage": 25,
+        "maxSizeBaseLots": 32164684,
+        "limitOrderRiskFactor": 100,
+        "limitOrderRiskFactorBps": 10000
+      },
+      {
+        "maxLeverage": 1,
+        "maxSizeBaseLots": 32164685,
+        "limitOrderRiskFactor": 100,
+        "limitOrderRiskFactorBps": 10000
+      },
+      {
+        "maxLeverage": 1,
+        "maxSizeBaseLots": 32164686,
+        "limitOrderRiskFactor": 100,
+        "limitOrderRiskFactorBps": 10000
+      },
+      {
+        "maxLeverage": 1,
+        "maxSizeBaseLots": 32164687,
+        "limitOrderRiskFactor": 100,
+        "limitOrderRiskFactorBps": 10000
+      }
+    ],
+    "riskFactors": {
+      "maintenance": 50,
+      "maintenanceBps": 5000,
+      "backstop": 20,
+      "backstopBps": 2000,
+      "highRisk": 10,
+      "highRiskBps": 1000,
+      "upnl": 100,
+      "upnlBps": 10000,
+      "upnlForWithdrawals": 70,
+      "upnlForWithdrawalsBps": 7000,
+      "cancelOrder": 75,
+      "cancelOrderBps": 7500
+    },
+    "fundingIntervalSeconds": 3600,
+    "fundingPeriodSeconds": 28800,
+    "maxFundingRatePerInterval": 1305,
+    "maxFundingRatePerIntervalPercentage": 0.21396950319724548,
+    "openInterestCapBaseLots": "32164684",
+    "maxLiquidationSizeBaseLots": "500000",
+    "isolatedOnly": false,
+    "statsSnapshot": {
+      "slot": 478361994,
+      "slotIndex": 394,
+      "openInterestBaseLots": "3109648",
+      "fundingStartIntervalTimestamp": "1796598000",
+      "cumulativeFundingRate": "52036"
+    }
+  },
+  {
+    "symbol": "BTC",
+    "assetId": 1,
+    "marketStatus": "active",
+    "metadata": {
+      "earningsDates": [],
+      "earningsDatesV2": [],
+      "name": "Bitcoin",
+      "description": "Bitcoin is a decentralized digital currency that allows for peer-to-peer transactions without the need for a central authority or intermediary. It operates on a blockchain that launched in 2009 and was founded by the anonymous Satoshi Nakamoto. It was the first blockchain that gained popularity.",
+      "classifications": [
+        "l1",
+        "featured"
+      ],
+      "assetClass": "crypto",
+      "logoUri": "https://phoenixcdn.trade/logos/BTC/29e92755162f3146841609e71d09b81142196df38b3d7301c82d4cb51dd692dd.svg",
+      "coinGeckoId": "bitcoin",
+      "coinMarketCapId": 1,
+      "tokensXyzAssetId": null,
+      "displayColor": "#F7931A",
+      "circulatingSupply": 20086206
+    },
+    "marketPubkey": "AXFz1MuzMUBHi5UKJuK3FDCQ73o3rSzubGU2mPr4LLU7",
+    "splinePubkey": "Dh9NrYjzzdvcYgFSbrkATQ1rPkPjDovXWnFVhfWmD2ZF",
+    "tickSize": 100,
+    "baseLotsDecimals": 4,
+    "takerFee": 0.00035,
+    "makerFee": 0.00005,
+    "leverageTiers": [
+      {
+        "maxLeverage": 40,
+        "maxSizeBaseLots": 7350672,
+        "limitOrderRiskFactor": 100,
+        "limitOrderRiskFactorBps": 10000
+      },
+      {
+        "maxLeverage": 1,
+        "maxSizeBaseLots": 7350673,
+        "limitOrderRiskFactor": 100,
+        "limitOrderRiskFactorBps": 10000
+      },
+      {
+        "maxLeverage": 1,
+        "maxSizeBaseLots": 7350674,
+        "limitOrderRiskFactor": 100,
+        "limitOrderRiskFactorBps": 10000
+      },
+      {
+        "maxLeverage": 1,
+        "maxSizeBaseLots": 7350675,
+        "limitOrderRiskFactor": 100,
+        "limitOrderRiskFactorBps": 10000
+      }
+    ],
+    "riskFactors": {
+      "maintenance": 50,
+      "maintenanceBps": 5000,
+      "backstop": 20,
+      "backstopBps": 2000,
+      "highRisk": 10,
+      "highRiskBps": 1000,
+      "upnl": 100,
+      "upnlBps": 10000,
+      "upnlForWithdrawals": 70,
+      "upnlForWithdrawalsBps": 7000,
+      "cancelOrder": 70,
+      "cancelOrderBps": 7000
+    },
+    "fundingIntervalSeconds": 3600,
+    "fundingPeriodSeconds": 28800,
+    "maxFundingRatePerInterval": 10239,
+    "maxFundingRatePerIntervalPercentage": 0.2212928742786747,
+    "openInterestCapBaseLots": "7350672",
+    "maxLiquidationSizeBaseLots": "73507",
+    "isolatedOnly": false,
+    "statsSnapshot": {
+      "slot": 478361994,
+      "slotIndex": 394,
+      "openInterestBaseLots": "1859466",
+      "fundingStartIntervalTimestamp": "1796598000",
+      "cumulativeFundingRate": "78902"
+    }
+  },
+  {
+    "symbol": "ETH",
+    "assetId": 2,
+    "marketStatus": "active",
+    "metadata": {
+      "earningsDates": [],
+      "earningsDatesV2": [],
+      "name": "Ethereum",
+      "description": "Ethereum is an open-source blockchain for smart contracts and decentralized applications. It was founded in 2013 by Vitalik Buterin. Users built on top of the network using smart contracts, which led to the popularization of DeFi, NFTs, DAOs, and more.",
+      "classifications": [
+        "l1",
+        "featured"
+      ],
+      "assetClass": "crypto",
+      "logoUri": "https://phoenixcdn.trade/logos/ETH/b3e3b01e539aed5885ba95670767e8a88bb5c43f1db39c7cbeccec1aeb1899a7.svg",
+      "coinGeckoId": "ethereum",
+      "coinMarketCapId": 1027,
+      "tokensXyzAssetId": null,
+      "displayColor": "#627EEA",
+      "circulatingSupply": 122058930.79155314
+    },
+    "marketPubkey": "9u7aqptdRFbsnnoHtjK13E5JkeM14EW5fAKTRPidVF88",
+    "splinePubkey": "DN7uE4FBSs9Uy6V3GNvAbTdUMufY1hBkdy3JV1UfYdg",
+    "tickSize": 100,
+    "baseLotsDecimals": 3,
+    "takerFee": 0.00035,
+    "makerFee": 0.00005,
+    "leverageTiers": [
+      {
+        "maxLeverage": 25,
+        "maxSizeBaseLots": 24146424,
+        "limitOrderRiskFactor": 100,
+        "limitOrderRiskFactorBps": 10000
+      },
+      {
+        "maxLeverage": 1,
+        "maxSizeBaseLots": 24146425,
+        "limitOrderRiskFactor": 100,
+        "limitOrderRiskFactorBps": 10000
+      },
+      {
+        "maxLeverage": 1,
+        "maxSizeBaseLots": 24146426,
+        "limitOrderRiskFactor": 100,
+        "limitOrderRiskFactorBps": 10000
+      },
+      {
+        "maxLeverage": 1,
+        "maxSizeBaseLots": 24146427,
+        "limitOrderRiskFactor": 100,
+        "limitOrderRiskFactorBps": 10000
+      }
+    ],
+    "riskFactors": {
+      "maintenance": 50,
+      "maintenanceBps": 5000,
+      "backstop": 20,
+      "backstopBps": 2000,
+      "highRisk": 10,
+      "highRiskBps": 1000,
+      "upnl": 100,
+      "upnlBps": 10000,
+      "upnlForWithdrawals": 70,
+      "upnlForWithdrawalsBps": 7000,
+      "cancelOrder": 70,
+      "cancelOrderBps": 7000
+    },
+    "fundingIntervalSeconds": 3600,
+    "fundingPeriodSeconds": 28800,
+    "maxFundingRatePerInterval": 3148,
+    "maxFundingRatePerIntervalPercentage": 0.21906750173973558,
+    "openInterestCapBaseLots": "24146424",
+    "maxLiquidationSizeBaseLots": "241464",
+    "isolatedOnly": false,
+    "statsSnapshot": {
+      "slot": 478361994,
+      "slotIndex": 394,
+      "openInterestBaseLots": "4075789",
+      "fundingStartIntervalTimestamp": "1796598000",
+      "cumulativeFundingRate": "-19575"
+    }
+  }
+]

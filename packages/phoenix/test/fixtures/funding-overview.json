@@ -1,0 +1,58 @@
+{
+  "series": [
+    {
+      "marketId": 2,
+      "symbol": "BTC",
+      "points": [
+        {
+          "timestamp": 1796594400,
+          "fundingAmountPerUnit": "0.580000000000",
+          "markPrice": "46532.000000000000",
+          "fundingRate": "0.124645405312"
+        },
+        {
+          "timestamp": 1796598000,
+          "fundingAmountPerUnit": "0.580000000000",
+          "markPrice": "45816.000000000000",
+          "fundingRate": "0.126593329841"
+        }
+      ]
+    },
+    {
+      "marketId": 3,
+      "symbol": "ETH",
+      "points": [
+        {
+          "timestamp": 1796594400,
+          "fundingAmountPerUnit": "0.018000000000",
+          "markPrice": "1440.200000000000",
+          "fundingRate": "0.124982641300"
+        },
+        {
+          "timestamp": 1796598000,
+          "fundingAmountPerUnit": "0.018000000000",
+          "markPrice": "1426.200000000000",
+          "fundingRate": "0.126209507783"
+        }
+      ]
+    },
+    {
+      "marketId": 1,
+      "symbol": "SOL",
+      "points": [
+        {
+          "timestamp": 1796594400,
+          "fundingAmountPerUnit": "0.000800000000",
+          "markPrice": "61.540000000000",
+          "fundingRate": "0.129996750081"
+        },
+        {
+          "timestamp": 1796598000,
+          "fundingAmountPerUnit": "0.000800000000",
+          "markPrice": "60.610000000000",
+          "fundingRate": "0.131991420558"
+        }
+      ]
+    }
+  ]
+}

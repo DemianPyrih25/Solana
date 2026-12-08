@@ -1,0 +1,26 @@
+{
+  "marketId": 1,
+  "symbol": "SOL",
+  "rates": [
+    {
+      "timestamp": 1796583600,
+      "fundingRatePercentage": "0.001297"
+    },
+    {
+      "timestamp": 1796587200,
+      "fundingRatePercentage": "0.001291"
+    },
+    {
+      "timestamp": 1796590800,
+      "fundingRatePercentage": "0.001124"
+    },
+    {
+      "timestamp": 1796594400,
+      "fundingRatePercentage": "0.001300"
+    },
+    {
+      "timestamp": 1796598000,
+      "fundingRatePercentage": "0.001320"
+    }
+  ]
+}

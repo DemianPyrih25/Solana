@@ -1,0 +1,103 @@
+/* Screen 04 Markets / M3: the few theme- and state-specific values the shared tokens don't cover. */
+
+/* Columns of "Your open bets": a hairline between them (stacked on narrow screens). */
+.col + .col {
+  border-left: 1px solid var(--c-line);
+}
+@media (max-width: 1023.98px) {
+  .col + .col {
+    border-left: 0;
+    border-top: 1px solid var(--c-line);
+    padding-top: 24px;
+  }
+}
+
+/* Live dot halo: a slow breath (the mockup's "Now Pulse"); still under reduced motion. */
+.halo {
+  animation: halo 2.4s ease-in-out infinite;
+}
+@keyframes halo {
+  0%,
+  100% {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .halo {
+    animation: none;
+  }
+}
+
+/* Table rows: whole-row link. The active row (hovered, or the first one while the pointer is
+   elsewhere, as in the mockup) gets the ink-a1 wash and the solid ink "Bet". */
+.row {
+  transition: background-color 150ms ease;
+}
+.bet {
+  border: 1px solid var(--c-line-2);
+  color: var(--c-ink);
+  background: transparent;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+.row:hover,
+.rows:not(:hover) > .row:first-child {
+  background: var(--c-ink-a1);
+}
+.row:hover .bet,
+.rows:not(:hover) > .row:first-child .bet,
+.bet:focus-visible {
+  background: var(--c-ink);
+  border-color: var(--c-ink);
+  color: var(--c-on-ink);
+}
+
+/* A chance that opens "Why X%?". Plain at rest, as in the mockup (a column of underlined figures
+   reads busy); the row or column under the pointer shows a dotted underline so it can be found,
+   and the figure itself a solid one on hover / focus. The featured card's "Why X%?" button is the
+   always-visible way in. */
+.why {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: text-decoration-color 150ms ease;
+}
+.row:hover .why,
+.whyHost:hover .why {
+  text-decoration-color: var(--c-ink-3);
+}
+.why:hover,
+.why:focus-visible {
+  text-decoration-style: solid;
+  text-decoration-color: var(--c-ink);
+}
+
+/* How-odds-work art: the grain ladder picture in light; the dark mockup uses a level-field shader. */
+.artDark {
+  display: none;
+}
+:global(:root[data-theme="dark"]) .artLight {
+  display: none;
+}
+:global(:root[data-theme="dark"]) .artDark {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .artLight {
+    display: none;
+  }
+  :global(:root:not([data-theme="light"])) .artDark {
+    display: block;
+  }
+}

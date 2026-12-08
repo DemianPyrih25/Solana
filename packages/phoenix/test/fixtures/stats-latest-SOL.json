@@ -1,0 +1,15 @@
+{
+  "symbol": "SOL",
+  "timestamp_ms": "1796598604000",
+  "mark_price": 60.97,
+  "oracle_price": 60.99,
+  "prev_day_mark_price": 56.37,
+  "open_interest": 31096.48,
+  "day_volume_usd": 5532170.58,
+  "day_volume_base": 91415.45,
+  "current_funding_rate": 0.00128464818763,
+  "eight_hour_funding_rate": 0.0102771855011,
+  "annualized_funding_rate": 11.2535181237,
+  "circulating_supply": 587296838.8226068,
+  "market_cap": 35819234199.79079
+}

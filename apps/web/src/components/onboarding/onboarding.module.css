@@ -1,0 +1,212 @@
+/*
+ * Onboarding (02a–03d, M2) styles that Tailwind utilities can't express: the glossary tooltip's
+ * dark-mode swap (ink in light → night-3 + hairline in dark, as design.pen), the live dot pulse,
+ * the chart draw-in and the step change. Everything else is utilities on the design tokens.
+ */
+
+/* Glossary tooltip (design.pen "Glossary Tooltip"): ink box, on-ink text; night-3 + line-2 in dark. */
+.tooltip {
+  background: var(--c-ink);
+  color: var(--c-on-ink);
+  box-shadow: var(--sh-tooltip);
+  --tip-muted: var(--c-on-ink-2);
+  --tip-bg: var(--c-ink);
+}
+:global(:root[data-theme="dark"]) .tooltip {
+  background: var(--c-night-3);
+  color: var(--c-on-night);
+  box-shadow:
+    inset 0 0 0 1px var(--c-line-2),
+    var(--sh-tooltip);
+  --tip-muted: var(--c-on-night-2);
+  --tip-bg: var(--c-night-3);
+}
+.tipMuted {
+  color: var(--tip-muted);
+}
+.caret {
+  fill: var(--tip-bg);
+}
+.term {
+  color: var(--tip-muted);
+  border-bottom: 1px solid var(--tip-muted);
+  padding-bottom: 3px;
+  font-weight: 400;
+  transition: color 150ms ease;
+}
+.term:hover {
+  color: inherit;
+}
+.term[aria-selected="true"] {
+  color: inherit;
+  border-bottom-color: currentColor;
+  font-weight: 600;
+}
+/* In 02b/02c the unselected terms use a dotted rule (design.pen export). */
+.termDotted:not([aria-selected="true"]) {
+  border-bottom-style: dotted;
+}
+
+/* Wallet initials tile: night with a line-2 ring in dark (design.pen dark twin). */
+.walletMark {
+  background: var(--c-night);
+  color: var(--c-on-night);
+}
+:global(:root[data-theme="dark"]) .walletMark {
+  box-shadow: inset 0 0 0 1px var(--c-line-2);
+}
+
+/* Keycap (design.pen): 22 px square paper key, line-2 hairline, 1.5 px bottom edge, 5 px radius;
+   "esc" widens it with 7 px side padding. */
+.keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 5px;
+  border: 1px solid var(--c-line-2);
+  border-bottom-width: 1.5px;
+  background: var(--c-card);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 14px;
+}
+
+/* Now dot halo on charts. */
+.halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: halo 2.4s ease-in-out infinite;
+}
+@keyframes halo {
+  0%,
+  100% {
+    transform: scale(0.82);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.55;
+  }
+}
+
+/* Price line draws in once (pathLength = 1). */
+.draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 1.4s cubic-bezier(0.33, 1, 0.68, 1) forwards;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.fadeIn {
+  animation: fadeIn 0.9s ease both;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Step change: content rises in, overlays fade in. */
+.stepIn {
+  animation: stepIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.stepInLate {
+  animation: stepIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+/* iOS-style switch (design.pen toggles: 38 × 22, 3 px padding, 16 px knob). */
+.switch {
+  position: relative;
+  display: inline-flex;
+  width: 38px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--c-line-2);
+  transition: background-color 180ms ease;
+}
+.switch[aria-checked="true"] {
+  background: var(--c-ink);
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--c-card);
+  transition: transform 180ms ease;
+}
+.switch[aria-checked="true"]::after {
+  transform: translateX(16px);
+}
+.switch:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .halo,
+  .draw,
+  .fadeIn,
+  .stepIn,
+  .stepInLate {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* 02a "Question Card" range: the mockup's 16 px knob with a 2 px ink ring (RangeTrack draws 14 / 1.5). */
+.knob16 > div:first-child > span:nth-of-type(3) {
+  width: 16px;
+  height: 16px;
+  top: -1px;
+  border-width: 2px;
+}
+
+/* Intro on short laptop screens (1280 × 720, 1366 × 768): tighten the story column so the card
+   and Continue stay in view; 900 px tall screens keep the mockup's rhythm. */
+@media (min-width: 1024px) and (max-height: 800px) {
+  .introMain {
+    gap: 24px;
+    padding-top: 12px;
+  }
+  .introHead {
+    gap: 14px;
+  }
+  .introHead h1 {
+    font-size: 52px;
+  }
+  .introInset {
+    height: 84px;
+  }
+  .introCard,
+  .introCard > .introCardRows {
+    gap: 14px;
+  }
+  .introCard {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+}

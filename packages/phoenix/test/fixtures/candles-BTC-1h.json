@@ -1,0 +1,44 @@
+[
+  {
+    "time": 1796587200000,
+    "low": 46591,
+    "high": 46981.69983136594,
+    "open": 46710,
+    "close": 46809,
+    "markOpen": 46700,
+    "markHigh": 46938,
+    "markLow": 46573,
+    "markClose": 46798,
+    "volume": 11.061700000000002,
+    "volumeQuote": 517197.66809999995,
+    "tradeCount": 195
+  },
+  {
+    "time": 1796590800000,
+    "low": 46505.99999999999,
+    "high": 46809,
+    "open": 46809,
+    "close": 46532,
+    "markOpen": 46798,
+    "markHigh": 46798,
+    "markLow": 46499,
+    "markClose": 46532,
+    "volume": 5.0527000000000015,
+    "volumeQuote": 235649.40199999994,
+    "tradeCount": 202
+  },
+  {
+    "time": 1796594400000,
+    "low": 45555,
+    "high": 46532,
+    "open": 46532,
+    "close": 45812,
+    "markOpen": 46532,
+    "markHigh": 46544,
+    "markLow": 45583,
+    "markClose": 45816,
+    "volume": 14.7954,
+    "volumeQuote": 680988.0208,
+    "tradeCount": 316
+  }
+]

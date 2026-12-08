@@ -1,0 +1,56 @@
+# ── Dependencies ──────────────────────────────────────────────
+node_modules/
+.pnpm-store/
+
+# ── Build output & caches ─────────────────────────────────────
+.next/
+out/
+dist/
+build/
+coverage/
+.turbo/
+.vercel/
+.cache/
+.eslintcache
+*.tsbuildinfo
+next-env.d.ts
+.vitest-cache/
+node_modules/.vitest/
+
+# Generated at dev/build start from the root shaders/ (tools/copy-shaders.mjs)
+apps/web/public/shaders/
+
+# ── Secrets: only .env.example is committed ──────────────────
+.env*
+!.env.example
+*.pem
+*.key
+*keypair*.json
+id.json
+wallet*.json
+
+# ── Local data ────────────────────────────────────────────────
+# embedded dev database (PGlite, packages/db)
+.data/
+
+# ── Screenshots / design exports (regenerate from design.pen) ─
+design-export/
+apps/web/design-ref/
+screenshots/
+*.gif
+# early design image variations no longer used by design.pen
+generated-3.png
+generated-18.png
+
+# ── Logs, OS & editor junk ────────────────────────────────────
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*~
+.claude/

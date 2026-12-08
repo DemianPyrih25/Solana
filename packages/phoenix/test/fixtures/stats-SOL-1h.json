@@ -1,0 +1,25 @@
+{
+  "market_id": 1,
+  "symbol": "SOL",
+  "timeframe": "1h",
+  "stats": [
+    {
+      "open_interest": 31886.75,
+      "total_maker_fees": 23077.386533,
+      "total_taker_fees": 300497.588558,
+      "mark_price": 61.4,
+      "spot_price": 61.39,
+      "timestamp": "2026-12-06T22:00:00Z",
+      "slot": 478344884
+    },
+    {
+      "open_interest": 30883.27,
+      "total_maker_fees": 23079.818494,
+      "total_taker_fees": 300566.270163,
+      "mark_price": 60.72,
+      "spot_price": 60.71,
+      "timestamp": "2026-12-06T23:00:00Z",
+      "slot": 478359235
+    }
+  ]
+}

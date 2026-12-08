@@ -1,0 +1,128 @@
+{
+  "state-funding": {
+    "flight": false,
+    "restInstructions": 8,
+    "restPrograms": [
+      "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih"
+    ],
+    "depositInstructions": 0,
+    "estimate": 43604.350679793715,
+    "ours": {
+      "liqAtEntry": 43644.4696050089,
+      "liqAfterFunding": 43759.9898562483,
+      "bound": 43849.08
+    },
+    "bytes": 906,
+    "usesAlt": false,
+    "cuLimit": 969038,
+    "cu": 825250,
+    "simOk": true,
+    "simErr": null,
+    "logs": [
+      "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+      "Program log: Phoenix Eternal: TransferNativeSolFromChildToParent",
+      "Program log: CollateralTransfer: skipping sweep because the source trader has open orders, positions, negative USDC balance, or no collateral of the asset",
+      "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+      "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 587755 compute units",
+      "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+      "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+      "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 586129 compute units",
+      "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+      "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 11484 of 597016 compute units",
+      "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+      "Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr invoke [1]",
+      "Program log: Memo (len 26): \"before:v1:livetestmxcjke0w\"",
+      "Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr consumed 10782 of 585532 compute units",
+      "Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr success"
+    ],
+    "wire": {
+      "bytes": 906,
+      "version": 0,
+      "signers": [
+        "BdHBxJjFrR8Ra6wQfp3P5VyinXm7u2EcJ1CRwtN38BBA"
+      ],
+      "feePayer": "BdHBxJjFrR8Ra6wQfp3P5VyinXm7u2EcJ1CRwtN38BBA",
+      "instructions": [
+        {
+          "programId": "ComputeBudget111111111111111111111111111111",
+          "program": "ComputeBudget",
+          "dataLength": 5
+        },
+        {
+          "programId": "ComputeBudget111111111111111111111111111111",
+          "program": "ComputeBudget",
+          "dataLength": 9
+        },
+        {
+          "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "program": "Phoenix",
+          "dataLength": 8
+        },
+        {
+          "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "program": "Phoenix",
+          "dataLength": 8
+        },
+        {
+          "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "program": "Phoenix",
+          "dataLength": 16
+        },
+        {
+          "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "program": "Phoenix",
+          "dataLength": 65
+        },
+        {
+          "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "program": "Phoenix",
+          "dataLength": 9
+        },
+        {
+          "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "program": "Phoenix",
+          "dataLength": 55
+        },
+        {
+          "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "program": "Phoenix",
+          "dataLength": 8
+        },
+        {
+          "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "program": "Phoenix",
+          "dataLength": 8
+        },
+        {
+          "programId": "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr",
+          "program": "Memo",
+          "dataLength": 26
+        }
+      ],
+      "computeUnitLimit": 969038,
+      "computeUnitPriceMicroLamports": "50000",
+      "memo": "before:v1:livetestmxcjke0w",
+      "lookupTables": [],
+      "maxNetworkFeeLamports": "53452"
+    },
+    "summary": "This transaction: open isolated long 0.0027 BTC with $10.00 margin (worst price $46763), attach TP $48954 / SL $44292 (stop fills no worse than $43294, target no worse than $48709)"
+  },
+  "forced-deposit": {
+    "depositInstructions": 3,
+    "depositPrograms": [
+      "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+      "EMBERpYNE6ehWmXymZZS2skiFmCa9V5dp14e1iduM5qy",
+      "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih"
+    ],
+    "bytesNoAlt": 1292,
+    "bytesWithHypotheticalAlt": 737,
+    "altEntries": 19,
+    "programs": [
+      "ComputeBudget111111111111111111111111111111",
+      "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+      "EMBERpYNE6ehWmXymZZS2skiFmCa9V5dp14e1iduM5qy",
+      "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+      "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"
+    ]
+  }
+}

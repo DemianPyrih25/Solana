@@ -1,0 +1,9 @@
+{
+  "trader": "BdHBxJjFrR8Ra6wQfp3P5VyinXm7u2EcJ1CRwtN38BBA",
+  "state": "cold",
+  "crossCollateralNative": "77856718",
+  "crossFreeNative": "59955350",
+  "isolatedCount": 16,
+  "hasSolPosition": false,
+  "subaccounts": 61
+}

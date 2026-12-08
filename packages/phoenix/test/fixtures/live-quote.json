@@ -1,0 +1,57 @@
+{
+  "mark": 46623,
+  "upper": 48954,
+  "lower": 44292,
+  "lots": 27,
+  "size": 0.0027,
+  "orders": {
+    "side": "buy",
+    "numBaseLots": 27,
+    "entryLimitTicks": 46763,
+    "takeProfit": {
+      "side": "sell",
+      "triggerTicks": 48954,
+      "executionTicks": 48709
+    },
+    "stopLoss": {
+      "side": "sell",
+      "triggerTicks": 44292,
+      "executionTicks": 43294
+    },
+    "greaterTrigger": {
+      "side": "sell",
+      "triggerTicks": 48954,
+      "executionTicks": 48709
+    },
+    "lessTrigger": {
+      "side": "sell",
+      "triggerTicks": 44292,
+      "executionTicks": 43294
+    }
+  },
+  "rWin": {
+    "win": 6.004005760390837,
+    "winMin": 5.369480725504843,
+    "loss": 6.607515716221596,
+    "lossCapped": false,
+    "getBackIfTarget": 16.004005760390836,
+    "getBackIfTargetMin": 15.369480725504843,
+    "getBackIfStop": 3.392484283778404,
+    "worstCase": 0,
+    "impliedPrice": 0.5239269289177338,
+    "expectedValue": -0.30175497791537964,
+    "cost": 0.30175497791537964,
+    "builderRevenue": 0.12586054266000002,
+    "exitAtTarget": 48944.2092,
+    "exitAtStop": 44269.854,
+    "fees": {
+      "open": 0.10699978500000001,
+      "closeAtTarget": 0.11232696011400002,
+      "closeAtStop": 0.10159931493000002
+    },
+    "funding": {
+      "ifTarget": 0.04393233449515653,
+      "ifStop": 0.045422416291594186
+    }
+  }
+}

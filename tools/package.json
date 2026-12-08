@@ -1,0 +1,32 @@
+{
+  "name": "@before/tools",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Operator scripts run with tsx (PLAN calls this scripts/).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "tool": "tsx --env-file-if-exists=../.env.local",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "spike": "tsx --env-file-if-exists=../.env.local src/spike-bet.ts",
+    "alt": "tsx --env-file-if-exists=../.env.local src/create-alt.ts"
+  },
+  "dependencies": {
+    "@before/core": "workspace:*",
+    "@before/phoenix": "workspace:*",
+    "@ellipsis-labs/rise": "0.13.0",
+    "@solana-program/address-lookup-table": "0.16.0",
+    "@solana-program/compute-budget": "0.20.0",
+    "@solana-program/memo": "0.16.0",
+    "@solana/kit": "8.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

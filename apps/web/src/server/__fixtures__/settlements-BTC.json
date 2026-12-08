@@ -1,0 +1,34 @@
+{
+  "_source": "Closed Phoenix PositionSummary rows for the BTC dry-run bet (mark $46,623, $48,954 / $44,292, $10, 27 lots = 0.0027 BTC). No funded wallet exists yet, so these are NOT recorded closes: they are derived from the recorded live quote (packages/phoenix/test/fixtures/live-quote.json, rWin.fees / rWin.funding / exitAtTarget / exitAtStop) with netPnl = realizedPnl - fees + fundingPayment, the convention of the recorded-shape row in packages/phoenix/test/fixtures/positions-synthetic.json. Replace with real canary closes (PLAN §8.4) when they exist.",
+  "stake": 10,
+  "entry": { "avgEntryPrice": "46623", "entrySize": "0.0027", "subaccountIndex": 1 },
+  "cases": {
+    "WON": {
+      "closeReason": "takeProfit",
+      "avgExitPrice": "48944.2092",
+      "realizedPnl": "6.267265",
+      "fees": "0.219327",
+      "fundingPayment": "-0.043932",
+      "netPnl": "6.004006",
+      "expectedReturned": 16.004006
+    },
+    "LOST_STOP": {
+      "closeReason": "stopLoss",
+      "avgExitPrice": "44269.854",
+      "realizedPnl": "-6.353494",
+      "fees": "0.208599",
+      "fundingPayment": "-0.045422",
+      "netPnl": "-6.607515",
+      "expectedReturned": 3.392485
+    },
+    "CASHED_OUT": {
+      "closeReason": "closed",
+      "avgExitPrice": "45990.8",
+      "realizedPnl": "-1.70694",
+      "fees": "0.212549",
+      "fundingPayment": "-0.010000",
+      "netPnl": "-1.929489",
+      "expectedReturned": 8.070511
+    }
+  }
+}

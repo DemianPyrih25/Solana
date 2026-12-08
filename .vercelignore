@@ -1,0 +1,24 @@
+# Files the Vercel CLI must not upload (`vercel deploy` from the repo root; Root Directory = apps/web).
+# Secrets: never upload local env files. Set env vars in the Vercel project instead (STATUS.md).
+.env*
+**/.env*
+
+# Local state and build output
+node_modules
+**/node_modules
+.next
+**/.next
+.data
+**/.data
+.vercel
+/tools/.spike
+*.tsbuildinfo
+*.log
+
+# Design files: not part of the app build (root shaders/ IS needed: apps/web copies it at build time)
+/design.pen
+/generated*.png
+/images
+/data
+/scripts
+/apps/web/design-ref
