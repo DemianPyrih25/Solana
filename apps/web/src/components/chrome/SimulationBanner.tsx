@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useGeo } from "@/lib/geo/GeoProvider";
+import { useRealBetsExist } from "@/lib/hooks/use-real-bets-exist";
 import { useSession } from "@/lib/session/SessionProvider";
 import { Info } from "../ui/icons";
 
@@ -12,6 +13,7 @@ import { Info } from "../ui/icons";
 export function SimulationBanner() {
   const { simulation, country } = useGeo();
   const session = useSession();
+  const realBets = useRealBetsExist();
   // Demo mode has its own banner (which already says real bets aren't available here).
   if (!simulation || session.kind === "demo") return null;
   return (
@@ -23,9 +25,11 @@ export function SimulationBanner() {
           Before isn&apos;t available {country ? `in your region (${country})` : "in your region"}. Quotes are live; bets are simulated
           and place no real order.
         </span>
-        <Link href="/proof" className="ml-auto underline underline-offset-4">
-          See real bets on mainnet
-        </Link>
+        {realBets ? (
+          <Link href="/proof" className="ml-auto underline underline-offset-4">
+            See real bets on mainnet
+          </Link>
+        ) : null}
       </div>
     </div>
   );

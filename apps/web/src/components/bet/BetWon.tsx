@@ -10,6 +10,7 @@ import { useMarkets } from "@/lib/hooks/use-markets";
 import { useQuote } from "@/lib/hooks/use-quote";
 import { chance as chanceOf, snap, type Direction } from "@/lib/levels";
 import { Grain } from "../ui/Grain";
+import { Nums } from "../ui/Nums";
 import { Art } from "../ui/Art";
 import { Check, Close, Ticket, Twitter } from "../ui/icons";
 import { Arrow, Download, ExternalArrow, LinkIcon, RotateCcw, ShareIcon, SlidersHorizontal } from "./icons";
@@ -127,17 +128,19 @@ function Desktop({ bet, mark: markProp, tick = 0.01, wallet, strip }: BetWonProp
         <div className="flex flex-col gap-12 lg:flex-row">
           {/* Left */}
           <div className="flex min-w-0 flex-1 flex-col gap-[22px]">
-            <p className="num flex items-center gap-2.5 text-[12px] leading-[15px] text-ink-2">
+            <p className="flex items-center gap-2.5 text-[12px] leading-[15px] text-ink-2 tabular-nums">
               <span className="flex size-[22px] items-center justify-center rounded-full bg-up text-on-ink">
                 <Check size={12} />
               </span>
               Bet won · {utc(bet.settledAt)}
-              <span className="text-ink-3">·&nbsp; you took a {pct(bet.chanceAtEntry)} shot</span>
+              <span className="text-ink-3">
+                ·&nbsp; you took a <span className="num">{pct(bet.chanceAtEntry)}</span> shot
+              </span>
             </p>
-            <h1 className="font-serif text-[54px] leading-[1.05] tracking-[-1.8px] text-ink">
-              {bet.symbol} touched {level(bet.target)}
+            <h1 className="font-display text-[54px] leading-[1.05] tracking-[-1.8px] text-ink">
+              {bet.symbol} touched <span className="num">{level(bet.target)}</span>
               <br />
-              <span className="before-word">before</span> {level(bet.stop)}.
+              <span className="before-word">before</span> <span className="num">{level(bet.stop)}</span>.
             </h1>
             <p className="flex items-center gap-3">
               <span className="num text-[26px] leading-[31px] text-ink">{usd(paid)}</span>
@@ -145,7 +148,8 @@ function Desktop({ bet, mark: markProp, tick = 0.01, wallet, strip }: BetWonProp
               <span className="num rounded-full bg-up-soft px-2.5 py-1 text-[14px] leading-[17px] text-up-text">+{usd(profit)}</span>
             </p>
             <p className="max-w-[460px] text-[15px] leading-[1.55] text-ink-2">
-              Your {usdShort(bet.stake)} stake came back as {usd(paid)} the moment {bet.symbol}&apos;s Phoenix mark touched {level(bet.target)}. Nothing to claim; it is already in your balance.
+              Your <span className="num">{usdShort(bet.stake)}</span> stake came back as <span className="num">{usd(paid)}</span> the moment {bet.symbol}&apos;s Phoenix mark touched{" "}
+              <span className="num">{level(bet.target)}</span>. Nothing to claim; it is already in your balance.
             </p>
             <div className="flex items-center gap-5 pt-1.5">
               <Link href={a.href} className="btn btn-primary h-[46px] px-[26px] py-0 text-[15px]">
@@ -172,7 +176,7 @@ function Desktop({ bet, mark: markProp, tick = 0.01, wallet, strip }: BetWonProp
               <Fact k="Touched at" v={utc(bet.settledAt, true)} />
               <Fact k="Position" v={`isolated ${side} · closed at TP ${level(bet.target)}`} />
               <Fact k="Paid out" v={`${usd(paid)} (+${usd(profit)})`} tone="up" />
-              {wallet ? <Fact k="Wallet" v={<>{usd(wallet.before)} <Arrow /> {usd(wallet.after)}</>} /> : null}
+              {wallet ? <Fact k="Wallet" v={<><span className="num">{usd(wallet.before)}</span> <Arrow /> <span className="num">{usd(wallet.after)}</span></>} /> : null}
               <Fact k="Transaction" v={sig ? shortAddress(sig) : "—"} mono />
             </dl>
           </section>
@@ -185,14 +189,18 @@ function Desktop({ bet, mark: markProp, tick = 0.01, wallet, strip }: BetWonProp
             <figure className="overflow-hidden rounded-btn border border-line bg-card">
               <div className="relative h-[150px]">
                 <Art name="share" small className="absolute inset-0 size-full object-cover" />
-                <span className="num absolute left-3 top-3 rounded-full bg-ink px-2.5 py-1 text-[12px] font-medium leading-[15px] tracking-[0.12px] text-on-ink">Won · +{usd(profit)}</span>
+                <span className="absolute left-3 top-3 rounded-full bg-ink px-2.5 py-1 text-[12px] font-medium leading-[15px] tracking-[0.12px] text-on-ink">
+                  Won · <span className="num">+{usd(profit)}</span>
+                </span>
               </div>
               <figcaption className="flex flex-col gap-1.5 px-4 pb-4 pt-3.5">
-                <p className="font-serif text-[20px] leading-6 tracking-[-0.4px] text-ink">
-                  I called {bet.symbol} {level(bet.target)} before {level(bet.stop)}.
+                <p className="font-display text-[20px] leading-6 tracking-[-0.4px] text-ink">
+                  I called {bet.symbol} <span className="num">{level(bet.target)}</span> before <span className="num">{level(bet.stop)}</span>.
                 </p>
-                <p className="num text-[12px] leading-[15px] text-ink-2">
-                  Taken at {pct(bet.chanceAtEntry)} · {usdShort(bet.stake)} <Arrow /> {usd(paid)}
+                <p className="text-[12px] leading-[15px] text-ink-2">
+                  <Nums>
+                    Taken at {pct(bet.chanceAtEntry)} · {usdShort(bet.stake)} <Arrow /> {usd(paid)}
+                  </Nums>
                 </p>
                 <p className="font-mono text-[12px] leading-4 text-ink-3">{bare(url)}</p>
               </figcaption>
@@ -221,8 +229,13 @@ function Desktop({ bet, mark: markProp, tick = 0.01, wallet, strip }: BetWonProp
               <span className="font-mono text-[12px] leading-4">{sig ? `tx ${shortAddress(sig)} · finalized` : "finalized"}</span>
             </div>
             <Grain fill="won.receiptImage" className="h-[300px] w-full border border-line">
-              <p className="num absolute bottom-[27px] left-5 flex items-center gap-2 rounded-full border border-line bg-glass px-3 py-[7px] text-[12px] leading-[15px] text-ink">
-                <span className="size-1.5 rounded-full bg-up" /> {usd(bet.stake)} in · {usd(paid)} out · {utc(bet.settledAt, true)}
+              <p className="absolute bottom-[27px] left-5 flex items-center gap-2 rounded-full border border-line bg-glass px-3 py-[7px] text-[12px] leading-[15px] text-ink tabular-nums">
+                <span className="size-1.5 rounded-full bg-up" />{" "}
+                <span>
+                  <Nums>
+                    {usd(bet.stake)} in · {usd(paid)} out · {utc(bet.settledAt, true)}
+                  </Nums>
+                </span>
               </p>
             </Grain>
           </section>
@@ -231,11 +244,16 @@ function Desktop({ bet, mark: markProp, tick = 0.01, wallet, strip }: BetWonProp
               Bet again on the same levels
             </h2>
             <div className="flex flex-1 flex-col gap-[18px] rounded-card border border-line bg-card px-[26px] py-6">
-              <p className="font-serif text-[32px] leading-[1.1] tracking-[-0.8px] text-ink">
-                Will {bet.symbol} hit <span className="text-up">{level(a.target)}</span> <span className="before-word">before</span> <span className="text-down">{level(a.stop)}?</span>
+              <p className="font-display text-[32px] leading-[1.1] tracking-[-0.8px] text-ink">
+                Will {bet.symbol} hit <span className="num text-up">{level(a.target)}</span> <span className="before-word">before</span>{" "}
+                <span className="text-down">
+                  <span className="num">{level(a.stop)}</span>?
+                </span>
               </p>
               <p className="text-[14px] leading-[1.5] text-ink-2">
+                <Nums>
                 Same shape as the bet you just won, moved to today&apos;s {price(mark, tick)}: {usdShort(Math.abs(a.target - mark))} {a.target >= mark ? "up" : "down"} to the target, {usdShort(Math.abs(mark - a.stop))} {a.stop < mark ? "down" : "up"} to the {a.direction === "up" ? "floor" : "ceiling"}.
+                </Nums>
               </p>
               {/* Chance and both payouts come from the same live quote, so they appear (or stay pending) together. */}
               <dl className="grid grid-cols-3 gap-4" aria-busy={!q}>
@@ -245,7 +263,10 @@ function Desktop({ bet, mark: markProp, tick = 0.01, wallet, strip }: BetWonProp
               </dl>
               <div className="mt-auto flex flex-wrap items-center gap-4">
                 <Link href={a.href} className="btn btn-primary h-[43px] px-6 py-0 text-[14px]">
-                  Bet {usdShort(bet.stake)} · {level(a.target)} before {level(a.stop)}
+                  <span>
+                    Bet <span className="num">{usdShort(bet.stake)}</span> · <span className="num">{level(a.target)}</span> before{" "}
+                    <span className="num">{level(a.stop)}</span>
+                  </span>
                 </Link>
                 <Link href={a.href} className="flex items-center gap-1.5 text-[14px] font-medium text-ink hover:underline">
                   Adjust levels <SlidersHorizontal size={14} />
@@ -282,7 +303,7 @@ function Fact({ k, v, tone, mono = false }: { k: string; v: ReactNode; tone?: "u
   return (
     <div className="flex h-9 items-center justify-between gap-3 border-b border-line">
       <dt className="text-[13px] leading-4 text-ink-3">{k}</dt>
-      <dd className={`${mono ? "font-mono text-[12.5px]" : "num text-[13px]"} leading-4 ${tone === "up" ? "text-up-text" : "text-ink"}`}>{v}</dd>
+      <dd className={`${mono ? "font-mono text-[12.5px]" : "text-[13px] tabular-nums"} leading-4 ${tone === "up" ? "text-up-text" : "text-ink"}`}>{mono ? v : <Nums>{v}</Nums>}</dd>
     </div>
   );
 }
@@ -315,10 +336,12 @@ function OtherBets({ exclude }: { exclude: string }) {
         <ul className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px] leading-4">
           <li className="text-ink-3">Still open</li>
           {open.map((b) => (
-            <li key={b.id} className="num flex items-center gap-2">
+            <li key={b.id} className="flex items-center gap-2">
               <span className="font-medium text-ink">{b.symbol}</span>
-              <span className="text-ink-2">{levelsOf(b)}</span>
-              {b.cashOutValue !== undefined ? <span className="text-ink">{usd(b.cashOutValue)}</span> : null}
+              <span className="text-ink-2">
+                <Nums>{levelsOf(b)}</Nums>
+              </span>
+              {b.cashOutValue !== undefined ? <span className="num text-ink">{usd(b.cashOutValue)}</span> : null}
             </li>
           ))}
         </ul>
@@ -331,10 +354,16 @@ function OtherBets({ exclude }: { exclude: string }) {
             const back = b.returned ?? null;
             const won = back !== null && back >= b.stake;
             return (
-              <li key={b.id} className="num flex items-center gap-2">
+              <li key={b.id} className="flex items-center gap-2">
                 <span className="font-medium text-ink">{b.symbol}</span>
-                <span className="text-ink-2">{levelsOf(b)}</span>
-                {back !== null ? <span className={won ? "text-up-text" : "text-down-text"}>{won ? `paid ${usd(back)}` : `−${usd(b.stake - back)}`}</span> : null}
+                <span className="text-ink-2">
+                  <Nums>{levelsOf(b)}</Nums>
+                </span>
+                {back !== null ? (
+                  <span className={won ? "text-up-text" : "text-down-text"}>
+                    <Nums>{won ? `paid ${usd(back)}` : `−${usd(b.stake - back)}`}</Nums>
+                  </span>
+                ) : null}
               </li>
             );
           })}
@@ -387,21 +416,28 @@ function Phone({ bet, mark: markProp, tick = 0.01, onClose }: BetWonProps) {
         </div>
         <div className="flex flex-col gap-2.5">
           <Grain fill="mWon.touchSettlement" uniforms={TOUCH_FROZEN} className="h-[196px] w-full border border-line" radius={14}>
-            <span className="absolute left-3 top-10 text-[12px] font-medium leading-[15px] tracking-[0.12px] text-up-text">{level(bet.target)} · Target</span>
-            <span className="absolute left-3 top-[156px] text-[12px] font-medium leading-[15px] tracking-[0.12px] text-down-text">{level(bet.stop)} · Floor</span>
+            <span className="absolute left-3 top-10 text-[12px] font-medium leading-[15px] tracking-[0.12px] text-up-text">
+              <span className="num">{level(bet.target)}</span> · Target
+            </span>
+            <span className="absolute left-3 top-[156px] text-[12px] font-medium leading-[15px] tracking-[0.12px] text-down-text">
+              <span className="num">{level(bet.stop)}</span> · Floor
+            </span>
           </Grain>
-          <h1 className="font-serif text-[32px] leading-[1.25] tracking-[-0.4px] text-ink">
-            {bet.symbol} touched {level(bet.target)} first.
+          <h1 className="font-display text-[32px] leading-[1.25] tracking-[-0.4px] text-ink">
+            {bet.symbol} touched <span className="num">{level(bet.target)}</span> first.
           </h1>
           <p className="flex items-center gap-2.5">
-            <span className="num font-serif text-[26px] leading-[26px] text-up">{usd(paid)} paid</span>
+            <span className="font-display text-[26px] leading-[26px] text-up">
+              <span className="num">{usd(paid)}</span> paid
+            </span>
             <span className="num rounded-sm bg-up-soft px-2 py-1 text-[14px] leading-[17px] text-up-text">+{usd(profit)}</span>
           </p>
         </div>
         <section aria-label="Your bet" className="flex flex-col gap-4 rounded-card border border-line bg-card p-[18px]">
           <div className="flex items-center justify-between">
-            <p className="font-serif text-[22px] leading-none tracking-[-0.4px] text-ink">
-              {bet.symbol} <span className="text-up">{level(bet.target)}</span> <span className="before-word">before</span> <span className="text-down">{level(bet.stop)}</span>
+            <p className="font-display text-[22px] leading-none tracking-[-0.4px] text-ink">
+              {bet.symbol} <span className="num text-up">{level(bet.target)}</span> <span className="before-word">before</span>{" "}
+              <span className="num text-down">{level(bet.stop)}</span>
             </p>
             <span className="flex h-[25px] items-center gap-1.5 rounded-full bg-up-soft px-2.5 text-[12px] font-medium leading-[15px] text-up-text">
               <span className="size-1.5 rounded-full bg-up" /> Won
@@ -413,7 +449,7 @@ function Phone({ bet, mark: markProp, tick = 0.01, onClose }: BetWonProps) {
             <WonStat k="Paid" v={usd(paid)} tone="up" />
           </dl>
         </section>
-        <BlinkStrip title={<>{bet.symbol} hit {level(bet.target)} <span className="before-word-ui">before</span> {level(bet.stop)}.</>} body="Post the call · friends take the next one" url={url} />
+        <BlinkStrip title={<>{bet.symbol} hit <span className="num">{level(bet.target)}</span> <span className="before-word-ui">before</span> <span className="num">{level(bet.stop)}</span>.</>} body="Post the call · friends take the next one" url={url} />
       </div>
       <div className="mt-auto flex flex-col gap-2.5 px-5 pt-3">
         <button type="button" onClick={share} className="btn btn-primary btn-xl h-[58px] w-full gap-2.5 py-0 text-[17px]">

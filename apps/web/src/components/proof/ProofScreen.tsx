@@ -52,7 +52,7 @@ export function ProofScreen() {
                   const n = rows.filter(f.test).length;
                   return (
                     <button key={f.id} type="button" className="chip" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>
-                      {f.label} <span className="num font-sans text-[12px] text-ink-3">{n}</span>
+                      {f.label} <span className="num text-[12px] text-ink-3">{n}</span>
                     </button>
                   );
                 })}
@@ -78,7 +78,7 @@ export function ProofScreen() {
           </div>
         ) : rows.length === 0 ? (
           <div className="flex flex-col items-center border-t border-line px-6 py-16 text-center">
-            <p className="font-serif text-[28px] tracking-[-0.01em]">First real bets will appear here.</p>
+            <p className="font-display text-[28px] tracking-[-0.01em]">First real bets will appear here.</p>
             <p className="mt-2 max-w-[440px] text-sm leading-relaxed text-ink-2">
               No real bets have been placed on mainnet through Before yet. Each one shows up here the moment it lands, with its Solscan link.
               Until then, every market prices live.
@@ -117,7 +117,7 @@ function Counters({ counts: c }: { counts: ProofResponse["counts"] }) {
         <div key={k} className="py-5 pr-4 md:border-l md:border-line md:px-6 md:first:border-l-0 md:first:pl-0">
           <dt className="t-stat-label">{k}</dt>
           <dd className="t-kpi mt-2 text-ink">{v}</dd>
-          <dd className="num mt-1.5 font-sans text-[12px] leading-[15px] text-ink-3">{note}</dd>
+          <dd className="mt-1.5 font-sans text-[12px] leading-[15px] text-ink-3">{note}</dd>
         </div>
       ))}
     </dl>

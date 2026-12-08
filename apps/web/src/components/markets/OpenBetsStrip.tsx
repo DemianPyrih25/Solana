@@ -7,6 +7,7 @@ import { level, pct, pctSigned, price, usd, usdSigned } from "@/lib/format";
 import { chance, type Levels } from "@/lib/levels";
 import { outcomeCopy } from "@/lib/outcomes";
 import { TextArrow } from "../ui/icons";
+import { Nums } from "../ui/Nums";
 import { Pending, RangeTrack } from "./charts";
 import { betHref } from "./FeaturedMarket";
 import { COIN_FLIP_DRIFT, coinFlipLevels, sameLevels, straddles } from "./market-utils";
@@ -15,10 +16,10 @@ import { useTenDollarQuote } from "./use-shared-quote";
 
 const TICKS: Readonly<Record<string, number>> = { SOL: 0.01, ETH: 0.1, BTC: 1 };
 
-/** 20 px ink disc with the ticker's initial (Newsreader 11). */
+/** 20 px ink disc with the ticker's initial (display face 11). */
 function AssetDisc({ symbol }: { symbol: string }) {
   return (
-    <span aria-hidden="true" className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-ink font-serif text-[11px] leading-none text-on-ink">
+    <span aria-hidden="true" className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-ink font-display text-[11px] leading-none text-on-ink">
       {symbol.slice(0, 1)}
     </span>
   );
@@ -33,10 +34,12 @@ function Shell({ title, count, link, children }: { title: string; count: string;
     <section aria-labelledby="open-bets-title" className="flex flex-col gap-4 rounded-[16px] border border-line-2 bg-card px-1 py-5">
       <div className="flex flex-wrap items-end justify-between gap-3 px-5 sm:px-7">
         <div className="flex flex-wrap items-end gap-3">
-          <h2 id="open-bets-title" className="font-serif text-[22px] font-normal leading-[1.25] tracking-[-0.9px] text-ink">
+          <h2 id="open-bets-title" className="font-display text-[22px] leading-[1.25] tracking-[-0.9px] text-ink">
             {title}
           </h2>
-          <span className="num pb-[3px] text-[12px] leading-[15px] text-ink-2">{count}</span>
+          <span className="pb-[3px] text-[12px] leading-[15px] text-ink-2">
+            <Nums>{count}</Nums>
+          </span>
         </div>
         <Link href={link.href} className="pb-0.5 text-[14px] font-medium leading-[17px] text-ink hover:underline">
           {link.label} <TextArrow />
@@ -97,8 +100,11 @@ function ColumnHead({ symbol, now, status, live }: { symbol: string; now: string
 
 function ColumnQuestion({ target, floor }: { target: number; floor: number }) {
   return (
-    <p className="flex items-end gap-2 font-serif text-[22px] leading-none tracking-[-0.6px] text-ink">
-      {level(target)} <span className="before-word">before</span> {level(floor)}?
+    <p className="flex items-end gap-2 font-display text-[22px] leading-none tracking-[-0.6px] text-ink">
+      <span className="num">{level(target)}</span> <span className="before-word">before</span>{" "}
+      <span>
+        <span className="num">{level(floor)}</span>?
+      </span>
     </p>
   );
 }
@@ -117,7 +123,7 @@ function RangeLabels({ lower, upper, mark, upperWins }: { lower: number; upper: 
 }
 
 const PILL =
-  "num shrink-0 rounded-full border border-line px-3.5 py-[7px] text-[13px] font-medium leading-4 text-ink transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-50";
+  "shrink-0 rounded-full border border-line px-3.5 py-[7px] text-[13px] font-medium leading-4 text-ink transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-50";
 
 function OpenBetColumn({ bet, tick, onCashOut, blocked, busy }: { bet: BetView; tick: number; onCashOut: (id: string) => void; blocked: string | null; busy: boolean }) {
   const mark = bet.mark ?? bet.entryPrice ?? (bet.upper + bet.lower) / 2;
@@ -143,7 +149,7 @@ function OpenBetColumn({ bet, tick, onCashOut, blocked, busy }: { bet: BetView; 
           <Value label="Change" value={change !== undefined ? usdSigned(change) : "…"} tone={change === undefined ? undefined : change >= 0 ? "up" : "down"} />
         </dl>
         <button type="button" onClick={() => onCashOut(bet.id)} disabled={!can || busy} title={blocked ?? undefined} className={PILL}>
-          Cash out {worth !== undefined ? usd(worth) : ""}
+          Cash out <span className="num">{worth !== undefined ? usd(worth) : ""}</span>
         </button>
       </footer>
     </article>
@@ -155,7 +161,11 @@ function Value({ label, value, tone, sub }: { label: string; value: React.ReactN
     <div className="flex flex-col gap-[3px]">
       <dt className="text-[12px] leading-[15px] text-ink-2">{label}</dt>
       <dd className={`num text-[14px] leading-[17px] ${tone === "up" ? "text-up-text" : tone === "down" ? "text-down-text" : "text-ink"}`}>{value}</dd>
-      {sub ? <dd className="num text-[11px] leading-[14px] text-ink-3">{sub}</dd> : null}
+      {sub ? (
+        <dd className="text-[11px] leading-[14px] text-ink-3">
+          <Nums>{sub}</Nums>
+        </dd>
+      ) : null}
     </div>
   );
 }
@@ -238,7 +248,7 @@ function StarterColumn({ market, onWhy }: { market: MarketSummary; onWhy: (marke
           <Value label="If wrong" value={c ? c.wrong : <Pending width={50} />} sub={c ? `get back ${c.backWrong}` : null} tone="down" />
         </dl>
         <Link href={betHref(market.symbol, l)} className={PILL}>
-          Bet $10
+          Bet <span className="num">$10</span>
         </Link>
       </footer>
     </article>

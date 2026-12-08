@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { outcomeCopy, type OutcomeAmounts } from "@/lib/outcomes";
+import { Nums } from "./Nums";
 
 /**
  * The one outcome line used on every card (landing, markets, ticker): profit / loss first,
@@ -37,7 +38,11 @@ export function OutcomeLine({
           <span aria-hidden="true">·</span> If wrong <b className="text-down-text">{c ? c.wrong : pending}</b>
         </span>
       </span>
-      {back && c ? <span className="whitespace-nowrap">{c.back}</span> : null}
+      {back && c ? (
+        <span className="whitespace-nowrap">
+          <Nums>{c.back}</Nums>
+        </span>
+      ) : null}
     </span>
   );
 }

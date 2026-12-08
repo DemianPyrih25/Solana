@@ -15,6 +15,7 @@ import { useBalance } from "@/lib/wallet/use-balance";
 import { useWallet } from "@/lib/wallet/WalletProvider";
 import { ArrowDownRight, ArrowUpRight, Check } from "@/components/ui/icons";
 import { Grain } from "@/components/ui/Grain";
+import { Nums } from "@/components/ui/Nums";
 import { Loader, Timer, WifiOff } from "@/components/proof/icons";
 import { headlineLevels } from "@/lib/levels";
 import { useCountdown, useLastMark, useOnline, type RetryWait } from "./use-connection";
@@ -163,7 +164,11 @@ export function SlowPanel({
         <Timer size={16} className="shrink-0 text-down" />
         <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
           <span className="font-sans text-[14px] font-medium leading-[17px] text-ink">{title}</span>
-          {sub ? <span className="num font-sans text-[12px] leading-[15px] text-ink-2">{sub}</span> : null}
+          {sub ? (
+            <span className="font-sans text-[12px] leading-[15px] text-ink-2">
+              <Nums>{sub}</Nums>
+            </span>
+          ) : null}
         </span>
         {onRetry ? (
           <button type="button" onClick={onRetry} className="shrink-0 rounded-full border border-ink px-3 py-[7px] font-sans text-[12px] font-medium leading-[15px] text-ink hover:bg-ink hover:text-on-ink">
@@ -189,7 +194,7 @@ export function OfflinePanel({ body, spark, className = "" }: { body: ReactNode;
       <div className="flex min-w-0 flex-1 flex-col gap-2.5">
         <p className="flex items-center gap-2">
           <WifiOff size={15} className="text-ink-2" />
-          <span className="font-serif text-[22px] leading-[22px] tracking-[-0.3px] text-ink">You&apos;re offline</span>
+          <span className="font-display text-[22px] leading-[22px] tracking-[-0.3px] text-ink">You&apos;re offline</span>
         </p>
         <p className="font-sans text-[13px] leading-[1.5] text-ink-2">{body}</p>
         <div className="flex items-center gap-3">
@@ -363,7 +368,7 @@ export function MarketPageSkeleton({ symbol = "", wait }: { symbol?: string; wai
         <div className="flex min-w-0 flex-1 flex-col gap-5">
           <header className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex items-center gap-4">
-              <span aria-hidden="true" className="flex size-[52px] shrink-0 items-center justify-center rounded-full bg-ink font-serif text-[26px] leading-none text-on-ink">
+              <span aria-hidden="true" className="flex size-[52px] shrink-0 items-center justify-center rounded-full bg-ink font-display text-[26px] leading-none text-on-ink">
                 {symbol.charAt(0) || "·"}
               </span>
               <div className="flex flex-col gap-1">
@@ -417,13 +422,16 @@ export function MarketPageSkeleton({ symbol = "", wait }: { symbol?: string; wai
         <div className="w-full shrink-0 lg:w-[400px]">
           <section aria-label="Bet ticket, waiting for live odds" className="flex flex-col gap-3 rounded-card border border-line bg-card p-6 lg:min-h-[832px]">
             {levels ? (
-              <h2 className="font-serif text-[32px] leading-[1.12] tracking-[-1px] text-ink">
-                Will {symbol} hit <span className="text-up">{level(levels.target)}</span>
+              <h2 className="font-display text-[32px] leading-[1.12] tracking-[-1px] text-ink">
+                Will {symbol} hit <span className="num text-up">{level(levels.target)}</span>
                 <br />
-                <span className="before-word">before</span> <span className="text-down">{level(levels.stop)}?</span>
+                <span className="before-word">before</span>{" "}
+                <span className="text-down">
+                  <span className="num">{level(levels.stop)}</span>?
+                </span>
               </h2>
             ) : (
-              <div className="font-serif text-[32px] leading-[1.12] tracking-[-1px] text-ink">
+              <div className="font-display text-[32px] leading-[1.12] tracking-[-1px] text-ink">
                 <div className="flex items-center gap-2.5">
                   Will {symbol} hit <Skel w={64} h={28} r={5} />
                 </div>
@@ -495,10 +503,12 @@ export function MarketPageSkeleton({ symbol = "", wait }: { symbol?: string; wai
             <div className="flex flex-col gap-2 pt-1">
               <div className="flex items-baseline justify-between">
                 <span className="text-[13px] leading-4 text-ink-2">Stake</span>
-                <span className="num text-[12px] leading-[15px] text-ink-3">{balance !== null ? `Balance ${usd(balance)}` : "$5 to $100"}</span>
+                <span className="text-[12px] leading-[15px] text-ink-3">
+                  <Nums>{balance !== null ? `Balance ${usd(balance)}` : "$5 to $100"}</Nums>
+                </span>
               </div>
               <div className="flex h-[46px] items-center gap-2 rounded-field border border-ink bg-raised px-3.5">
-                <span className="font-serif text-[20px] leading-none text-ink">$</span>
+                <span className="num text-[20px] leading-none text-ink">$</span>
                 <span className="num flex-1 text-[16px] font-medium leading-5 text-ink">{stake.toFixed(2)}</span>
                 <span className="font-sans text-[13px] leading-4 text-ink-2">USDC</span>
               </div>
@@ -594,9 +604,9 @@ export function LeaderboardSkeleton() {
   );
 }
 
-/** Serif card title as the real cards set it (Profile analytics, Activity, side cards). */
+/** Card title as the real cards set it (Profile analytics, Activity, side cards). */
 function CardTitle({ children }: { children: ReactNode }) {
-  return <p className="font-serif text-[22px] leading-none tracking-[-0.4px] text-ink">{children}</p>;
+  return <p className="font-display text-[22px] leading-none tracking-[-0.4px] text-ink">{children}</p>;
 }
 
 /**

@@ -6,6 +6,7 @@
 import type { BetRecord } from "@/server/bets/model";
 import { priceOf, usdFromNative } from "@/server/bets/model";
 import { truncateWallet } from "@/server/bets/views";
+import { CASHED_OUT_STATUSES, STOPPED_STATUSES, WON_STATUSES, winRateOf } from "@/lib/win-rate";
 
 export const PERIODS = [
   { id: "24h", label: "24h", eyebrow: "24 hours", ms: 86_400_000 },
@@ -35,8 +36,14 @@ export interface Caller {
   readonly pnl: number;
   /** Bets opened in the window. */
   readonly bets: number;
+  /** Settled with a result in the window (won + stopped + cashed out): P&L is over these. */
   readonly settled: number;
   readonly won: number;
+  /** Settled at the floor (incl. gapped through it). */
+  readonly stopped: number;
+  /** Cashed out before either level: not a loss, not in the win rate. */
+  readonly cashedOut: number;
+  /** won / (won + stopped): only bets settled at a level count (lib/win-rate). */
   readonly winRate: number | null;
   readonly best: Call | null;
   /** Places moved since the previous window: positive = up; "new" = not ranked before; null = n/a. */
@@ -70,10 +77,10 @@ function callOf(b: BetRecord, result: number): Call {
 }
 
 function rank(bets: readonly BetRecord[], from: number | null, to: number): Omit<Caller, "rank" | "move">[] {
-  const by = new Map<string, { pnl: number; bets: number; settled: number; won: number; best: Call | null }>();
+  const by = new Map<string, { pnl: number; bets: number; settled: number; won: number; stopped: number; cashedOut: number; best: Call | null }>();
   const row = (w: string) => {
     let r = by.get(w);
-    if (!r) by.set(w, (r = { pnl: 0, bets: 0, settled: 0, won: 0, best: null }));
+    if (!r) by.set(w, (r = { pnl: 0, bets: 0, settled: 0, won: 0, stopped: 0, cashedOut: 0, best: null }));
     return r;
   };
   const inWindow = (d: Date | null) => d !== null && d.getTime() <= to && (from === null || d.getTime() > from);
@@ -85,12 +92,24 @@ function rank(bets: readonly BetRecord[], from: number | null, to: number): Omit
     const r = row(b.wallet);
     r.pnl += res;
     r.settled += 1;
-    if (b.status === "WON") r.won += 1;
+    if (WON_STATUSES.has(b.status)) r.won += 1;
+    else if (STOPPED_STATUSES.has(b.status)) r.stopped += 1;
+    else if (CASHED_OUT_STATUSES.has(b.status)) r.cashedOut += 1;
     if (!r.best || res > r.best.result) r.best = callOf(b, res);
   }
   return [...by.entries()]
     .filter(([, r]) => r.settled > 0)
-    .map(([w, r]) => ({ wallet: truncateWallet(w), pnl: r.pnl, bets: r.bets, settled: r.settled, won: r.won, winRate: r.won / r.settled, best: r.best }))
+    .map(([w, r]) => ({
+      wallet: truncateWallet(w),
+      pnl: r.pnl,
+      bets: r.bets,
+      settled: r.settled,
+      won: r.won,
+      stopped: r.stopped,
+      cashedOut: r.cashedOut,
+      winRate: winRateOf(r.won, r.stopped),
+      best: r.best,
+    }))
     .sort((a, b) => b.pnl - a.pnl || b.settled - a.settled);
 }
 
@@ -155,7 +174,10 @@ export function sampleBoard(period: PeriodId, now: number): Board {
       bets,
       settled,
       won,
-      winRate: won / settled,
+      // The example rows have no cash-outs: every settled call hit a level.
+      stopped: settled - won,
+      cashedOut: 0,
+      winRate: winRateOf(won, settled - won),
       best: { symbol, target, stop, result },
       move,
     })),

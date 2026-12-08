@@ -6,6 +6,7 @@ import type { FlowState } from "../bet-flow/controller";
 import { useBetFlow } from "../bet-flow/use-bet-flow";
 import type { BetFlowDriver } from "../demo/flow";
 import { useDemoBetFlow } from "../demo/use-demo-flow";
+import { REAL_BETS } from "./real-bets";
 import { useSession, type GateResult } from "./SessionProvider";
 
 export type BetRequest = Omit<QuoteRequestBody, "wallet">;
@@ -22,7 +23,7 @@ export interface BetAction {
   /** True while a flow is past "idle" (sheet open) or the gate is waiting on the user. */
   readonly busy: boolean;
   /**
-   * "Bet": routes the request. Wallet session (allowed region) → real flow. Demo → demo flow.
+   * "Bet": routes the request. Wallet session (allowed region, NEXT_PUBLIC_REAL_BETS on) → real flow. Demo → demo flow.
    * No session, or a wallet in a restricted region → the gate modal ("Connect wallet" / "Try
    * demo"); the chosen flow then starts with the same request once its session is live.
    */
@@ -43,7 +44,9 @@ export function useBetAction(): BetAction {
   const [pending, setPending] = useState<{ request: BetRequest; via: Exclude<GateResult, null> } | null>(null);
   const [gating, setGating] = useState(false);
 
-  const realOk = session.kind === "wallet" && session.realAvailable && real.controller !== null;
+  // Real bets off (default until after the hackathon, ./real-bets.ts): even a connected wallet goes
+  // through the gate, which offers the demo only. The real controller stays wired for the flag.
+  const realOk = REAL_BETS && session.kind === "wallet" && session.realAvailable && real.controller !== null;
   const mode: BetAction["mode"] = session.kind === "demo" ? "demo" : realOk ? "real" : "none";
   const driver: BetFlowDriver | null = mode === "demo" ? demo.controller : mode === "real" ? real.controller : null;
   const state = mode === "demo" ? demo.state : mode === "real" ? real.state : ({ step: "idle" } as const);

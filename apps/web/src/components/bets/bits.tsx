@@ -1,9 +1,13 @@
 import type { BetView } from "@/lib/api/types";
 import { level } from "@/lib/format";
 import { chanceOverlay } from "../ui/Grain";
-import { distancesOf, floorOf, settledKind, targetOf } from "./bet-math";
+import { NEAR_LABEL, nearBadgeOf } from "@/lib/near-level";
+import { floorOf, settledKind, targetOf } from "./bet-math";
 
-/** "Near target" / "Near floor" from this close to a level (the 08 "Within 5% of a level" filter). */
+/**
+ * The 08 "Within 5% of a level" FILTER chip only (wider than the badges). The "Near target" /
+ * "Near floor" badges use the 2 % rule of `@/lib/near-level` (betTagOf below).
+ */
 export const NEAR_LEVEL = 0.05;
 
 /** Ink disc with the asset's serif initial (Asset Icon: 20/24 px, serif 12/14 on-ink). */
@@ -11,7 +15,7 @@ export function AssetDot({ symbol, size = 20 }: { symbol: string; size?: number 
   return (
     <span
       aria-hidden="true"
-      className="inline-flex shrink-0 items-center justify-center rounded-full bg-ink font-serif leading-none text-on-ink"
+      className="inline-flex shrink-0 items-center justify-center rounded-full bg-ink font-display leading-none text-on-ink"
       style={{ width: size, height: size, fontSize: size >= 24 ? 14 : size <= 20 ? 12 : 13 }}
     >
       {symbol.slice(0, 1)}
@@ -20,7 +24,7 @@ export function AssetDot({ symbol, size = 20 }: { symbol: string; size?: number 
 }
 
 /**
- * "$66 before $57?" in serif with the italic ink-3 "before" (Question frames). `tinted` colours
+ * "$66 before $57?" in the display face (Inter in the app) with the ink-2 "before" and mono prices (Question frames). `tinted` colours
  * target sage and floor clay; `lead` prefixes the ticker ("SOL $66 before $57").
  */
 export function BetQuestionText({
@@ -50,12 +54,12 @@ export function BetQuestionText({
   const f = level(floorOf(bet));
   const style = { fontSize: size, letterSpacing: tracking, lineHeight };
   return (
-    <span className={`inline-flex flex-wrap items-end font-serif ${className}`} style={{ ...style, columnGap: gap }}>
+    <span className={`inline-flex flex-wrap items-end font-display ${className}`} style={{ ...style, columnGap: gap }}>
       {lead ? <span className={leadTone === "ink" ? "text-ink" : leadTone === "ink-2" ? "text-ink-2" : "text-ink-3"}>{lead}</span> : null}
-      <span className={tinted ? "text-up" : "text-ink"}>{t}</span>
+      <span className={tinted ? "num text-up" : "num text-ink"}>{t}</span>
       <span className="before-word">before</span>
       <span className={tinted ? "text-down" : "text-ink"}>
-        {f}
+        <span className="num">{f}</span>
         {question ? "?" : ""}
       </span>
     </span>
@@ -74,32 +78,38 @@ export function ResultPill({ bet }: { bet: BetView }) {
           ? ["Cashed out", "bg-canvas", "bg-ink-3", "text-ink-2"]
           : [bet.status === "FAILED_OPEN" ? "Not placed" : "Reversed", "bg-canvas", "bg-ink-3", "text-ink-2"];
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium leading-[15px] ${box} ${text}`}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-medium leading-[15px] ${box} ${text}`}>
       <span aria-hidden="true" className={`size-[5px] rounded-full ${dot}`} />
       {label}
     </span>
   );
 }
 
+type TagTone = "up" | "down" | "neutral";
+const STATUS_TAG: Partial<Record<BetView["status"], [string, TagTone]>> = {
+  TRIGGER_STUCK: ["Target reached", "up"],
+  LIQ_RISK: ["Check margin", "down"],
+  MARKET_HALTED: ["Market paused", "neutral"],
+  PENDING: ["Placing", "neutral"],
+  PENDING_UNKNOWN: ["Confirming", "neutral"],
+  QUOTED: ["Placing", "neutral"],
+  LONG_OPEN: ["Long open", "neutral"],
+};
+
+/**
+ * The tag a bet shows next to its meta, or null. "Near target" / "Near floor" follow the one 2 % rule
+ * on the live price (`nearBadgeOf`, `@/lib/near-level`).
+ */
+export function betTagOf(bet: Pick<BetView, "status" | "direction" | "upper" | "lower" | "mark">): [string, TagTone] | null {
+  const fixed = STATUS_TAG[bet.status];
+  if (fixed) return fixed;
+  const near = nearBadgeOf(bet);
+  return near ? [NEAR_LABEL[near], near === "target" ? "up" : "down"] : null;
+}
+
 /** Small tag next to the bet meta ("Near target", "Near floor", status words). */
 export function BetTag({ bet }: { bet: BetView }) {
-  const map: Partial<Record<BetView["status"], [string, "up" | "down" | "neutral"]>> = {
-    NEAR_TARGET: ["Near target", "up"],
-    NEAR_STOP: ["Near floor", "down"],
-    TRIGGER_STUCK: ["Target reached", "up"],
-    LIQ_RISK: ["Check margin", "down"],
-    MARKET_HALTED: ["Market paused", "neutral"],
-    PENDING: ["Placing", "neutral"],
-    PENDING_UNKNOWN: ["Confirming", "neutral"],
-    QUOTED: ["Placing", "neutral"],
-    LONG_OPEN: ["Long open", "neutral"],
-  };
-  let m = map[bet.status];
-  if (!m && bet.status === "OPEN") {
-    // Derived from the live distances when the server sends no NEAR_* status.
-    const d = distancesOf(bet);
-    if (d && Math.min(d.targetFrac, d.floorFrac) <= NEAR_LEVEL) m = d.targetFrac <= d.floorFrac ? ["Near target", "up"] : ["Near floor", "down"];
-  }
+  const m = betTagOf(bet);
   if (!m) return null;
   const tone = m[1] === "up" ? "bg-up-soft text-up-text" : m[1] === "down" ? "bg-down-soft text-down-text" : "bg-ink-a1 text-ink-2";
   return <span className={`whitespace-nowrap rounded-full px-2 py-[3px] text-[12px] leading-[15px] ${tone}`}>{m[0]}</span>;

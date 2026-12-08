@@ -220,6 +220,31 @@ html {
   color: var(--c-ink);
   /* In-page anchors land below the sticky header. */
   scroll-padding-top: var(--header-h);
+
+  /*
+   * Type roles (app typography pass). In the app every title and question is Inter and every
+   * price, percentage and dollar amount is Geist Mono with tabular figures (.num). Newsreader is
+   * reserved for the logo wordmark (font-serif) and the landing pages, which opt back in with
+   * .type-landing on their root ("/" and /intro).
+   */
+  --type-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --type-display-weight: 500;
+  --type-figure: var(--font-geist-mono), ui-monospace, monospace;
+  --type-num: var(--font-geist-mono), ui-monospace, monospace;
+  --type-num-features: "tnum";
+  --type-before-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --type-before-style: normal;
+}
+
+/* Landing scope: serif display, serif hero figures, serif italic "before", Inter figures (cv11). */
+.type-landing {
+  --type-display: var(--font-newsreader), ui-serif, Georgia, serif;
+  --type-display-weight: 400;
+  --type-figure: var(--font-newsreader), ui-serif, Georgia, serif;
+  --type-num: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --type-num-features: "tnum", "cv11";
+  --type-before-family: var(--font-newsreader), ui-serif, Georgia, serif;
+  --type-before-style: italic;
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -290,14 +315,10 @@ body {
     border-radius: 4px;
   }
 
-  /* Numbers in the UI (daily-use rule): tabular figures; Inter also gets cv11 (single-storey a),
-     the "tnum","cv11" setting pen.dev cannot express. Use .num on any live figure in Inter. */
-  .font-mono,
-  .num {
+  /* Tabular figures for mono text. .num (every price, percentage and dollar amount) lives in the
+     utilities layer at the end of this file so it wins over component and utility families. */
+  .font-mono {
     font-variant-numeric: tabular-nums;
-  }
-  .num {
-    font-feature-settings: "tnum", "cv11";
   }
 
   input[type="number"]::-webkit-inner-spin-button,
@@ -381,11 +402,12 @@ body {
     color: var(--c-on-night);
   }
 
-  /* ---- Type: serif display (Newsreader 400; the "before" word is italic 300) ---------------- */
+  /* ---- Type: display (app: Inter 500 titles, Geist Mono hero figures; under .type-landing:
+   * Newsreader 400 titles and figures, "before" italic). Families come from the --type-* roles. -- */
 
   .t-display {
-    font-family: var(--font-serif);
-    font-weight: 400;
+    font-family: var(--type-display);
+    font-weight: var(--type-display-weight);
     font-size: clamp(54px, calc(54px + 50 * (100vw - 390px) / 1050), 104px);
     line-height: 1.02;
     letter-spacing: -0.0385em;
@@ -396,116 +418,116 @@ body {
     }
   }
   .t-display-2 {
-    font-family: var(--font-serif);
-    font-weight: 400;
+    font-family: var(--type-display);
+    font-weight: var(--type-display-weight);
     font-size: clamp(44px, calc(44px + 40 * (100vw - 390px) / 1050), 84px);
     line-height: 1;
     letter-spacing: -0.0333em;
   }
   .t-display-3 {
-    font-family: var(--font-serif);
-    font-weight: 400;
+    font-family: var(--type-display);
+    font-weight: var(--type-display-weight);
     font-size: clamp(40px, calc(40px + 32 * (100vw - 390px) / 1050), 72px);
     line-height: 1;
     letter-spacing: -0.0333em;
   }
   /* Section titles ("Two prices. One question."). */
   .t-h1 {
-    font-family: var(--font-serif);
-    font-weight: 400;
+    font-family: var(--type-display);
+    font-weight: var(--type-display-weight);
     font-size: clamp(40px, calc(40px + 24 * (100vw - 390px) / 1050), 64px);
     line-height: 1.02;
     letter-spacing: -0.03125em;
   }
   .t-h2 {
-    font-family: var(--font-serif);
-    font-weight: 400;
+    font-family: var(--type-display);
+    font-weight: var(--type-display-weight);
     font-size: clamp(36px, calc(36px + 20 * (100vw - 390px) / 1050), 56px);
     line-height: 1.02;
     letter-spacing: -0.032em;
   }
   /* Onboarding / page heroes ("Create your account", "Good evening, calla" is 46). */
   .t-h3 {
-    font-family: var(--font-serif);
-    font-weight: 400;
+    font-family: var(--type-display);
+    font-weight: var(--type-display-weight);
     font-size: clamp(34px, calc(34px + 10 * (100vw - 390px) / 1050), 44px);
     line-height: 1.05;
     letter-spacing: -0.0318em;
   }
   /* App page titles ("Markets", "My bets"). */
   .t-h4 {
-    font-family: var(--font-serif);
-    font-weight: 400;
+    font-family: var(--type-display);
+    font-weight: var(--type-display-weight);
     font-size: 36px;
     line-height: 1.05;
     letter-spacing: -0.0306em;
   }
   /* Bet questions in cards ("Will SOL hit $70 before $58?" 32/1.12). */
   .t-title-l {
-    font-family: var(--font-serif);
-    font-weight: 400;
+    font-family: var(--type-display);
+    font-weight: var(--type-display-weight);
     font-size: 32px;
     line-height: 1.12;
     letter-spacing: -0.031em;
   }
   .t-title {
-    font-family: var(--font-serif);
-    font-weight: 400;
+    font-family: var(--type-display);
+    font-weight: var(--type-display-weight);
     font-size: 28px;
     line-height: 1.1;
     letter-spacing: -0.0286em;
   }
   .t-title-s {
-    font-family: var(--font-serif);
-    font-weight: 400;
+    font-family: var(--type-display);
+    font-weight: var(--type-display-weight);
     font-size: 24px;
     line-height: 1.1;
     letter-spacing: -0.0167em;
   }
   .t-title-xs {
-    font-family: var(--font-serif);
-    font-weight: 400;
+    font-family: var(--type-display);
+    font-weight: var(--type-display-weight);
     font-size: 22px;
     line-height: 1.2;
     letter-spacing: -0.018em;
   }
-  /* Serif numbers (lh 1): 60 / 44 / 34 / 28 / 26 (stat value) / 22. */
+  /* Hero figures (lh 1): 60 / 44 / 34 / 28 / 26 (stat value) / 22. Mono in the app, serif on the landing. */
   .t-num-xl {
-    font-family: var(--font-serif);
+    font-family: var(--type-figure);
     font-size: 60px;
     line-height: 1;
     letter-spacing: -0.0333em;
     font-variant-numeric: tabular-nums;
   }
   .t-num-l {
-    font-family: var(--font-serif);
+    font-family: var(--type-figure);
     font-size: 44px;
     line-height: 1;
     letter-spacing: -0.0295em;
     font-variant-numeric: tabular-nums;
   }
   .t-num-m {
-    font-family: var(--font-serif);
+    font-family: var(--type-figure);
     font-size: 34px;
     line-height: 1;
     letter-spacing: -0.0235em;
     font-variant-numeric: tabular-nums;
   }
   .t-num {
-    font-family: var(--font-serif);
+    font-family: var(--type-figure);
     font-size: 28px;
     line-height: 1;
     letter-spacing: -0.0214em;
     font-variant-numeric: tabular-nums;
   }
   .t-stat {
-    font-family: var(--font-serif);
+    font-family: var(--type-figure);
     font-size: 26px;
     line-height: 1;
     font-variant-numeric: tabular-nums;
   }
   .t-num-s {
-    font-family: var(--font-serif);
+    font-family: var(--type-figure);
     font-size: 22px;
     line-height: 1;
     letter-spacing: -0.018em;
@@ -513,9 +535,10 @@ body {
   }
 
   /* The word "before" inside a serif question (≥ 20 px): Newsreader italic 400, ink-2. */
+  /* In the app (no serif): Inter roman 400 ink-2, so it still reads apart from the 500 question. */
   .before-word {
-    font-family: var(--font-serif);
-    font-style: italic;
+    font-family: var(--type-before-family);
+    font-style: var(--type-before-style);
     font-weight: 400;
     color: var(--c-ink-2);
   }
@@ -528,16 +551,16 @@ body {
   }
   /* Older name for a serif headline; prefer the t-* classes. */
   .headline {
-    font-family: var(--font-serif);
-    font-weight: 400;
+    font-family: var(--type-display);
+    font-weight: var(--type-display-weight);
     letter-spacing: -0.03em;
     line-height: 1.02;
   }
 
   /* App page title ("Markets", "My bets", "Leaderboard", "Profile"): Newsreader 32/1.15, −0.48 px. */
   .t-page {
-    font-family: var(--font-serif);
-    font-weight: 400;
+    font-family: var(--type-display);
+    font-weight: var(--type-display-weight);
     font-size: 32px;
     line-height: 1.15;
     letter-spacing: -0.015em;
@@ -545,8 +568,8 @@ body {
   /* App section title ("All markets" 30, "Your open bets" 22): use t-title / t-title-xs. */
 
   /* ---- Type: sans (Inter) — daily-use pass ---------------------------------------------------
-   * Mono is only for hashes, links, formulas, keyboard keys and chart chips/axes; every other
-   * label, amount and table value is Inter. Nothing under 12 px except 11 px chart mono. */
+   * Words are Inter; every price, percentage and dollar amount is Geist Mono tabular (.num, the
+   * figure classes below, <Nums> for figures inside copy). Nothing under 12 px except 11 px chart mono. */
 
   /* Section intro / hero sub: 17/1.55 ink-2. */
   .t-lead {
@@ -611,33 +634,36 @@ body {
     color: var(--c-ink-3);
   }
 
-  /* ---- Type: Inter figures (tabular, cv11) -------------------------------------------------- */
+  /* ---- Type: figures (app: Geist Mono tabular; .type-landing: Inter tabular + cv11) -------- */
 
   /* KPI value (Markets summary, My bets tiles, Profile stats): 24/500, lh 1 (1.2 in tiles), −0.24 px. */
   .t-kpi {
-    font-family: var(--font-sans);
+    font-family: var(--type-num);
     font-size: 24px;
     font-weight: 500;
     line-height: 1.2;
     letter-spacing: -0.01em;
-    font-feature-settings: "tnum", "cv11";
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: var(--type-num-features);
   }
   /* Bet Card amounts (Stake · If right · If wrong): 20/500/1.3, −0.2 px. */
   .t-amount {
-    font-family: var(--font-sans);
+    font-family: var(--type-num);
     font-size: 20px;
     font-weight: 500;
     line-height: 1.3;
     letter-spacing: -0.01em;
-    font-feature-settings: "tnum", "cv11";
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: var(--type-num-features);
   }
   /* Row figure (table chance "31.9%", settled P&L, explainer If right/If wrong): 16/600/1.3. */
   .t-figure {
-    font-family: var(--font-sans);
+    font-family: var(--type-num);
     font-size: 16px;
     font-weight: 600;
     line-height: 1.3;
-    font-feature-settings: "tnum", "cv11";
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: var(--type-num-features);
   }
   /* Inline payout line ("If right $31.33 · If wrong −$10"): 12, values 500 in up-text/down-text. */
   .t-payout {
@@ -650,6 +676,9 @@ body {
   .t-payout b,
   .t-payout strong {
     font-weight: 500;
+    font-family: var(--type-num);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: var(--type-num-features);
   }
   /* Section eyebrow ("How it works" above a title): 14 ink-3. */
   .eyebrow {
@@ -1072,6 +1101,19 @@ body {
     line-height: 1.45;
     color: var(--c-ink-3);
   }
+
+  /* Titles and questions set inline (was font-serif): Inter 500 in the app, Newsreader 400 under
+     .type-landing. Weight utilities (font-medium …) still override it. */
+  .font-display {
+    font-family: var(--type-display);
+    font-weight: var(--type-display-weight);
+  }
+  /* Geist Mono sets a little wider than the Inter figures it replaced ("$", "," and "." take a full
+     cell), so app figures are tracked in slightly: copy wraps where it did before. Zero specificity,
+     so a t-* class or a tracking-* utility on the figure still sets its own letter-spacing. */
+  :where(.num:not(.type-landing *), .fig:not(.type-landing *)) {
+    letter-spacing: -0.03em;
+  }
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -1322,6 +1364,33 @@ body {
 .t-stat,
 .t-num-s,
 .before-word,
-.headline {
+.headline,
+.font-display {
   font-variation-settings: "opsz" 18;
+}
+
+/* Every price, percentage and dollar amount: Geist Mono, tabular. Put it on the element holding
+   the figure (or wrap figures inside copy in <Nums>). Under .type-landing it keeps the surrounding
+   family (serif or Inter) and only switches on tabular figures, as before. */
+@layer utilities {
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: var(--type-num-features);
+  }
+  .num:not(.type-landing *) {
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+  }
+  /* A figure inside a display line shared with the landing (Question, BetQuestion): the same as
+     .num in the app; under .type-landing it changes nothing, so the serif prices stay as they were. */
+  .fig:not(.type-landing *) {
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+  /* Copy with figures inside (shared with the landing, figures wrapped in <Nums>): in the app it adds
+     nothing; under .type-landing the whole run keeps the old .num setting (tabular, cv11). */
+  .type-landing .num-copy {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum", "cv11";
+  }
 }

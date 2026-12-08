@@ -4,6 +4,7 @@ import { Header } from "@/components/chrome/Header";
 import { Check } from "@/components/ui/icons";
 import { Lock } from "@/components/proof/icons";
 import { Art } from "@/components/ui/Art";
+import { Nums } from "@/components/ui/Nums";
 import { getDeps } from "@/server/deps";
 import { buildBoard, isPeriod, PERIODS, sampleBoard, type PeriodId } from "./board";
 import { Podium } from "./_components/Podium";
@@ -128,7 +129,7 @@ function PodiumBand() {
       <PodiumImage className="h-[240px] w-full shrink-0 xl:h-full xl:w-[400px]" />
       <div className="flex min-w-0 flex-col gap-3.5 px-6 py-8 xl:flex-1 xl:py-0 xl:pl-10 xl:pr-9">
         <p className="t-label">Weekly podium · Resets Mon 00:00 UTC</p>
-        <h2 id="podium-band-title" className="font-serif text-[30px] leading-[30px] tracking-[-0.6px] text-ink min-[1400px]:whitespace-nowrap">
+        <h2 id="podium-band-title" className="font-display text-[30px] leading-[30px] tracking-[-0.6px] text-ink min-[1400px]:whitespace-nowrap min-[1400px]:text-[26px]">
           Marks are earned <span className="before-word px-[0.12em]">before</span> they show.
         </h2>
         <p className="max-w-[444px] font-sans text-[14px] leading-[1.5] text-ink-2">
@@ -152,10 +153,12 @@ function Badge({ title, meta, locked = false }: { title: string; meta: string; l
         <Art name="badge" small className="size-full" />
       </span>
       <span className="flex min-w-0 flex-col gap-1 sm:contents">
-        <span className="font-serif text-[17px] leading-[1.2] text-ink">{title}</span>
+        <span className="font-display text-[17px] leading-[1.2] text-ink">{title}</span>
         <span className="flex items-center gap-[5px] whitespace-nowrap font-sans text-[12px] leading-[15px] text-ink-3 sm:justify-center sm:text-center">
           {locked ? <Lock size={11} className="shrink-0" /> : <Check size={11} className="shrink-0 text-up" />}
-          {meta}
+          <span>
+            <Nums>{meta}</Nums>
+          </span>
         </span>
       </span>
     </li>

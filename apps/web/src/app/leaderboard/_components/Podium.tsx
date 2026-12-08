@@ -8,6 +8,7 @@ import { level, pct, price, usdSigned } from "@/lib/format";
 import { useCandles, useMarkets } from "@/lib/hooks/use-markets";
 import type { GrainFillName } from "@/lib/grain-fills";
 import type { Caller } from "../board";
+import { winStatsLine } from "@/lib/win-rate";
 
 /**
  * Podium order and look per place (design.pen 10 › Podium uo3Ma: No. 2 · No. 1 · No. 3, bottoms
@@ -49,13 +50,13 @@ function OpenSeats({ allTimeHref }: { allTimeHref?: string | undefined }) {
       <div className="flex min-w-0 items-center gap-4">
         <span aria-hidden="true" className="flex shrink-0 -space-x-2">
           {[1, 2, 3].map((n) => (
-            <span key={n} className="flex size-9 items-center justify-center rounded-full border border-dashed border-line-2 bg-card font-serif text-[14px] italic text-ink-3">
+            <span key={n} className="flex size-9 items-center justify-center rounded-full border border-dashed border-line-2 bg-card font-display text-[14px] text-ink-3">
               {n}
             </span>
           ))}
         </span>
         <div className="flex min-w-0 flex-col gap-1">
-          <p className="font-serif text-[22px] leading-[1.15] tracking-[-0.3px] text-ink">Podium seats are open</p>
+          <p className="font-display text-[18px] leading-[1.15] tracking-[-0.3px] text-ink md:text-[22px]">Podium seats are open</p>
           <p className="t-body-sm text-ink-2">No bet settled in this window yet. The first three to settle in profit take No. 1–3.</p>
         </div>
       </div>
@@ -96,9 +97,9 @@ function PodiumCard({ place, caller, className = "" }: { place: 1 | 2 | 3; calle
       <div ref={content} className="flex flex-col gap-2.5">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="flex min-w-0 max-w-full flex-col gap-1.5">
-          <p className="font-serif text-[18px] italic leading-[19px] text-ink-2">No. {place}</p>
+          <p className="font-display text-[18px] leading-[19px] text-ink-2">No. {place}</p>
           <p
-            className={`truncate font-serif leading-none tracking-[-1px] ${caller ? "text-ink" : "text-ink-3"}`}
+            className={`truncate font-display leading-none tracking-[-1px] ${caller ? "text-ink" : "text-ink-3"}`}
             style={{ fontSize: `clamp(26px, 7.4vw, ${p.handle}px)`, paddingBlock: 3, marginBlock: -3 }}
           >
             {caller ? (caller.handle ?? caller.wallet) : "Open seat"}
@@ -106,21 +107,21 @@ function PodiumCard({ place, caller, className = "" }: { place: 1 | 2 | 3; calle
           {caller?.handle ? (
             <p className="t-mono-sm text-ink-3">{caller.wallet}</p>
           ) : (
-            <p className="text-[12px] leading-[15px] font-sans text-ink-3">{caller ? `${caller.settled} settled · ${caller.won} won` : "Waiting for a settled bet"}</p>
+            <p className="text-[12px] leading-[15px] font-sans text-ink-3">{caller ? winStatsLine(caller) : "Waiting for a settled bet"}</p>
           )}
         </div>
         <div className="ml-auto flex shrink-0 flex-col items-end gap-1">
           <p className="text-[12px] leading-[15px] font-sans text-ink-3">P&amp;L</p>
           {!caller ? (
-            <p className="font-serif text-[22px] leading-none text-ink-3" aria-label="No P&L yet">
+            <p className="font-display text-[22px] leading-none text-ink-3" aria-label="No P&L yet">
               —
             </p>
           ) : place === 1 ? (
-            <p className={`font-serif leading-none tracking-[-0.8px] tabular-nums ${pnlTone}`} style={{ fontSize: "clamp(28px, 7.6vw, 34px)" }}>
+            <p className={`num leading-none tracking-[-0.8px] ${pnlTone}`} style={{ fontSize: "clamp(28px, 7.6vw, 34px)" }}>
               {usdSigned(caller.pnl)}
             </p>
           ) : (
-            <p className={`num font-sans text-[24px] font-medium leading-none tracking-[-0.24px] ${pnlTone}`}>{caller ? usdSigned(caller.pnl) : "—"}</p>
+            <p className={`num text-[24px] font-medium leading-none tracking-[-0.24px] ${pnlTone}`}>{caller ? usdSigned(caller.pnl) : "—"}</p>
           )}
         </div>
       </div>
@@ -130,15 +131,15 @@ function PodiumCard({ place, caller, className = "" }: { place: 1 | 2 | 3; calle
         <div className="ml-auto flex min-w-0 flex-col items-end gap-[3px]">
           {caller?.best ? (
             <>
-              <p className="text-[12px] leading-[15px] font-sans num truncate text-ink-3">
-                Best bet · {caller.best.symbol} · {usdSigned(caller.best.result)}
+              <p className="text-[12px] leading-[15px] font-sans truncate text-ink-3">
+                Best bet · {caller.best.symbol} · <span className="num">{usdSigned(caller.best.result)}</span>
               </p>
               <CallQ target={caller.best.target} stop={caller.best.stop} size={17} className="text-ink" />
             </>
           ) : (
             <>
               <p className="text-[12px] leading-[15px] font-sans text-ink-3">Best bet</p>
-              <p className="font-serif text-[17px] leading-none text-ink-3">—</p>
+              <p className="font-display text-[17px] leading-none text-ink-3">—</p>
             </>
           )}
         </div>
@@ -152,7 +153,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-[3px]">
       <p className="text-[12px] leading-[15px] font-sans whitespace-nowrap text-ink-3">{label}</p>
-      <p className="num font-sans text-[14px] leading-[17px] text-ink">{value}</p>
+      <p className="num text-[14px] leading-[17px] text-ink">{value}</p>
     </div>
   );
 }

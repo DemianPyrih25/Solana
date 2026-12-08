@@ -10,6 +10,7 @@ import { useMediaQuery, usePrefersReducedMotion } from "@/lib/hooks/use-media";
 import { useQuote } from "@/lib/hooks/use-quote";
 import { constrainLevel, levelIssues, niceStepFor, presetLevels, snap, type Direction, type Levels, type Preset } from "@/lib/levels";
 import { Grain } from "../ui/Grain";
+import { Nums } from "../ui/Nums";
 import { ArrowRight, Check, Close, Info, Minus, Plus, RotateCcw, SlidersHorizontal } from "../ui/icons";
 import { DEFAULT_N, DEFAULT_SEED, nextSeed, simulate } from "./why-sim";
 import { WhyPaths, type Tally } from "./WhyPaths";
@@ -514,14 +515,27 @@ function ratioText(r: number): string {
 /** Width of the sheet's step text on a 390 px phone (350 px sheet − the 22 px badge and 10 px gap). */
 const SHEET_LINE_PX = 318;
 let measureCtx: CanvasRenderingContext2D | null | undefined;
-/** Rendered width of one line of sheet step text (Inter 13/400); a character estimate on the server. */
+/** Figures inside sheet prose, split the way <Nums> sets them (mono when they carry $, % or a decimal). */
+const FIGURE = /([−+-]?\$?\d(?:[\d,]*\d)?(?:\.\d+)?(?:[kKmM](?![A-Za-z]))?%?)/;
+let measureFonts: { sans: string; mono: string } | undefined;
+/** Rendered width of one line of sheet step text (Inter 13/400, figures in Geist Mono via <Nums>); a character estimate on the server. */
 function lineWidth(text: string): number {
   if (typeof document === "undefined") return text.length * 6.6;
   if (measureCtx === undefined) {
     measureCtx = document.createElement("canvas").getContext("2d");
-    if (measureCtx) measureCtx.font = `400 13px ${getComputedStyle(document.body).fontFamily || "Inter, sans-serif"}`;
+    const root = getComputedStyle(document.documentElement);
+    measureFonts = {
+      sans: `400 13px ${getComputedStyle(document.body).fontFamily || "Inter, sans-serif"}`,
+      mono: `400 13px ${root.getPropertyValue("--font-geist-mono").trim() || "ui-monospace"}, monospace`,
+    };
   }
-  return measureCtx ? measureCtx.measureText(text).width : text.length * 6.6;
+  const ctx = measureCtx;
+  const fonts = measureFonts;
+  if (!ctx || !fonts) return text.length * 6.6;
+  return text.split(FIGURE).reduce((w, part, i) => {
+    ctx.font = i % 2 === 1 && /[$%.]/.test(part) ? fonts.mono : fonts.sans;
+    return w + ctx.measureText(part).width;
+  }, 0);
 }
 /** The first wording that keeps the sheet's step 2 on one line (as in the mockup); the shortest otherwise. */
 const fitLine = (...variants: string[]) => variants.find((v) => lineWidth(v) <= SHEET_LINE_PX) ?? variants[variants.length - 1]!;
@@ -671,8 +685,8 @@ function Question({ symbol, head, lead, children }: { symbol: string; head: Layo
   return (
     <>
       {lead ? `${lead} ` : ""}
-      {symbol} hits <span className="font-semibold text-up-text">{head.target}</span> <span className="before-word-ui">before</span>{" "}
-      <span className="font-semibold text-down-text">{head.other}</span>
+      {symbol} hits <span className="num font-semibold text-up-text">{head.target}</span> <span className="before-word-ui">before</span>{" "}
+      <span className="num font-semibold text-down-text">{head.other}</span>
       {children}
     </>
   );
@@ -682,7 +696,7 @@ function Disc({ symbol, size }: { symbol: string; size: 44 | 36 }) {
   return (
     <span
       aria-hidden="true"
-      className="inline-flex shrink-0 items-center justify-center rounded-full bg-ink font-serif leading-none text-on-ink"
+      className="inline-flex shrink-0 items-center justify-center rounded-full bg-ink font-display leading-none text-on-ink"
       style={{ width: size, height: size, fontSize: size === 44 ? 22 : 18 }}
     >
       {symbol.slice(0, 1)}
@@ -707,7 +721,7 @@ function CloseButton({ onClose, size }: { onClose: () => void; size: 36 | 34 }) 
 function GlassChip({ className = "", children, small }: { className?: string; children: ReactNode; small?: boolean }) {
   return (
     <span
-      className={`${s.chip} num absolute inline-flex items-center whitespace-nowrap rounded-sm bg-glass ${small ? "gap-1 px-[7px] py-[3px] text-[12px] leading-[15px]" : "gap-[5px] px-2 py-1 text-[12px] leading-[15px]"} text-ink-2 ${className}`}
+      className={`${s.chip} absolute inline-flex items-center whitespace-nowrap rounded-sm bg-glass ${small ? "gap-1 px-[7px] py-[3px] text-[12px] leading-[15px]" : "gap-[5px] px-2 py-1 text-[12px] leading-[15px]"} text-ink-2 ${className}`}
     >
       {children}
     </span>
@@ -735,7 +749,7 @@ function PathsHero({
   const flipDark = swap ? { u_up: "#E0937A", u_down: "#8DB89A" } : undefined;
   const upName = m ? (m.targetIsUpper ? "Target" : m.otherName) : "Target";
   const loName = m ? (m.targetIsUpper ? m.otherName : "Target") : "Floor";
-  const priceCls = compact ? "font-semibold text-[12px] leading-[15px]" : "font-semibold text-[13px] leading-4";
+  const priceCls = compact ? "num font-semibold text-[12px] leading-[15px]" : "num font-semibold text-[13px] leading-4";
 
   return (
     <Grain
@@ -769,19 +783,27 @@ function PathsHero({
         <>
           <GlassChip small={compact} className={compact ? "left-2 top-1.5" : "left-3 top-2.5"}>
             <span className={`${priceCls} ${upperTone(m)}`}>{m.upperPrice}</span>
-            {compact ? upName.toLowerCase() : `${upName} · ${m.upperDist} above`}
+            <span>
+              <Nums>{compact ? upName.toLowerCase() : `${upName} · ${m.upperDist} above`}</Nums>
+            </span>
           </GlassChip>
           <GlassChip small={compact} className={compact ? "bottom-[7px] left-2" : "bottom-2.5 left-3"}>
             <span className={`${priceCls} ${lowerTone(m)}`}>{m.lowerPrice}</span>
-            {compact ? loName.toLowerCase() : `${loName} · ${m.lowerDist} below`}
+            <span>
+              <Nums>{compact ? loName.toLowerCase() : `${loName} · ${m.lowerDist} below`}</Nums>
+            </span>
           </GlassChip>
           <GlassChip small={compact} className={compact ? "right-2 top-1.5" : "right-3 top-2.5"}>
             <span className={`${priceCls} ${upperTone(m)}`}>{count(m.upperCount)}</span>
-            {compact ? `hit ${m.upperPrice} first` : `touched ${m.upperPrice} first`}
+            <span>
+              <Nums>{compact ? `hit ${m.upperPrice} first` : `touched ${m.upperPrice} first`}</Nums>
+            </span>
           </GlassChip>
           <GlassChip small={compact} className={compact ? "bottom-[7px] right-2" : "bottom-2.5 right-3"}>
             <span className={`${priceCls} ${lowerTone(m)}`}>{count(m.lowerCount)}</span>
-            {compact ? `hit ${m.lowerPrice} first` : `touched ${m.lowerPrice} first`}
+            <span>
+              <Nums>{compact ? `hit ${m.lowerPrice} first` : `touched ${m.lowerPrice} first`}</Nums>
+            </span>
           </GlassChip>
           {!compact ? (
             <span
@@ -834,7 +856,7 @@ function MatchNote({ m, compact }: { m: Model | null; compact: boolean }) {
   if (!m) return <span />;
   if (!m.done) {
     return (
-      <span className={`num min-w-0 ${compact ? "text-[12px] leading-[15px]" : "text-[13px] leading-4"} text-ink-2`}>
+      <span className={`min-w-0 tabular-nums ${compact ? "text-[12px] leading-[15px]" : "text-[13px] leading-4"} text-ink-2`}>
         Simulating · {count(m.decided)} of {count(DEFAULT_N)} landed
       </span>
     );
@@ -846,9 +868,11 @@ function MatchNote({ m, compact }: { m: Model | null; compact: boolean }) {
     : `Simulated ${pct(m.simShare)} · formula ${pct(m.chance)}`;
   return (
     // Never truncated: this is the reassurance the run is for. Long prices wrap the legend row instead.
-    <span className={`${s.settle} num inline-flex min-w-0 items-start ${compact ? "gap-[5px] text-[12px] leading-[15px]" : "gap-1.5 text-[13px] leading-4"} text-ink-2`}>
+    <span className={`${s.settle} inline-flex tabular-nums min-w-0 items-start ${compact ? "gap-[5px] text-[12px] leading-[15px]" : "gap-1.5 text-[13px] leading-4"} text-ink-2`}>
       <Check size={compact ? 13 : 14} className="mt-px shrink-0 text-up" />
-      <span className="min-w-0">{text}</span>
+      <span className="min-w-0">
+        <Nums>{text}</Nums>
+      </span>
     </span>
   );
 }
@@ -863,12 +887,12 @@ function MovedRow({ p, compact = false }: { p: LayoutProps; compact?: boolean })
     <div
       className={`${s.replayChip} flex items-center justify-between gap-3 ${compact ? "rounded-md bg-ink-a1 py-1.5 pl-3 pr-1.5 text-[12px] leading-[15px]" : "text-[13px] leading-4"}`}
     >
-      <p className="num min-w-0 text-ink-2">
-        Price moved to <span className="font-semibold text-ink">{fmtPrice(p.moved, p.tick)}</span>
+      <p className="min-w-0 text-ink-2">
+        Price moved to <span className="num font-semibold text-ink">{fmtPrice(p.moved, p.tick)}</span>
         {p.movedChance !== null ? (
           <>
             {" · chance now "}
-            <span className="font-semibold text-ink">{pct(p.movedChance)}</span>
+            <span className="num font-semibold text-ink">{pct(p.movedChance)}</span>
           </>
         ) : compact ? (
           ""
@@ -898,17 +922,17 @@ function ModalLayout(p: LayoutProps) {
         <div className="flex min-w-0 items-center gap-3.5">
           <Disc symbol={symbol} size={44} />
           <div className="flex min-w-0 flex-col gap-0.5">
-            <h2 id={p.titleId} className="num font-serif text-[28px] leading-[1.15] tracking-[-0.5px] text-ink">
-              {p.title}
+            <h2 id={p.titleId} className="font-display text-[28px] leading-[1.15] tracking-[-0.5px] text-ink">
+              <Nums>{p.title}</Nums>
             </h2>
-            <span className="num text-[14px] leading-[17px] text-ink-2">
+            <span className="text-[14px] leading-[17px] text-ink-2">
               <Question symbol={symbol} head={p.head} lead="Chance" />
             </span>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2.5">
           {p.liveMark !== undefined ? (
-            <span className="num inline-flex items-center gap-[7px] rounded-full border border-line-2 px-3 py-[7px] text-[13px] leading-4">
+            <span className="inline-flex items-center gap-[7px] rounded-full border border-line-2 px-3 py-[7px] text-[13px] leading-4">
               <span aria-hidden="true" className={`${s.liveDot} inline-block size-[7px] rounded-full bg-up`} />
               {p.run && p.moved !== null ? (
                 <>
@@ -916,13 +940,15 @@ function ModalLayout(p: LayoutProps) {
                       the chance (the "Price moved · Replay" row), the chip says so. A smaller tick keeps the
                       mockup's "● Live price" and the caption names the run's own price. */}
                   <span className="text-ink-2">Explained at</span>
-                  <span className="font-semibold text-ink">{fmtPrice(p.run.mark, p.tick)}</span>
-                  <span className="text-ink-3">· live {fmtPrice(p.liveMark, p.tick)}</span>
+                  <span className="num font-semibold text-ink">{fmtPrice(p.run.mark, p.tick)}</span>
+                  <span className="text-ink-3">
+                    · live <span className="num">{fmtPrice(p.liveMark, p.tick)}</span>
+                  </span>
                 </>
               ) : (
                 <>
                   <span className="text-ink-2">Live price</span>
-                  <span className="font-semibold text-ink">{fmtPrice(p.liveMark, p.tick)}</span>
+                  <span className="num font-semibold text-ink">{fmtPrice(p.liveMark, p.tick)}</span>
                 </>
               )}
             </span>
@@ -939,10 +965,12 @@ function ModalLayout(p: LayoutProps) {
             <MovedRow p={p} />
           ) : (
             <div className="flex items-baseline justify-between gap-4">
-              <p className="num text-[13px] leading-4 text-ink-2">
-                {m && p.liveMark !== undefined && fmtPrice(p.liveMark, p.tick) !== m.mark
-                  ? `Each line is one possible future from ${m.mark}, where this run began.`
-                  : `Each line is one possible future for ${symbol}, starting at ${m?.mark ?? "the live price"}.`}
+              <p className="text-[13px] leading-4 text-ink-2">
+                <Nums>
+                  {m && p.liveMark !== undefined && fmtPrice(p.liveMark, p.tick) !== m.mark
+                    ? `Each line is one possible future from ${m.mark}, where this run began.`
+                    : `Each line is one possible future for ${symbol}, starting at ${m?.mark ?? "the live price"}.`}
+                </Nums>
               </p>
               <span className="shrink-0 font-mono text-[11px] leading-[14px] text-ink-2">simulated time →</span>
             </div>
@@ -950,18 +978,18 @@ function ModalLayout(p: LayoutProps) {
           <div className="flex items-end gap-6 pt-1.5">
             <div className="flex min-w-[122px] flex-col gap-0.5">
               <span className="text-[13px] leading-4 text-ink-2">{counterLabel(m)}</span>
-              <span className={`num font-serif text-[48px] leading-none tracking-[-1px] transition-colors ${counterTone(m)}`}>{counterValue(m)}</span>
+              <span className={`num text-[48px] leading-none tracking-[-1px] transition-colors ${counterTone(m)}`}>{counterValue(m)}</span>
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-2 pb-1">
-              <p className="num text-[16px] leading-[19px] text-ink">
+              <p className="text-[16px] leading-[19px] text-ink tabular-nums">
                 <span className="font-semibold text-up-text">{count(m?.targetCount ?? 0)}</span> of {count(DEFAULT_N)} paths touched{" "}
-                <span className="font-semibold text-up-text">{m?.target ?? ""}</span> first
+                <span className="num font-semibold text-up-text">{m?.target ?? ""}</span> first
               </p>
               <SplitBar m={m} h={8} gap={3} />
               <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
                 <MatchNote m={m} compact={false} />
-                <span className="num ml-auto shrink-0 whitespace-nowrap text-[13px] font-medium leading-4 text-down-text">
-                  {count(m?.otherCount ?? 0)} touched {m?.other ?? ""} first
+                <span className="ml-auto shrink-0 whitespace-nowrap text-[13px] font-medium leading-4 text-down-text tabular-nums">
+                  {count(m?.otherCount ?? 0)} touched <span className="num">{m?.other ?? ""}</span> first
                 </span>
               </div>
             </div>
@@ -1000,8 +1028,8 @@ function ExplainColumn({ p }: { p: LayoutProps }) {
   if (p.error) {
     return (
       <div className="flex w-[300px] shrink-0 flex-col gap-3">
-        <h3 className="font-serif text-[24px] leading-[1.2] tracking-[-0.3px] text-ink">Couldn’t get a live quote</h3>
-        <p className="num text-[14px] leading-[1.45] text-ink-2">
+        <h3 className="font-display text-[24px] leading-[1.2] tracking-[-0.3px] text-ink">Couldn’t get a live quote</h3>
+        <p className="text-[14px] leading-[1.45] text-ink-2">
           The chance that <Question symbol={p.symbol} head={p.head} /> depends on where the price is now, and we couldn’t read it. {p.error}
         </p>
         <button type="button" onClick={p.onRetry} className="btn btn-secondary btn-compact self-start">
@@ -1012,13 +1040,19 @@ function ExplainColumn({ p }: { p: LayoutProps }) {
   }
   return (
     <div className="flex w-[300px] shrink-0 flex-col gap-[18px]">
-      <h3 className="num font-serif text-[24px] leading-[1.2] tracking-[-0.3px] text-ink">Why it’s {m ? pct(m.chance) : "…"}</h3>
+      <h3 className="font-display text-[24px] leading-[1.2] tracking-[-0.3px] text-ink">
+        Why it’s <span className="num">{m ? pct(m.chance) : "…"}</span>
+      </h3>
       <Step n={1} title="Measure both distances">
-        <p>{m?.step1 ?? "…"}</p>
+        <p>
+          <Nums>{m?.step1 ?? "…"}</Nums>
+        </p>
         {m && p.run ? <DistanceBar m={m} q={p.run} /> : null}
       </Step>
       <Step n={2} title="The closer price is hit first more often">
-        <p>{m?.closer.sentence ?? "…"}</p>
+        <p>
+          <Nums>{m?.closer.sentence ?? "…"}</Nums>
+        </p>
       </Step>
       <Step n={3} title={`Chance = ${m ? m.otherName.toLowerCase() : "floor"} distance ÷ range`}>
         <p>Your chance is the share of the range that sits on the {m ? m.otherName.toLowerCase() : "floor"} side.</p>
@@ -1026,8 +1060,9 @@ function ExplainColumn({ p }: { p: LayoutProps }) {
       </Step>
       <div className="flex gap-2.5 border-t border-line pt-3.5">
         <Info size={16} className="mt-px shrink-0 text-ink-2" />
-        <p className="num text-[13px] leading-[1.45] text-ink-2">
-          No direction assumed: up and down moves are equally likely (no drift), so only distance matters. Fees and funding ({m?.fees ?? "…"}) come
+        <p className="text-[13px] leading-[1.45] text-ink-2">
+          No direction assumed: up and down moves are equally likely (no drift), so only distance matters. Fees and funding (
+          <Nums>{m?.fees ?? "…"}</Nums>) come
           out of your stake and are shown in your ticket. They never change the chance.
         </p>
       </div>
@@ -1041,7 +1076,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
       <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full border border-line-2 text-[12px] font-semibold leading-[15px] text-ink">
         {n}
       </span>
-      <div className="num flex min-w-0 flex-1 flex-col gap-1 pt-0.5 text-[14px] leading-[1.45] text-ink">
+      <div className="flex min-w-0 flex-1 flex-col gap-1 pt-0.5 text-[14px] leading-[1.45] text-ink tabular-nums">
         <h4 className="text-[15px] font-semibold leading-[1.3] text-ink">{title}</h4>
         {children}
       </div>
@@ -1127,7 +1162,9 @@ function Amount({ label, value, tone }: { label: string; value: string | undefin
 function Cta({ cta, className = "" }: { cta: LayoutProps["cta"]; className?: string }) {
   const inner = (
     <>
-      {cta.label}
+      <span>
+        <Nums>{cta.label}</Nums>
+      </span>
       <ArrowRight size={16} />
     </>
   );
@@ -1171,12 +1208,12 @@ function SheetLayout(p: LayoutProps) {
           <div className="flex min-w-0 items-center gap-3">
             <Disc symbol={symbol} size={36} />
             <div className="flex min-w-0 flex-col gap-px">
-              <h2 id={p.titleId} className="num font-serif text-[26px] leading-[1.15] tracking-[-0.5px] text-ink">
-                {p.title}
+              <h2 id={p.titleId} className="font-display text-[26px] leading-[1.15] tracking-[-0.5px] text-ink">
+                <Nums>{p.title}</Nums>
               </h2>
-              <span className="num text-[13px] leading-4 text-ink-2">
+              <span className="text-[13px] leading-4 text-ink-2">
                 <Question symbol={symbol} head={p.head}>
-                  {p.liveMark !== undefined ? ` · now ${fmtPrice(p.liveMark, p.tick)}` : ""}
+                  <Nums>{p.liveMark !== undefined ? ` · now ${fmtPrice(p.liveMark, p.tick)}` : ""}</Nums>
                 </Question>
               </span>
             </div>
@@ -1194,11 +1231,11 @@ function SheetLayout(p: LayoutProps) {
             {/* M11 has no label over the figure; "So far" / "Chance" is still read out. */}
             <span className="flex min-w-[102px] flex-col">
               <span className="sr-only">{counterLabel(m)} </span>
-              <span className={`num font-serif text-[40px] leading-none tracking-[-0.8px] transition-colors ${counterTone(m)}`}>{counterValue(m)}</span>
+              <span className={`num text-[40px] leading-none tracking-[-0.8px] transition-colors ${counterTone(m)}`}>{counterValue(m)}</span>
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-[7px]">
-              <p className="num text-[14px] font-medium leading-[1.4] text-ink">
-                {count(m?.targetCount ?? 0)} of {count(DEFAULT_N)} paths hit {m?.target ?? ""} first
+              <p className="text-[14px] font-medium leading-[1.4] text-ink tabular-nums">
+                {count(m?.targetCount ?? 0)} of {count(DEFAULT_N)} paths hit <span className="num">{m?.target ?? ""}</span> first
               </p>
               <SplitBar m={m} h={6} gap={2} />
               <MatchNote m={m} compact />
@@ -1208,7 +1245,7 @@ function SheetLayout(p: LayoutProps) {
           {p.error ? (
             <div className="flex flex-col gap-2 border-t border-line pt-3">
               <p className="text-[14px] font-semibold text-ink">Couldn’t get a live quote</p>
-              <p className="num text-[13px] leading-[1.4] text-ink-2">
+              <p className="text-[13px] leading-[1.4] text-ink-2">
                 The chance depends on where {symbol} is now, and we couldn’t read it. {p.error}
               </p>
               <button type="button" onClick={p.onRetry} className="btn btn-secondary btn-compact self-start">
@@ -1223,8 +1260,8 @@ function SheetLayout(p: LayoutProps) {
             </ol>
           )}
 
-          <p className="num text-[12px] leading-[1.4] text-ink-2">
-            No direction assumed (no drift). Fees and funding ({m?.fees ?? "…"}) are shown separately and never change the chance.
+          <p className="text-[12px] leading-[1.4] text-ink-2">
+            No direction assumed (no drift). Fees and funding (<Nums>{m?.fees ?? "…"}</Nums>) are shown separately and never change the chance.
           </p>
 
           {p.editing ? (
@@ -1245,9 +1282,9 @@ function SheetLayout(p: LayoutProps) {
           </PillButton>
           <Cta cta={{ ...p.cta, label: p.cta.label.replace(/ · \$[\d,.]+$/, "") }} className="h-[46px] min-w-0 flex-1 px-4 text-[15px] leading-[18px]" />
         </div>
-        <p className="num text-center text-[12px] leading-[15px] text-ink-2">
-          If right <span className="font-semibold text-up-text">{m?.ifRight ?? "…"}</span> · If wrong{" "}
-          <span className="font-semibold text-down-text">{m?.ifWrong ?? "…"}</span>
+        <p className="text-center text-[12px] leading-[15px] text-ink-2">
+          If right <span className="num font-semibold text-up-text">{m?.ifRight ?? "…"}</span> · If wrong{" "}
+          <span className="num font-semibold text-down-text">{m?.ifWrong ?? "…"}</span>
         </p>
       </div>
       <LiveSummary m={m} mock={p.mock} />
@@ -1263,8 +1300,8 @@ function SheetStep({ n, title, body, mono }: { n: number; title: string; body: s
       </span>
       <div className="flex min-w-0 flex-col gap-0.5 pt-0.5">
         <span className="text-[14px] font-semibold leading-[1.4] text-ink">{title}</span>
-        {/* Prose keeps proportional digits (no `.num`): fitLine measures it that way, so step 2 stays on one line. */}
-        <span className={`text-[13px] leading-[1.4] text-ink-2 ${mono ? "num font-mono" : ""}`}>{body}</span>
+        {/* Prose in Inter with mono figures (<Nums>): fitLine measures it that way, so step 2 stays on one line. */}
+        <span className={`text-[13px] leading-[1.4] text-ink-2 ${mono ? "num font-mono" : ""}`}>{mono ? body : <Nums>{body}</Nums>}</span>
       </div>
     </li>
   );
@@ -1348,7 +1385,9 @@ function PriceEditor({
               }`}
             >
               {on ? <Check size={12} /> : null}
-              {pr.label}
+              <span>
+                <Nums>{pr.label}</Nums>
+              </span>
             </button>
           );
         })}
@@ -1364,11 +1403,11 @@ function PriceEditor({
       <div className={compact ? "grid grid-cols-2 gap-2" : "flex shrink-0 items-center gap-2"}>{fields}</div>
       <div className={`flex min-w-0 items-center gap-3 ${compact ? "justify-between" : "flex-1 justify-end"}`}>
         <p
-          className={`num min-w-0 text-[12px] leading-[15px] ${compact ? "" : "line-clamp-2"} ${issue || error ? "text-down-text" : "text-ink-2"}`}
+          className={`min-w-0 text-[12px] leading-[15px] ${compact ? "" : "line-clamp-2"} ${issue || error ? "text-down-text" : "text-ink-2"}`}
           role="status"
           aria-live="polite"
         >
-          {status ?? <span className="sr-only">Live quote for these prices.</span>}
+          {status ? <Nums>{status}</Nums> : <span className="sr-only">Live quote for these prices.</span>}
         </p>
         {changed ? (
           <button

@@ -19,6 +19,16 @@ itself in demo mode). Nothing else is wired yet: pages are the next phase.
 | `../demo/use-demo-flow.ts` | `useDemoBetFlow(enabled)` |
 | `components/session/*` | `<DemoBanner/>`, `<BetGateModal/>` + `<BetGateHost/>`, `<ConnectOrDemo/>` |
 
+## Real bets switch (user fix #10)
+
+`real-bets.ts`: `REAL_BETS` is `NEXT_PUBLIC_REAL_BETS=1` (also `true|yes|on`); **default off** until after the
+hackathon. Off: `useBetAction()` never runs the real controller (even with a connected wallet, "Bet" opens the gate);
+the gate's "Connect wallet" connects nothing and shows `REAL_BETS_SOON` ("Real bets go live after the hackathon. Try
+the demo meanwhile.") with "Try demo" (starts demo; from "Bet" the same bet continues in the demo); a plain
+`connectWallet()` (header, banners, empty states) opens straight on that message; `ConnectButton` opens the gate
+instead of the wallet picker; real cash-out refuses with the same message. The real code paths are unchanged behind
+the flag (restart `next dev` / rebuild after flipping it: NEXT_PUBLIC_* is inlined).
+
 ## useSession()
 
 ```ts

@@ -3,6 +3,7 @@
 import type { ButtonHTMLAttributes, CSSProperties } from "react";
 import { pct } from "@/lib/format";
 import { Grain } from "./Grain";
+import { Nums } from "./Nums";
 import { TextArrow } from "./icons";
 
 /**
@@ -94,8 +95,8 @@ export function WhyChanceButton({
         maxDpr={1}
         style={thumbPoster(chance)}
       />
-      <span className="num text-[13px] font-medium leading-4 text-ink">
-        {text} <TextArrow className="transition-transform duration-150 group-hover:translate-x-0.5" />
+      <span className="num-copy text-[13px] font-medium leading-4 text-ink">
+        <Nums>{text}</Nums> <TextArrow className="transition-transform duration-150 group-hover:translate-x-0.5" />
       </span>
     </button>
   );

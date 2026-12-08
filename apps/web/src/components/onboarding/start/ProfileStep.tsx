@@ -124,10 +124,12 @@ function BlinkPreview({
       </div>
       <div className="flex flex-col gap-3 px-[18px] pb-[18px] pt-4">
         <span className="text-[13px] leading-4 text-ink-3">Will SOL hit</span>
-        <span className="font-serif text-[28px] leading-none tracking-[-0.8px]">
-          <span className="text-up">{lv ? level(lv.upper) : DASH}</span>{" "}
+        <span className="font-display text-[28px] leading-none tracking-[-0.8px]">
+          <span className="num text-up">{lv ? level(lv.upper) : DASH}</span>{" "}
           <span className="before-word">before</span>{" "}
-          <span className="text-down">{lv ? level(lv.lower) : DASH}?</span>
+          <span className="text-down">
+            <span className="num">{lv ? level(lv.lower) : DASH}</span>?
+          </span>
         </span>
         {lv && sol.mark !== undefined ? (
           <RangeTrack floor={lv.lower} target={lv.upper} now={sol.mark} />
@@ -135,12 +137,11 @@ function BlinkPreview({
           <span className="h-3.5" />
         )}
         <div className="flex items-center justify-between gap-3">
-          <span className="num text-[12px] !leading-[15px] text-ink-2">
+          <span className="text-[12px] !leading-[15px] text-ink-2">
             {q ? (
               <>
-                {pct(q.chance)} · {usdShort(EXAMPLE_STAKE)} <TextArrow />
-                <span className="sr-only">pays</span>{" "}
-                {usd(q.outcomes.getBackIfTarget)}
+                <span className="num">{pct(q.chance)}</span> · <span className="num">{usdShort(EXAMPLE_STAKE)}</span> <TextArrow />
+                <span className="sr-only">pays</span> <span className="num">{usd(q.outcomes.getBackIfTarget)}</span>
               </>
             ) : sol.quoteStatus === "retrying" ? (
               "Live quote unavailable · retrying"
@@ -410,7 +411,7 @@ export function ProfileStep({
                 Price near my level
               </span>
               <span className="text-[13px] leading-4 text-ink-3">
-                SOL within 2% of your target or floor
+                SOL within <span className="num">2%</span> of your target or floor
               </span>
             </span>
             <Switch

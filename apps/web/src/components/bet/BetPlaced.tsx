@@ -16,11 +16,13 @@ import { useSession } from "@/lib/session/SessionProvider";
 import { useBetAlerts } from "../bets/use-bet-alerts";
 import { Art } from "../ui/Art";
 import { Grain } from "../ui/Grain";
+import { Nums } from "../ui/Nums";
 import { RangeTrack } from "../ui/BetCard";
 import { chanceFormula } from "../market/BetTicket";
 import { Bell, Check, Close, Send, Ticket, Twitter } from "../ui/icons";
 import { Arrow, CopyIcon, ExternalArrow, LinkIcon, ShareIcon } from "./icons";
 import { WhyLink } from "./WhyLink";
+import { FastForwardButton, ReplaySimulationButton } from "../bets/FastForward";
 import { BlinkPreview, BlinkStrip, Levels2, LinkRow, useShareUrl, telegramShare, useCopy, xIntent } from "./share";
 
 /** What the flow hands over on success. */
@@ -102,16 +104,20 @@ function LevelsLive({ target, stop, getBack, getBackWrong, stake, className = ""
       )}
       {small ? (
         <>
-          <span className="absolute left-2 top-2 text-[12px] font-medium leading-[15px] tracking-[0.12px] text-up-text">{level(target)} · Target</span>
-          <span className="absolute bottom-2 left-2 text-[12px] font-medium leading-[15px] tracking-[0.12px] text-down-text">{level(stop)} · Floor</span>
+          <span className="absolute left-2 top-2 text-[12px] font-medium leading-[15px] tracking-[0.12px] text-up-text">
+            <span className="num">{level(target)}</span> · Target
+          </span>
+          <span className="absolute bottom-2 left-2 text-[12px] font-medium leading-[15px] tracking-[0.12px] text-down-text">
+            <span className="num">{level(stop)}</span> · Floor
+          </span>
         </>
       ) : (
         <>
-          <span className="num absolute right-[15px] top-11 rounded-full border border-line bg-glass px-2 py-[3px] text-[12px] leading-[15px] text-up-text">
-            {level(target)} first <Arrow /> +{usd(Math.max(0, getBack - stake))}
+          <span className="absolute right-[15px] top-11 rounded-full border border-line bg-glass px-2 py-[3px] text-[12px] leading-[15px] text-up-text">
+            <span className="num">{level(target)}</span> first <Arrow /> <span className="num">+{usd(Math.max(0, getBack - stake))}</span>
           </span>
-          <span className="num absolute right-[13px] top-[116px] rounded-full border border-line bg-glass px-2 py-[3px] text-[12px] leading-[15px] text-down-text">
-            {level(stop)} first <Arrow /> −{usd(stake - getBackWrong)}
+          <span className="absolute right-[13px] top-[116px] rounded-full border border-line bg-glass px-2 py-[3px] text-[12px] leading-[15px] text-down-text">
+            <span className="num">{level(stop)}</span> first <Arrow /> <span className="num">−{usd(stake - getBackWrong)}</span>
           </span>
         </>
       )}
@@ -138,16 +144,19 @@ function Desktop({ placed, mark, tick, onAnother }: { placed: PlacedBet; mark: n
         {/* Header */}
         <header className="flex flex-wrap items-start gap-9">
           <div className="flex min-w-[320px] flex-1 flex-col gap-4 pt-[3px]">
-            <p className="num flex items-center gap-2.5 text-[12px] leading-[15px] text-ink-2">
+            <p className="flex items-center gap-2.5 text-[12px] leading-[15px] text-ink-2 tabular-nums">
               <span className="flex size-6 items-center justify-center rounded-full bg-up text-on-ink">
                 <Check size={13} />
               </span>
-              {v.demo ? "Demo bet placed" : "Bet placed"} · {utc(v.at)}
-              {v.demo ? " · simulated signature" : placed.confirmedMs ? ` · confirmed in ${(placed.confirmedMs / 1000).toFixed(1)}s` : ""}
+              <span>
+                {v.demo ? "Demo bet placed" : "Bet placed"} · {utc(v.at)}
+                <Nums>{v.demo ? " · simulated signature" : placed.confirmedMs ? ` · confirmed in ${(placed.confirmedMs / 1000).toFixed(1)}s` : ""}</Nums>
+              </span>
             </p>
-            <h1 className="font-serif text-[64px] leading-none tracking-[-2px] text-ink">You&apos;re in.</h1>
+            <h1 className="font-display text-[64px] leading-none tracking-[-2px] text-ink">You&apos;re in.</h1>
             <p className="max-w-[460px] text-[17px] leading-[1.55] text-ink-2">
-              {v.demo ? "Your demo bet" : "Your bet"} settles the moment {d.symbol} touches {level(d.target)} or {level(d.stop)} on the Phoenix mark price. Until then, you can cash out at its live value whenever you like.
+              {v.demo ? "Your demo bet" : "Your bet"} settles the moment {d.symbol} touches <span className="num">{level(d.target)}</span> or{" "}
+              <span className="num">{level(d.stop)}</span> on the Phoenix mark price. Until then, you can cash out at its live value whenever you like.
               {v.demo ? " Demo money only: nothing was sent on-chain." : ""}
             </p>
           </div>
@@ -164,7 +173,7 @@ function Desktop({ placed, mark, tick, onAnother }: { placed: PlacedBet; mark: n
         <section aria-label="Your live bet" className="rounded-card border border-line bg-card">
           <div className="flex h-[55px] items-center justify-between border-b border-line px-6">
             <p className="flex items-center gap-[9px]">
-              <span aria-hidden="true" className="flex size-[22px] items-center justify-center rounded-full bg-ink font-serif text-[12px] text-on-ink">
+              <span aria-hidden="true" className="flex size-[22px] items-center justify-center rounded-full bg-ink font-display text-[12px] text-on-ink">
                 {d.symbol.charAt(0)}
               </span>
               <span className="text-[14px] font-semibold text-ink">{d.symbol}</span>
@@ -175,7 +184,7 @@ function Desktop({ placed, mark, tick, onAnother }: { placed: PlacedBet; mark: n
             </p>
           </div>
           <div className="flex flex-col gap-6 px-6 pb-[22px] pt-6">
-            <h2 className="font-serif text-[40px] leading-none tracking-[-1.2px] text-ink">
+            <h2 className="font-display text-[40px] leading-none tracking-[-1.2px] text-ink">
               Will {d.symbol} hit <Levels2 target={d.target} stop={d.stop} />
             </h2>
             <RangeTrack
@@ -216,9 +225,11 @@ function Desktop({ placed, mark, tick, onAnother }: { placed: PlacedBet; mark: n
                 ) : null}
               </p>
               )}
-              <p className="num text-[12px] leading-[15px] text-ink-3">Fees + funding {usd(q.outcomes.cost)} · from your stake</p>
-              <Link href="/bets" className="num text-[13px] leading-4 text-ink-2 hover:text-ink">
-                Cash out{v.worth !== null ? ` ${usd(v.worth)}` : ""}
+              <p className="text-[12px] leading-[15px] text-ink-3">
+                Fees + funding <span className="num">{usd(q.outcomes.cost)}</span> · from your stake
+              </p>
+              <Link href="/bets" className="text-[13px] leading-4 text-ink-2 hover:text-ink">
+                <Nums>{`Cash out${v.worth !== null ? ` ${usd(v.worth)}` : ""}`}</Nums>
               </Link>
             </div>
           </div>
@@ -227,29 +238,43 @@ function Desktop({ placed, mark, tick, onAnother }: { placed: PlacedBet; mark: n
         {/* What happens next */}
         <section aria-labelledby="next-title" className="flex flex-col gap-5 border-t border-line pt-6">
           <div className="flex items-end justify-between">
-            <h2 id="next-title" className="font-serif text-[24px] leading-none tracking-[-0.5px] text-ink">
+            <h2 id="next-title" className="font-display text-[24px] leading-none tracking-[-0.5px] text-ink">
               What happens next
             </h2>
             <p className="text-[12px] font-medium leading-[15px] tracking-[0.12px] text-ink-3">No expiry · First touch settles</p>
           </div>
           <ol className="grid grid-cols-1 gap-6 md:grid-cols-3">
             <NextStep state="done" title="Open" tag="Done">
+              <Nums>
               {v.demo
                 ? `Entered at ${price(v.entry, tick)} · ${utc(v.at).replace(" UTC", "")} UTC. Demo: ${level(d.target)} and ${level(d.stop)} are watched on this device against the live Phoenix price.`
                 : `Filled at ${price(v.entry, tick)} · ${utc(v.at).replace(" UTC", "")} UTC. Take-profit ${level(d.target)} and stop-loss ${level(d.stop)} are set on Phoenix.`}
+              </Nums>
             </NextStep>
             <NextStep state="now" title="Watching" tag="Now">
-              We follow the Phoenix mark price around the clock. Cash out any time at live value{v.worth !== null ? ` — now ${usd(v.worth)}` : ""}.
+              <Nums>
+                We follow the Phoenix mark price around the clock. Cash out any time at live value{v.worth !== null ? ` — now ${usd(v.worth)}` : ""}.
+              </Nums>
             </NextStep>
             <NextStep state="later" title="Settles on first touch" tag="Later" last>
-              <span className="num flex flex-col gap-1.5 pb-1.5">
+              <span className="flex flex-col gap-1.5 pb-1.5">
                 <span className="flex items-center gap-2">
                   <span className="size-1.5 rounded-full bg-up" />
-                  <span className="text-[13px] leading-4 text-ink-2">{level(d.target)} first</span> <span className="text-[12px] leading-[15px] text-up-text"><Arrow /> +{usd(profit)} · get back {usd(d.getBackIfTarget)}</span>
+                  <span className="text-[13px] leading-4 text-ink-2">
+                    <span className="num">{level(d.target)}</span> first
+                  </span>{" "}
+                  <span className="text-[12px] leading-[15px] text-up-text">
+                    <Arrow /> <Nums>{`+${usd(profit)} · get back ${usd(d.getBackIfTarget)}`}</Nums>
+                  </span>
                 </span>
                 <span className="flex items-center gap-2">
                   <span className="size-1.5 rounded-full bg-down" />
-                  <span className="text-[13px] leading-4 text-ink-2">{level(d.stop)} first</span> <span className="text-[12px] leading-[15px] text-down-text"><Arrow /> −{usd(loss)} · get back {usd(Math.max(0, d.getBackIfStop))}</span>
+                  <span className="text-[13px] leading-4 text-ink-2">
+                    <span className="num">{level(d.stop)}</span> first
+                  </span>{" "}
+                  <span className="text-[12px] leading-[15px] text-down-text">
+                    <Arrow /> <Nums>{`−${usd(loss)} · get back ${usd(Math.max(0, d.getBackIfStop))}`}</Nums>
+                  </span>
                 </span>
               </span>
               Closes on its own — nothing to claim.
@@ -265,7 +290,7 @@ function Desktop({ placed, mark, tick, onAnother }: { placed: PlacedBet; mark: n
           <div className="min-w-[220px] flex-1">
             <p className="text-[14px] font-semibold leading-[17px] text-ink">Tell me when it settles</p>
             <p className="mt-[3px] text-[13px] leading-4 text-ink-3">
-              And when {d.symbol} comes within 2% of a level. Push alerts come from this browser while Before is open.
+              And when {d.symbol} comes within <span className="num">2%</span> of a level. Push alerts come from this browser while Before is open.
             </p>
           </div>
           <div className="flex items-center gap-1.5" role="group" aria-label="Where to tell you">
@@ -310,12 +335,12 @@ function Desktop({ placed, mark, tick, onAnother }: { placed: PlacedBet; mark: n
       {/* Side column */}
       <aside className="flex w-full flex-col gap-6 xl:w-[460px] xl:shrink-0">
         {v.demo ? (
-          <DemoCard />
+          <DemoCard betId={v.betId} />
         ) : (
         <section aria-labelledby="share-title" className="flex flex-col gap-[22px] rounded-float border border-transparent bg-night p-7 dark:border-night-line">
           <div className="flex flex-col gap-2">
             <p className="text-[12px] font-medium leading-[15px] tracking-[0.12px] text-on-night-2">Share your call</p>
-            <h2 id="share-title" className="font-serif text-[28px] leading-[1.15] tracking-[-0.8px] text-on-night">
+            <h2 id="share-title" className="font-display text-[28px] leading-[1.15] tracking-[-0.8px] text-on-night">
               Let friends join from their feed.
             </h2>
           </div>
@@ -337,7 +362,7 @@ function Desktop({ placed, mark, tick, onAnother }: { placed: PlacedBet; mark: n
 
         <section aria-labelledby="receipt-title" className="flex flex-col gap-5 rounded-float border border-line bg-card px-7 py-6">
           <div className="flex items-center justify-between">
-            <h2 id="receipt-title" className="font-serif text-[22px] leading-none text-ink">
+            <h2 id="receipt-title" className="font-display text-[22px] leading-none text-ink">
               Receipt
             </h2>
             {v.demo ? (
@@ -387,7 +412,7 @@ function Big({ k, v, sub, tone, mono = false, extra }: { k: string; v: string; s
       </dt>
       <dd className="flex flex-col gap-[5px]">
         <span className={`num text-[24px] font-medium leading-6 tracking-[-0.24px] ${tone === "up" ? "text-up" : tone === "down" ? "text-down" : "text-ink"}`}>{v}</span>
-        <span className={`${mono ? "font-mono" : "num"} text-[12px] leading-[15px] ${tone === "up" ? "text-up-text" : "text-ink-3"}`}>{sub}</span>
+        <span className={`${mono ? "font-mono" : ""} text-[12px] leading-[15px] ${tone === "up" ? "text-up-text" : "text-ink-3"}`}>{mono ? sub : <Nums>{sub}</Nums>}</span>
       </dd>
     </div>
   );
@@ -431,8 +456,12 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 function RRow({ k, v, tone }: { k: string; v: string; tone?: "up" | "down" }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <dt className="text-[13px] leading-4 text-ink-2">{k}</dt>
-      <dd className={`num whitespace-pre text-[12px] leading-[15px] ${tone === "up" ? "text-up-text" : tone === "down" ? "text-down-text" : "text-ink"}`}>{v}</dd>
+      <dt className="text-[13px] leading-4 text-ink-2">
+        <Nums>{k}</Nums>
+      </dt>
+      <dd className={`whitespace-pre text-[12px] leading-[15px] ${tone === "up" ? "text-up-text" : tone === "down" ? "text-down-text" : "text-ink"}`}>
+        <Nums>{v}</Nums>
+      </dd>
     </div>
   );
 }
@@ -456,8 +485,8 @@ function Phone({ placed, mark, tick, onAnother }: { placed: PlacedBet; mark: num
     <div className="flex min-h-[100dvh] flex-col pb-[30px]">
       <div className="flex flex-col gap-[30px] px-5 pt-[max(4px,env(safe-area-inset-top))]">
         <div className="flex h-10 items-center justify-between">
-          <p className="num text-[12px] leading-[15px] text-ink-3">
-            {v.demo ? "Demo · simulated signature" : placed.confirmedMs ? `Confirmed in ${(placed.confirmedMs / 1000).toFixed(1)}s` : "Confirmed"}
+          <p className="text-[12px] leading-[15px] text-ink-3 tabular-nums">
+            {v.demo ? "Demo · simulated signature" : placed.confirmedMs ? <Nums>{`Confirmed in ${(placed.confirmedMs / 1000).toFixed(1)}s`}</Nums> : "Confirmed"}
             {v.sig ? ` · ${shortAddress(v.sig)}` : ""}
           </p>
           <button type="button" aria-label="Close" onClick={onAnother} className="flex size-10 items-center justify-center rounded-full border border-line-2 text-ink">
@@ -470,22 +499,27 @@ function Phone({ placed, mark, tick, onAnother }: { placed: PlacedBet; mark: num
               <span className="flex size-11 items-center justify-center rounded-full bg-up-soft text-up">
                 <Check size={22} />
               </span>
-              <h1 className="whitespace-nowrap font-serif text-[44px] leading-[1.05] tracking-[-1.4px] text-ink">You&apos;re in.</h1>
+              <h1 className="whitespace-nowrap font-display text-[44px] leading-[1.05] tracking-[-1.4px] text-ink">You&apos;re in.</h1>
             </div>
             <LevelsLive small target={d.target} stop={d.stop} getBack={d.getBackIfTarget} getBackWrong={d.getBackIfStop} stake={d.stakeUsd} className="h-[120px] w-[180px] shrink-0 rounded-btn" />
           </div>
-          <p className="num text-[15px] leading-[1.55] text-ink-2">
+          <p className="text-[15px] leading-[1.55] text-ink-2">
+            <Nums>
             If {d.symbol} touches {level(d.target)} first, your {usdShort(d.stakeUsd)} comes back as {usd(d.getBackIfTarget)}. If {level(d.stop)} comes first,{" "}
             {d.getBackIfStop > 0.004 ? `${usd(d.getBackIfStop)} comes back` : `you lose the ${usdShort(d.stakeUsd)}`}. No need to watch the chart.
+            </Nums>
           </p>
         </div>
         <section aria-label="Your live bet" className="flex flex-col gap-4 rounded-card border border-line bg-card p-[18px]">
           <div className="flex items-center justify-between gap-2">
-            <p className="font-serif text-[22px] leading-none tracking-[-0.4px] text-ink">
+            <p className="font-display text-[22px] leading-none tracking-[-0.4px] text-ink">
               {d.symbol} <Levels2 target={d.target} stop={d.stop} q={false} />
             </p>
-            <span className="num flex h-[25px] items-center gap-1.5 rounded-full bg-up-soft px-2.5 text-[12px] font-medium leading-[15px] text-up-text">
-              <span className="size-1.5 rounded-full bg-up" /> {price(mark, tick)} · live
+            <span className="flex h-[25px] items-center gap-1.5 rounded-full bg-up-soft px-2.5 text-[12px] font-medium leading-[15px] text-up-text">
+              <span className="size-1.5 rounded-full bg-up" />{" "}
+              <span>
+                <span className="num">{price(mark, tick)}</span> · live
+              </span>
             </span>
           </div>
           <RangeTrack
@@ -503,9 +537,9 @@ function Phone({ placed, mark, tick, onAnother }: { placed: PlacedBet; mark: num
           </dl>
         </section>
         {v.demo ? (
-          <DemoCard compact />
+          <DemoCard compact betId={v.betId} />
         ) : (
-          <BlinkStrip title={<>Will {d.symbol} hit {level(d.target)} <span className="before-word-ui">before</span> {level(d.stop)}?</>} body="Friends take the same bet from the link" url={url} />
+          <BlinkStrip title={<>Will {d.symbol} hit <span className="num">{level(d.target)}</span> <span className="before-word-ui">before</span> <span className="num">{level(d.stop)}</span>?</>} body="Friends take the same bet from the link" url={url} />
         )}
       </div>
       <div className="mt-auto flex flex-col gap-2.5 px-5 pt-3">
@@ -543,25 +577,33 @@ function PStat({ k, v, sub, tone }: { k: string; v: string; sub?: string; tone?:
     <div className="flex flex-col gap-1">
       <dt className="text-[12px] leading-[15px] text-ink-3">{k}</dt>
       <dd className={`num text-[24px] font-medium leading-6 tracking-[-0.24px] ${tone === "up" ? "text-up" : tone === "down" ? "text-down" : "text-ink"}`}>{v}</dd>
-      {sub ? <dd className="num text-[12px] leading-[15px] text-ink-3">{sub}</dd> : null}
+      {sub ? (
+        <dd className="text-[12px] leading-[15px] text-ink-3">
+          <Nums>{sub}</Nums>
+        </dd>
+      ) : null}
     </div>
   );
 }
 
 /** Demo mode in place of the share card: what this bet is (and isn't), and the way to real bets. */
-function DemoCard({ compact = false }: { compact?: boolean }) {
+function DemoCard({ compact = false, betId }: { compact?: boolean; betId: string }) {
   const session = useSession();
+  const demoBet = useDemoState()?.bets.find((b) => b.id === betId);
   return (
     <section aria-labelledby="demo-card-title" className={`flex flex-col gap-3 rounded-float border border-line bg-card ${compact ? "p-[18px]" : "p-7"}`}>
       <p className="flex items-center gap-2 t-label">
         <span aria-hidden="true" className="size-1.5 rounded-full bg-down" /> Demo mode
       </p>
-      <h2 id="demo-card-title" className={`font-serif leading-[1.15] tracking-[-0.6px] text-ink ${compact ? "text-[20px]" : "text-[28px]"}`}>
+      <h2 id="demo-card-title" className={`font-display leading-[1.15] tracking-[-0.6px] text-ink ${compact ? "text-[20px]" : "text-[28px]"}`}>
         Demo money, live prices.
       </h2>
       <p className="text-[14px] leading-[1.5] text-ink-2">
         This bet uses the engine&apos;s real numbers on the live Phoenix price, but nothing was signed or sent on-chain. It never shows on the proof page, and on the leaderboard it sits apart as your unranked demo row.
       </p>
+      {/* Demo only: one simulated path to the first touch, settled with the engine's amounts. */}
+      {demoBet ? <FastForwardButton bet={demoBet} className={`self-start ${compact ? "h-10 px-4 text-[14px]" : "h-[42px] px-5 text-[14px]"}`} /> : null}
+      <ReplaySimulationButton betId={betId} />
       {session.realAvailable ? (
         <button type="button" onClick={() => void session.connectWallet()} className={`btn btn-secondary self-start ${compact ? "h-10 px-4 text-[14px]" : "h-[42px] px-5 text-[14px]"}`}>
           Connect wallet for real bets

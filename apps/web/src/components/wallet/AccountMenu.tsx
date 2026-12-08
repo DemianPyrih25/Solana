@@ -6,6 +6,7 @@ import { shortAddress, usd } from "@/lib/format";
 import { useBalance } from "@/lib/wallet/use-balance";
 import { useWallet } from "@/lib/wallet/WalletProvider";
 import { ArrowRight, ChevronDown, Wallet } from "../ui/icons";
+import { Nums } from "../ui/Nums";
 import { Copy, Power } from "./wallet-icons";
 
 /**
@@ -114,11 +115,15 @@ export function AccountMenu({ className = "", look = "shell" }: { className?: st
               <span className="t-kpi">{bal ? usd(bal.balance) : balance.error ? "—" : "…"}</span>
             </div>
             {bal && bal.idleTotal > 0 ? (
-              <p className="mt-1.5 text-[12px] text-ink-2">{usd(bal.idleTotal)} from settled bets is ready to collect.</p>
+              <p className="mt-1.5 text-[12px] text-ink-2">
+                <span className="num">{usd(bal.idleTotal)}</span> from settled bets is ready to collect.
+              </p>
             ) : null}
             <p className="mt-1.5 text-[12px] leading-normal text-ink-3">
-              {bal?.whereIsMyMoney ?? (balance.error ? "Balance unavailable right now." : "Your winnings and returned stakes land here, on Phoenix.")}
-              {bal ? ` Withdrawing to your wallet costs ${usd(bal.withdrawFeeUsd)}.` : ""}
+              <Nums>
+                {bal?.whereIsMyMoney ?? (balance.error ? "Balance unavailable right now." : "Your winnings and returned stakes land here, on Phoenix.")}
+                {bal ? ` Withdrawing to your wallet costs ${usd(bal.withdrawFeeUsd)}.` : ""}
+              </Nums>
             </p>
           </div>
           <div className="flex flex-col p-1.5">

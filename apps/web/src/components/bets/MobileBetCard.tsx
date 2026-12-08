@@ -7,8 +7,11 @@ import { Grain } from "../ui/Grain";
 import { floorOf, liveChanceOf, resultOf, targetOf } from "./bet-math";
 import { BetQuestionText, BetTag, ResultPill, tugPoster } from "./bits";
 import { cashOutState } from "./OpenBetRow";
+import { Nums } from "../ui/Nums";
 import { howSettled, SettleThumb } from "./SettledRow";
 import { WhyChanceTrigger } from "../why/WhyChanceTrigger";
+import { nearBadgeOf } from "@/lib/near-level";
+import { FastForwardButton } from "./FastForward";
 
 /** M7 open bet card (SOL Bet pT9Mn): question, live-chance tug, worth now + cash out. */
 export function MobileOpenCard({
@@ -30,18 +33,21 @@ export function MobileOpenCard({
   const value = bet.cashOutValue ?? null;
   const delta = value !== null ? value - bet.stake : null;
   const co = cashOutState(bet, blocked);
-  // 22 px as in M7; long levels ("$1,600 before $1,350") step down so the line never wraps next to "entry 52.0%".
+  // 22 px as in M7; long levels ("$1,600 before $1,350") step down so the line never wraps or clips next to
+  // "entry 52.0%". Steps sized for Inter 500 with mono prices (≈ 0.52 em a character, 235 px at 390 wide).
   const chars = `${bet.symbol} ${level(targetOf(bet))} before ${level(floorOf(bet))}`.length;
-  const qSize = chars <= 22 ? 22 : chars <= 25 ? 20 : 18;
+  const qSize = chars <= 19 ? 22 : chars <= 22 ? 20 : chars <= 24 ? 18 : 16;
   return (
     <article className="flex flex-col gap-3.5 rounded-[14px] border border-line bg-card p-[18px]">
       <div className="flex items-center justify-between gap-2">
         <Link href={href} className="min-w-0 overflow-hidden rounded-sm">
           <BetQuestionText bet={bet} size={qSize} tracking={-0.4} gap={6} lineHeight={1} tinted lead={bet.symbol} question={false} className="!flex-nowrap whitespace-nowrap" />
         </Link>
-        <span className="num shrink-0 whitespace-nowrap text-[12px] leading-[15px] text-ink-3">entry {pct(bet.chanceAtEntry)}</span>
+        <span className="shrink-0 whitespace-nowrap text-[12px] leading-[15px] text-ink-3">
+          entry <span className="num">{pct(bet.chanceAtEntry)}</span>
+        </span>
       </div>
-      {bet.status === "NEAR_TARGET" || bet.status === "NEAR_STOP" || bet.status === "TRIGGER_STUCK" || bet.status === "LIQ_RISK" || bet.status === "MARKET_HALTED" || bet.status === "PENDING" ? (
+      {nearBadgeOf(bet) !== null || bet.status === "TRIGGER_STUCK" || bet.status === "LIQ_RISK" || bet.status === "MARKET_HALTED" || bet.status === "PENDING" ? (
         <span className="-my-1 flex">
           <BetTag bet={bet} />
         </span>
@@ -74,7 +80,9 @@ export function MobileOpenCard({
       )}
       <div className="flex items-center justify-between gap-3 border-t border-line pt-3.5">
         <div className="flex min-w-0 flex-col gap-[3px]">
-          <span className="text-[12px] leading-[15px] text-ink-3">Worth now · staked {usd(bet.stake).replace(/\.00$/, "")}</span>
+          <span className="text-[12px] leading-[15px] text-ink-3">
+            Worth now · staked <span className="num">{usd(bet.stake).replace(/\.00$/, "")}</span>
+          </span>
           <span className="flex items-end gap-2">
             <span className="num text-[24px] font-medium leading-none tracking-[-0.01em] text-ink">{value !== null ? usd(value) : "—"}</span>
             {delta !== null ? <span className={`num text-[12px] leading-[15px] ${delta >= 0 ? "text-up-text" : "text-down-text"}`}>{usdSigned(delta)}</span> : null}
@@ -90,6 +98,7 @@ export function MobileOpenCard({
           {co.label}
         </button>
       </div>
+      <FastForwardButton bet={bet} variant="link" className="-mt-1" />
     </article>
   );
 }
@@ -103,9 +112,12 @@ export function MobileSettledCard({ bet, href }: { bet: BetView; href: string })
       <span className="flex min-w-0 flex-1 flex-col gap-1.5">
         <span className="flex items-center gap-2">
           <ResultPill bet={bet} />
-          <span className="num truncate text-[12px] leading-[15px] text-ink-3">{howSettled(bet)}</span>
+          <span className="truncate text-[12px] leading-[15px] text-ink-3">
+            <Nums>{howSettled(bet)}</Nums>
+          </span>
         </span>
-        <BetQuestionText bet={bet} size={19} tracking={-0.4} gap={5} lead={bet.symbol} question={false} />
+        {/* 17 px (was 19 in the serif): Inter with mono prices sets wider, and "SOL $60 before $54" stays on one line beside the P&L. */}
+        <BetQuestionText bet={bet} size={17} tracking={-0.4} gap={5} lead={bet.symbol} question={false} />
       </span>
       <span className={`t-figure shrink-0 ${r === null ? "text-ink-3" : r >= 0 ? "text-up" : "text-down"}`}>{r === null ? "—" : usdSigned(r)}</span>
     </Link>

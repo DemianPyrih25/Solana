@@ -10,7 +10,7 @@ export const STATUS_COPY: Record<BetStatus, { label: string; tone: StatusTone; s
   FAILED_OPEN: { label: "Not placed", tone: "neutral", settled: true },
   OPEN: { label: "Live", tone: "neutral", settled: false },
   NEAR_TARGET: { label: "Near target", tone: "up", settled: false },
-  NEAR_STOP: { label: "Near stop", tone: "down", settled: false },
+  NEAR_STOP: { label: "Near floor", tone: "down", settled: false },
   TRIGGER_STUCK: { label: "Target reached, tap to collect", tone: "up", settled: false },
   LIQ_RISK: { label: "Cash out recommended", tone: "warn", settled: false },
   LONG_OPEN: { label: "Still open", tone: "neutral", settled: false },

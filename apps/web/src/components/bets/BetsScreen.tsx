@@ -27,6 +27,8 @@ import { SuggestMini } from "./SuggestMini";
 import { ALERT_DISTANCE, useBetAlerts } from "./use-bet-alerts";
 import { previewCashOutState, useCashOut } from "./use-cash-out";
 import { useMyBets } from "./use-my-bets";
+import { Nums } from "../ui/Nums";
+import { winStats, winStatsLine } from "@/lib/win-rate";
 
 /** Prefilled ticket with the same levels (§5.2 F8 "Bet again with the same levels"). */
 export const betAgainHref = (b: Pick<BetView, "symbol" | "upper" | "lower" | "direction" | "stake">) =>
@@ -108,7 +110,7 @@ export function BetsScreen() {
     return shell(
       <div className="page-app pb-20 pt-10">
         <div role="alert" className="card flex flex-col items-center gap-4 px-6 py-16 text-center">
-          <p className="font-serif text-[28px] tracking-[-0.6px]">We couldn&apos;t load your bets.</p>
+          <p className="font-display text-[28px] tracking-[-0.6px]">We couldn&apos;t load your bets.</p>
           <p className="max-w-[440px] text-[14px] leading-[1.5] text-ink-2">
             {bets.error.message || "Before can't reach its server right now."} Your bets are safe on Phoenix either way: they settle on their own.
           </p>
@@ -166,7 +168,9 @@ export function BetsScreen() {
   const nearestD = nearest ? distancesOf(nearest) : null;
   // Chip order as in 08: SOL · BTC · ETH first (the markets people bet most), then the rest A–Z.
   const symbols = [...new Set(p.open.map((b) => b.symbol))].sort((a, b) => chipRank(a) - chipRank(b) || a.localeCompare(b));
-  const winRate = p.settled.length ? p.won / p.settled.length : null;
+  // Only bets settled at the target or the floor count; cash-outs are shown apart (lib/win-rate).
+  const wins = winStats(p.settled);
+  const winRate = wins.rate;
   const updatedLabel = clock(now);
   const previewBet = mock && previewId !== null ? (all.find((b) => b.id === previewId) ?? null) : null;
   const preview = cash.state.step === "idle" && previewBet !== null;
@@ -218,10 +222,10 @@ export function BetsScreen() {
       {/* ---------- M7 header + night summary + segmented (phones) ---------- */}
       <header className="flex items-end justify-between md:hidden">
         <div className="flex flex-col gap-1">
-          <p className="num text-[14px] leading-[17px] text-ink-3">
+          <p className="text-[14px] leading-[17px] text-ink-3 tabular-nums">
             {p.open.length} open · {settledAll.length} settled
           </p>
-          <h1 className="flex items-center gap-2.5 font-serif text-[36px] leading-[1.05] tracking-[-1.1px] text-ink">
+          <h1 className="flex items-center gap-2.5 font-display text-[36px] leading-[1.05] tracking-[-1.1px] text-ink">
             My bets {demo ? <DemoTag /> : null}
           </h1>
         </div>
@@ -238,10 +242,10 @@ export function BetsScreen() {
         <div className="flex flex-col gap-1.5">
           <p className="text-[13px] leading-4 text-on-night-2">Worth now · live prices</p>
           <p className="flex flex-wrap items-end gap-x-2.5">
-            <span className="num font-serif text-[44px] leading-none tracking-[-1.3px] text-on-night">{p.valued.length ? usd(p.worth) : "—"}</span>
+            <span className="num text-[44px] leading-none tracking-[-1.3px] text-on-night">{p.valued.length ? usd(p.worth) : "—"}</span>
             {p.valued.length ? (
-              <span className={`num pb-0.5 text-[12px] leading-[15px] ${p.worth >= p.worthStake ? "text-up-night" : "text-down-night"}`}>
-                {usdSigned(p.worth - p.worthStake)} on {usd(p.atStake).replace(/\.00$/, "")} staked
+              <span className={`pb-0.5 text-[12px] leading-[15px] ${p.worth >= p.worthStake ? "text-up-night" : "text-down-night"}`}>
+                <span className="num">{usdSigned(p.worth - p.worthStake)}</span> on <span className="num">{usd(p.atStake).replace(/\.00$/, "")}</span> staked
               </span>
             ) : null}
           </p>
@@ -249,7 +253,7 @@ export function BetsScreen() {
         <dl className="grid grid-cols-3 border-t border-night-line pt-3.5">
           <NightStat label="If all hit" value={usdSigned(p.ifAllHit)} />
           <NightStat label="All-time" value={p.settled.length ? usdSigned(p.pnl) : "—"} />
-          <NightStat label="Won" value={`${p.won} of ${p.settled.length}`} />
+          <NightStat label="Won" value={`${wins.won} of ${wins.decided}`} />
         </dl>
       </section>
       <div role="tablist" aria-label="Bets" className="flex rounded-full bg-ink-a1 p-1 md:hidden">
@@ -295,7 +299,9 @@ export function BetsScreen() {
           <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 t-page text-ink">
             My bets {demo ? <DemoTag label="Demo · on this device" /> : null}
           </h1>
-          <p className="num text-[15px] leading-[1.55] text-ink-2">{subtitle}</p>
+          <p className="text-[15px] leading-[1.55] text-ink-2">
+            <Nums>{subtitle}</Nums>
+          </p>
         </div>
         <Link href="/markets" className="btn btn-primary shrink-0 px-[22px] py-[13px] text-[15px] leading-[18px]">
           New bet
@@ -317,7 +323,7 @@ export function BetsScreen() {
           sub={p.settled.length ? `On ${usd(p.settledStake).replace(/\.00$/, "")} staked` : "Nothing settled yet"}
           className="md:border-l-0 lg:border-l"
         />
-        <Stat label="Win rate" value={winRate !== null ? pct(winRate, 0) : "—"} sub={`${p.won} of ${p.settled.length} settled`} />
+        <Stat label="Win rate" value={winRate !== null ? pct(winRate, 0) : "—"} sub={winStatsLine(wins)} />
       </dl>
 
       {/* 08 rhythm: 53 px from the KPI rule to the tabs (the page gap less 2). */}
@@ -455,7 +461,7 @@ export function BetsScreen() {
               </>
             ) : (
               <div className="flex flex-col items-start gap-3 rounded-[14px] border border-line bg-card px-7 py-8">
-                <p className="font-serif text-[24px] tracking-[-0.5px]">
+                <p className="font-display text-[24px] tracking-[-0.5px]">
                   {p.open.length ? "No open bets match these filters." : "No open bets right now."}
                 </p>
                 {p.open.length ? (
@@ -483,13 +489,14 @@ export function BetsScreen() {
       <section aria-labelledby="settled-title" className={`hidden flex-col gap-[18px] md:flex ${showOpen ? "pt-6" : ""}`}>
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <div className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
-            <h2 id="settled-title" className="font-serif text-[22px] leading-[1.25] tracking-[-0.8px] text-ink">
+            <h2 id="settled-title" className="font-display text-[22px] leading-[1.25] tracking-[-0.8px] text-ink">
               {tab === "open" ? "Recently settled" : "Settled"}
             </h2>
             <span className="t-label">{tab === "open" ? "Last 14 days" : `${settledShown.length} ${settledShown.length === 1 ? "bet" : "bets"}`}</span>
             {(tab === "open" ? recent : settledShown).length ? (
-              <span className={`t-label num ${(tab === "open" ? recentNet : settledNet) >= 0 ? "!text-up-text" : "!text-down-text"}`}>
-                Net {usdSigned(tab === "open" ? recentNet : settledNet)} on {usd(tab === "open" ? recentStake : settledShown.reduce((s, b) => s + b.stake, 0)).replace(/\.00$/, "")} staked
+              <span className={`t-label ${(tab === "open" ? recentNet : settledNet) >= 0 ? "!text-up-text" : "!text-down-text"}`}>
+                Net <span className="num">{usdSigned(tab === "open" ? recentNet : settledNet)}</span> on{" "}
+                <span className="num">{usd(tab === "open" ? recentStake : settledShown.reduce((s, b) => s + b.stake, 0)).replace(/\.00$/, "")}</span> staked
               </span>
             ) : null}
           </div>
@@ -538,9 +545,11 @@ export function BetsScreen() {
             onClick={cashAll}
             disabled={cashBlocked !== null || busy || !p.valued.length}
             title={cashBlocked ?? (demo ? "Demo cash-out at live prices" : "One wallet signature per bet")}
-            className="btn num bg-on-night px-[18px] py-2.5 text-[14px] leading-[17px] text-night hover:opacity-90"
+            className="btn bg-on-night px-[18px] py-2.5 text-[14px] leading-[17px] text-night hover:opacity-90"
           >
-            Cash out all · {usd(p.worth)}
+            <span>
+              Cash out all · <span className="num">{usd(p.worth)}</span>
+            </span>
           </button>
         </div>
       ) : null}
@@ -598,7 +607,9 @@ function Stat({
     <div className={`flex flex-col gap-2 pb-5 pt-[22px] ${first ? "pl-0 pr-6" : "border-l border-line px-6"} ${className}`}>
       <dt className="t-stat-label">{label}</dt>
       <dd className={`t-kpi ${tone === "up" ? "text-up" : tone === "down" ? "text-down" : "text-ink"}`}>{value}</dd>
-      <dd className={`num text-[12px] leading-[15px] tracking-[0.01em] ${subTone === "up" ? "text-up-text" : subTone === "down" ? "text-down-text" : "text-ink-3"}`}>{sub}</dd>
+      <dd className={`text-[12px] leading-[15px] tracking-[0.01em] ${subTone === "up" ? "text-up-text" : subTone === "down" ? "text-down-text" : "text-ink-3"}`}>
+        <Nums>{sub}</Nums>
+      </dd>
     </div>
   );
 }
@@ -612,7 +623,9 @@ function FilterChip({ pressed, onClick, label, count, icon }: { pressed: boolean
       className={`flex h-[30px] items-center gap-[7px] rounded-full px-3 text-[13px] leading-4 transition-colors ${pressed ? "bg-ink text-on-ink" : "text-ink-2 shadow-[inset_0_0_0_1px_var(--c-line-2)] hover:text-ink"}`}
     >
       {icon}
-      {label}
+      <span>
+        <Nums>{label}</Nums>
+      </span>
       <span className={`num text-[12px] leading-[15px] ${pressed ? "text-on-ink-2" : "text-ink-3"}`}>{count}</span>
     </button>
   );
@@ -654,7 +667,7 @@ function SettledEmpty({
           <EmptyArt variant="small" className="size-full" />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-3.5">
-          <p className="flex flex-wrap items-end gap-x-[9px] font-serif text-[30px] leading-[30px] tracking-[-0.6px] text-ink">
+          <p className="flex flex-wrap items-end gap-x-[9px] font-display text-[30px] leading-[30px] tracking-[-0.6px] text-ink">
             {filtered ? `No settled ${s} bets` : "No settled bets"} <span className="before-word">yet.</span>
           </p>
           <p className="max-w-[460px] text-[14px] leading-[1.5] text-ink-2">
@@ -685,7 +698,7 @@ function BetsSkeleton() {
       <div className="flex items-end justify-between md:hidden">
         <div className="flex flex-col gap-1">
           <Shimmer className="h-[17px] w-32 rounded-[4px]" />
-          <p className="font-serif text-[36px] leading-[1.05] tracking-[-1.1px] text-ink">My bets</p>
+          <p className="font-display text-[36px] leading-[1.05] tracking-[-1.1px] text-ink">My bets</p>
         </div>
         <span aria-hidden="true" className="size-10 rounded-full shadow-[inset_0_0_0_1px_var(--c-line-2)]" />
       </div>

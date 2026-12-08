@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ProofRow } from "@/lib/api/types";
 import { STATUS_COPY, solscanTx } from "@/lib/bet-status";
 import { ago, pct, shortAddress, usd } from "@/lib/format";
+import { Nums } from "@/components/ui/Nums";
 import { ArrowUpRight } from "../ui/icons";
 import { Question } from "../ui/Question";
 import { StatusPill } from "../ui/StatusPill";
@@ -41,8 +42,8 @@ export function ProofList({ rows, now }: { rows: readonly ProofRow[]; now: numbe
                 <td className="px-6 py-4">
                   <BetCell r={r} now={now} />
                 </td>
-                <td className="num px-4 py-4 text-right font-sans text-[14px]">{r.stakeLabel ?? usd(r.stake)}</td>
-                <td className="num px-4 py-4 text-right font-sans text-[14px]">{r.chanceAtEntry != null ? pct(r.chanceAtEntry) : "—"}</td>
+                <td className="num px-4 py-4 text-right text-[14px]">{r.stakeLabel ?? usd(r.stake)}</td>
+                <td className="num px-4 py-4 text-right text-[14px]">{r.chanceAtEntry != null ? pct(r.chanceAtEntry) : "—"}</td>
                 <td className="px-4 py-4">
                   <StatusPill status={r.status} result={r.result} />
                 </td>
@@ -60,8 +61,10 @@ export function ProofList({ rows, now }: { rows: readonly ProofRow[]; now: numbe
             <BetCell r={r} now={now} />
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <StatusPill status={r.status} result={r.result} />
-              <span className="num font-sans text-[12px] text-ink-3">
-                {r.stakeLabel ?? usd(r.stake)} stake{r.chanceAtEntry != null ? ` · ${pct(r.chanceAtEntry)} at entry` : ""}
+              <span className="font-sans text-[12px] text-ink-3">
+                <Nums>
+                  {r.stakeLabel ?? usd(r.stake)} stake{r.chanceAtEntry != null ? ` · ${pct(r.chanceAtEntry)} at entry` : ""}
+                </Nums>
               </span>
             </div>
             <Links r={r} />
@@ -78,14 +81,14 @@ function BetCell({ r, now }: { r: ProofRow; now: number }) {
     <div>
       <p className="flex flex-wrap items-baseline gap-x-2">
         <span className="text-sm font-medium text-ink-2">{r.symbol}</span>
-        <Question className="font-serif text-xl" upper={r.upper} lower={r.lower} direction={r.direction} />
+        <Question className="font-display text-xl" upper={r.upper} lower={r.lower} direction={r.direction} />
         {r.isCanary ? (
           <span className="rounded-full border border-line-2 px-2 font-sans text-[12px] text-ink-3" title="Operator-wallet test bet, real and on mainnet">
             canary
           </span>
         ) : null}
       </p>
-      <p className="num mt-1 font-sans text-[12px] text-ink-3">
+      <p className="mt-1 font-sans text-[12px] text-ink-3">
         <span className="font-mono">{shortAddress(r.wallet)}</span> · opened {ago(r.openedAt, now)}
         {settled && r.settledAt ? ` · settled ${ago(r.settledAt, now)}` : ""}
       </p>

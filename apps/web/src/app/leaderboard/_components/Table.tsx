@@ -6,6 +6,7 @@ import { Grain } from "@/components/ui/Grain";
 import { ArrowRight } from "@/components/ui/icons";
 import type { GrainFillName } from "@/lib/grain-fills";
 import { pct, usdSigned } from "@/lib/format";
+import { Nums } from "@/components/ui/Nums";
 import { posterVars } from "./posters";
 import type { Caller } from "../board";
 
@@ -61,7 +62,7 @@ export function Move({ move, night = false }: { move: Caller["move"]; night?: bo
   return (
     <span className={`inline-flex items-center gap-[3px] ${text}`}>
       <span className={icon}>{up ? <ArrowUp size={12} /> : <ArrowDown size={12} />}</span>
-      <span className="num font-sans text-[12px] leading-[15px]">{Math.abs(move)}</span>
+      <span className="num text-[12px] leading-[15px]">{Math.abs(move)}</span>
       <span className="sr-only">{up ? "places up" : "places down"}</span>
     </span>
   );
@@ -117,7 +118,7 @@ export function RankedTable({
         ) : (
           rows.map((c, i) => (
             <div key={c.wallet} role="row" className={`${ROW_GRID} min-h-[62px] border-b border-line px-6 py-[15px]`}>
-              <span role="cell" className="num font-sans text-[14px] leading-[17px] text-ink-3">
+              <span role="cell" className="num text-[14px] leading-[17px] text-ink-3">
                 {String(c.rank).padStart(2, "0")}
               </span>
               <span role="cell" className="hidden lg:block">
@@ -128,18 +129,22 @@ export function RankedTable({
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span className="truncate font-sans text-[15px] font-medium leading-[18px] text-ink">{c.handle ?? c.wallet}</span>
                   {/* Phones drop the Bets / Win rate / Best bet columns: keep their gist under the name. */}
-                  <span className="num truncate font-sans text-[12px] leading-[15px] text-ink-3 lg:hidden">
+                  <span className="truncate font-sans text-[12px] leading-[15px] text-ink-3 lg:hidden">
                     {c.bets} bet{c.bets === 1 ? "" : "s"}
-                    {c.winRate !== null ? ` · ${pct(c.winRate, 0)}` : ""}
+                    <Nums>{c.winRate !== null ? ` · ${pct(c.winRate, 0)}` : ""}</Nums>
                   </span>
                 </span>
               </span>
-              <span role="cell" className="num hidden text-right font-sans text-[14px] leading-[17px] text-ink-2 lg:block">
+              <span role="cell" className="num hidden text-right text-[14px] leading-[17px] text-ink-2 lg:block">
                 {c.bets}
               </span>
-              <span role="cell" className="hidden items-center justify-end gap-2.5 lg:flex">
+              <span
+                role="cell"
+                className="hidden items-center justify-end gap-2.5 lg:flex"
+                title={`${c.won} of ${c.won + c.stopped} at a level${c.cashedOut ? ` · ${c.cashedOut} cashed out (not counted)` : ""}`}
+              >
                 <WinBar rate={c.winRate} />
-                <span className="num font-sans text-[14px] leading-[17px] text-ink">{c.winRate !== null ? pct(c.winRate, 0) : "—"}</span>
+                <span className="num text-[14px] leading-[17px] text-ink">{c.winRate !== null ? pct(c.winRate, 0) : "—"}</span>
               </span>
               <span role="cell" className={`t-figure text-right ${c.pnl < 0 ? "text-down" : "text-up"}`}>
                 {usdSigned(c.pnl)}

@@ -16,6 +16,7 @@ import { chance as chanceOf, type Direction, type Levels } from "@/lib/levels";
 import { sendEvent } from "@/lib/support";
 import { SupportLink } from "../support/SupportLink";
 import { Grain } from "../ui/Grain";
+import { Nums } from "../ui/Nums";
 import { RangeTrack } from "../ui/BetCard";
 import { WhyChanceButton } from "../ui/WhyChanceButton";
 import { WhyChanceTrigger } from "../why/WhyChanceTrigger";
@@ -191,7 +192,7 @@ function DesktopModal({ controller, state, shown, titleId, locked, mark, tick, w
   return (
     <div className="flex max-h-[calc(100dvh-40px)] flex-col">
       <header className="flex h-[70px] shrink-0 items-center justify-between gap-3 border-b border-line px-6">
-        <h2 id={titleId} className="shrink-0 whitespace-nowrap font-serif text-[22px] leading-[22px] tracking-[-0.5px] text-ink">
+        <h2 id={titleId} className="shrink-0 whitespace-nowrap font-display text-[22px] leading-[22px] tracking-[-0.5px] text-ink">
           {shown.demo ? "Confirm demo bet" : "Confirm your bet"}
         </h2>
         <HeadProgress phase={phase} />
@@ -269,7 +270,7 @@ function Summary({ shown, mark, tick, why }: { shown: Shown; mark: number; tick:
     <section aria-label="Your bet" className="flex flex-col gap-4 rounded-btn bg-canvas p-[18px]">
       <div className="flex items-center justify-between">
         <p className="flex items-center gap-2">
-          <span aria-hidden="true" className="flex size-5 items-center justify-center rounded-full bg-ink font-serif text-[11px] leading-none text-on-ink">
+          <span aria-hidden="true" className="flex size-5 items-center justify-center rounded-full bg-ink font-display text-[11px] leading-none text-on-ink">
             {shown.symbol.charAt(0)}
           </span>
           <span className="text-[13px] font-semibold leading-4 text-ink">{shown.symbol}</span>
@@ -284,8 +285,11 @@ function Summary({ shown, mark, tick, why }: { shown: Shown; mark: number; tick:
           <p className="text-[12px] leading-[15px] text-up-text">Target first</p>
         )}
       </div>
-      <p className="font-serif text-[28px] leading-none tracking-[-0.8px] text-ink">
-        Will {shown.symbol} hit <span className="text-up">{level(shown.target)}</span> <span className="before-word">before</span> <span className="text-down">{level(shown.stop)}?</span>
+      <p className="font-display text-[28px] leading-none tracking-[-0.8px] text-ink">
+        Will {shown.symbol} hit <span className="num text-up">{level(shown.target)}</span> <span className="before-word">before</span>{" "}
+        <span className="text-down">
+          <span className="num">{level(shown.stop)}</span>?
+        </span>
       </p>
       {up ? <RangeTrack floor={floor} target={top} now={mark} /> : <RangeTrack floor={top} target={floor} now={mark} />}
       <dl className="grid grid-cols-4 border-t border-line pt-3.5">
@@ -362,8 +366,12 @@ function Legs({ shown, tick }: { shown: Shown; tick: number }) {
       <dl>
         {rows.map(([k, v, tone]) => (
           <div key={k} className="flex items-center justify-between gap-3 border-t border-line py-[7px]">
-            <dt className="text-[13px] leading-4 text-ink-2">{k}</dt>
-            <dd className={`num text-[12px] leading-[15px] ${tone === "up" ? "text-up-text" : tone === "down" ? "text-down-text" : "text-ink"}`}>{v}</dd>
+            <dt className="text-[13px] leading-4 text-ink-2">
+              <Nums>{k}</Nums>
+            </dt>
+            <dd className={`text-[12px] leading-[15px] ${tone === "up" ? "text-up-text" : tone === "down" ? "text-down-text" : "text-ink"}`}>
+              <Nums>{v}</Nums>
+            </dd>
           </div>
         ))}
         <div className="flex items-center justify-between gap-3 border-t border-line py-[7px]">
@@ -448,8 +456,8 @@ function Steps({ state, shown, walletName, walletAddress, solUsd }: { state: Flo
             <p className="flex w-fit max-w-full items-center gap-[5px] whitespace-nowrap rounded-full bg-up-soft px-2 py-[5px]">
               <ShieldCheck size={13} className="shrink-0 text-up" />
               <span className="text-[12px] font-medium leading-[15px] text-ink">Simulation passed</span>
-              <span className="num min-w-0 truncate text-[12px] leading-[15px] text-ink-2">
-                −{d.deposit.needed ? d.deposit.usd.toFixed(2) : d.stakeUsd.toFixed(2)} USDC<span className="hidden sm:inline"> · no other balance changes</span>
+              <span className="min-w-0 truncate text-[12px] leading-[15px] text-ink-2">
+                <span className="num">−{d.deposit.needed ? d.deposit.usd.toFixed(2) : d.stakeUsd.toFixed(2)}</span> USDC<span className="hidden sm:inline"> · no other balance changes</span>
                 <span className="sm:hidden"> only</span>
               </span>
             </p>
@@ -466,12 +474,14 @@ function Steps({ state, shown, walletName, walletAddress, solUsd }: { state: Flo
             <div className="flex items-center gap-3.5 rounded-btn border border-line bg-canvas p-2">
               <Grain fill="confirm.pendingMark" className="size-[76px] shrink-0" />
               <div className="flex min-w-0 flex-col gap-1">
-                <p className="font-serif text-[18px] leading-[18px] text-ink">{signing ? "Waiting for your signature" : "Ready for your signature"}</p>
+                <p className="font-display text-[18px] leading-[18px] text-ink">{signing ? "Waiting for your signature" : "Ready for your signature"}</p>
                 <p className="text-[13px] leading-[1.45] text-ink-2">
                   {signing ? `Check ${walletName}. Nothing is sent until you approve.` : `Check the amounts above. Nothing is sent until you approve in ${walletName}.`}
                 </p>
-                <p className="num text-[12px] leading-[15px] text-ink-3">
-                  signing {usd(shown.stake)} · {level(shown.target)} before {level(shown.stop)}
+                <p className="text-[12px] leading-[15px] text-ink-3">
+                  <Nums>
+                    signing {usd(shown.stake)} · {level(shown.target)} before {level(shown.stop)}
+                  </Nums>
                 </p>
               </div>
             </div>
@@ -540,7 +550,9 @@ function DemoSteps({ state, shown }: { state: FlowState; shown: Shown }) {
             <p className="flex w-fit max-w-full items-center gap-[5px] whitespace-nowrap rounded-full bg-ink-a1 px-2 py-[5px]">
               <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-down" />
               <span className="text-[12px] font-medium leading-[15px] text-ink">Demo</span>
-              <span className="num min-w-0 truncate text-[12px] leading-[15px] text-ink-2">−{usd(shown.stake)} from your demo balance</span>
+              <span className="min-w-0 truncate text-[12px] leading-[15px] text-ink-2">
+                <span className="num">−{usd(shown.stake)}</span> from your demo balance
+              </span>
             </p>
           ) : null}
         </Step>
@@ -555,10 +567,12 @@ function DemoSteps({ state, shown }: { state: FlowState; shown: Shown }) {
             <div className="flex items-center gap-3.5 rounded-btn border border-line bg-canvas p-2">
               <Grain fill="confirm.pendingMark" className="size-[76px] shrink-0" />
               <div className="flex min-w-0 flex-col gap-1">
-                <p className="font-serif text-[18px] leading-[18px] text-ink">{signing ? "Simulating your signature" : "Ready to place"}</p>
+                <p className="font-display text-[18px] leading-[18px] text-ink">{signing ? "Simulating your signature" : "Ready to place"}</p>
                 <p className="text-[13px] leading-[1.45] text-ink-2">Check the amounts above. Demo money only: nothing is sent on-chain.</p>
-                <p className="num text-[12px] leading-[15px] text-ink-3">
-                  demo {usd(shown.stake)} · {level(shown.target)} before {level(shown.stop)}
+                <p className="text-[12px] leading-[15px] text-ink-3">
+                  <Nums>
+                    demo {usd(shown.stake)} · {level(shown.target)} before {level(shown.stop)}
+                  </Nums>
                 </p>
               </div>
             </div>
@@ -617,7 +631,9 @@ function Step({
             {status === "done" ? "✓ Done" : status === "current" ? "Current" : "Next"}
           </p>
         </div>
-        <p className={`text-[13px] leading-4 ${status === "next" ? "text-ink-3" : "text-ink-2"}`}>{detail}</p>
+        <p className={`text-[13px] leading-4 ${status === "next" ? "text-ink-3" : "text-ink-2"}`}>
+          <Nums>{detail}</Nums>
+        </p>
         {children}
       </div>
     </li>
@@ -679,12 +695,14 @@ function Requote({ message, previous, shown }: { message: string; previous: Requ
   return (
     <div className="flex flex-col gap-3 rounded-btn border border-line bg-canvas p-4">
       <p role="status" className="text-[15px] font-medium leading-[18px] text-ink">
-        {message}
+        <Nums>{message}</Nums>
       </p>
       <dl className="flex flex-col">
         {rows.map(([k, before, now]) => (
           <div key={k} className="flex items-center justify-between gap-3 border-t border-line py-2 text-[13px]">
-            <dt className="text-ink-2">{k}</dt>
+            <dt className="text-ink-2">
+              <Nums>{k}</Nums>
+            </dt>
             <dd className="num text-[12px] text-ink">
               {before && before !== now ? <span className="mr-2 text-ink-3 line-through">{before}</span> : null}
               {now}
@@ -692,7 +710,9 @@ function Requote({ message, previous, shown }: { message: string; previous: Requ
           </div>
         ))}
       </dl>
-      <p className="text-[12px] text-ink-3">The price moved while you were deciding. Stake stays {usd(shown.stake)}.</p>
+      <p className="text-[12px] text-ink-3">
+        The price moved while you were deciding. Stake stays <span className="num">{usd(shown.stake)}</span>.
+      </p>
     </div>
   );
 }
@@ -704,7 +724,9 @@ function ErrorPanel({ controller, error }: { controller: BetFlowDriver; error: F
   return (
     <div className="flex flex-col gap-3">
       <Panel title={error.title} tone="down">
-        <span className="text-ink">{error.message}</span>
+        <span className="text-ink">
+          <Nums>{error.message}</Nums>
+        </span>
       </Panel>
       {error.nothingCharged && !/charged/i.test(error.message) && error.kind !== "needs_funding" ? <p className="text-[12px] text-ink-3">Nothing was charged.</p> : null}
       {error.links.length > 0 ? (
@@ -862,7 +884,7 @@ function PhoneSheet({ controller, state, shown, titleId, locked, mark, tick, wal
           <span className="h-[5px] w-9 rounded-[3px] bg-line-2" />
         </div>
         <header className="flex items-center justify-between">
-          <h2 id={titleId} className="font-serif text-[28px] leading-[28px] tracking-[-0.8px] text-ink">
+          <h2 id={titleId} className="font-display text-[28px] leading-[28px] tracking-[-0.8px] text-ink">
             {shown.demo ? "Confirm demo bet" : "Confirm your bet"}
           </h2>
           <button
@@ -876,8 +898,9 @@ function PhoneSheet({ controller, state, shown, titleId, locked, mark, tick, wal
           </button>
         </header>
         <div className="flex flex-col gap-3.5">
-          <p className="font-serif text-[22px] leading-none tracking-[-0.4px] text-ink">
-            {shown.symbol} hits <span className="text-up">{level(shown.target)}</span> <span className="before-word">before</span> <span className="text-down">{level(shown.stop)}</span>
+          <p className="font-display text-[22px] leading-none tracking-[-0.4px] text-ink">
+            {shown.symbol} hits <span className="num text-up">{level(shown.target)}</span> <span className="before-word">before</span>{" "}
+            <span className="num text-down">{level(shown.stop)}</span>
           </p>
           {up ? (
             <RangeTrack
@@ -905,7 +928,7 @@ function PhoneSheet({ controller, state, shown, titleId, locked, mark, tick, wal
           <div className="flex items-center justify-between border-t border-line py-[9.5px]">
             <dt className="text-[15px] leading-[18px] text-ink-2">
               If right
-              {Number.isFinite(shown.back) ? ` · get back ${usd(shown.back)}` : ""}
+              <Nums>{Number.isFinite(shown.back) ? ` · get back ${usd(shown.back)}` : ""}</Nums>
             </dt>
             <dd className="num text-[16px] font-semibold leading-[19px] text-up">{Number.isFinite(shown.back) ? `+${usd(Math.max(0, shown.back - shown.stake))}` : "—"}</dd>
           </div>
@@ -948,7 +971,9 @@ function PhoneSheet({ controller, state, shown, titleId, locked, mark, tick, wal
 function Row({ k, v, tone, mono = false }: { k: string; v: string; tone?: "down"; mono?: boolean }) {
   return (
     <div className="flex items-center justify-between gap-3 border-t border-line py-[9.5px]">
-      <dt className="text-[15px] leading-[18px] text-ink-2">{k}</dt>
+      <dt className="text-[15px] leading-[18px] text-ink-2">
+        <Nums>{k}</Nums>
+      </dt>
       <dd className={`text-[14px] leading-[17px] ${mono ? "font-mono" : "num"} ${tone === "down" ? "text-down-text" : "text-ink"}`}>{v}</dd>
     </div>
   );
@@ -968,9 +993,13 @@ function PhoneLegs({ shown, tick }: { shown: Shown; tick: number }) {
   return (
     <dl className="flex flex-col">
       {rows.map(([k, v, tone], i) => (
-        <div key={k} className={`num flex items-center justify-between py-1.5 text-[12px] leading-[15px] ${i ? "border-t border-line" : ""}`}>
-          <dt className="text-ink-2">{k}</dt>
-          <dd className={tone === "up" ? "text-up-text" : tone === "down" ? "text-down-text" : "text-ink"}>{v}</dd>
+        <div key={k} className={`flex items-center justify-between py-1.5 text-[12px] leading-[15px] ${i ? "border-t border-line" : ""}`}>
+          <dt className="text-ink-2">
+            <Nums>{k}</Nums>
+          </dt>
+          <dd className={tone === "up" ? "text-up-text" : tone === "down" ? "text-down-text" : "text-ink"}>
+            <Nums>{v}</Nums>
+          </dd>
         </div>
       ))}
     </dl>

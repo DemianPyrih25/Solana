@@ -149,7 +149,7 @@ export function MobileStepper({ current }: { current: number }) {
 export function FormHead({ title, sub }: { title: ReactNode; sub: ReactNode }) {
   return (
     <div className="flex flex-col gap-[14px]">
-      <h1 className="font-serif text-[36px] leading-[1.05] tracking-[-1.1px] text-ink lg:text-[44px] lg:tracking-[-1.4px]">
+      <h1 className="font-display text-[36px] leading-[1.05] tracking-[-1.1px] text-ink lg:text-[44px] lg:tracking-[-1.4px]">
         {title}
       </h1>
       <p className="t-body text-ink-2">{sub}</p>
@@ -203,7 +203,7 @@ export function AsideCaption({
       <span className="text-[12px] font-medium leading-[15px] tracking-[0.01em] text-ink-3">
         {kicker}
       </span>
-      <p className="font-serif text-[18px] leading-[1.3] text-ink">{text}</p>
+      <p className="font-display text-[15px] leading-[1.3] text-ink md:text-[18px]">{text}</p>
     </div>
   );
 }

@@ -19,6 +19,7 @@
  */
 import { cashOut, DEFAULT_CONFIG, estimatedExitVwap, holdValue, liveChance, type Direction } from "@before/core";
 import type { MarketSymbol, MyBetView, QuoteResponse } from "../api-types";
+import { winRateOf } from "../win-rate";
 
 export const DEMO_START_BALANCE = 100;
 /** Prefix of every demo bet id and signature: never a real transaction. */
@@ -64,12 +65,28 @@ export interface DemoBet {
   readonly returned: number | null;
   /** Price the bet left at (level ∓ slippage, or the cash-out exit). */
   readonly exitPrice: number | null;
-  /** How it settled: a live mark, the candle catch-up, or the user's cash-out. */
-  readonly settledBy: "live" | "candles" | "cashout" | null;
+  /** How it settled: a live mark, the candle catch-up, the user's cash-out, or a "Fast-forward (demo)" simulation. */
+  readonly settledBy: "live" | "candles" | "cashout" | "simulation" | null;
+  /** Set when a Fast-forward simulation settled it: enough to re-draw the same path ("Replay"). */
+  readonly simulation?: DemoSimulation;
   /** True when one candle reached both levels and the order had to be inferred (closest to the candle open). */
   readonly ambiguous?: boolean;
   /** Last moment (ms) a price for this bet's market was checked; the catch-up starts here. */
   readonly checkedAt: number;
+}
+
+/** What a Fast-forward run recorded (demo only, this device only). The path is re-made from the seed. */
+export interface DemoSimulation {
+  readonly seed: number;
+  /** Live mark the path started from. */
+  readonly start: number;
+  /** σ per √day used (realized 1h volatility, or the quote's). */
+  readonly sigmaDay: number;
+  /** Where the σ came from. */
+  readonly sigmaSource: "realized-1h" | "quote";
+  readonly hit: "upper" | "lower";
+  /** Simulated days to the touch (funding is charged for real time open + these). */
+  readonly simDays: number;
 }
 
 export interface DemoState {
@@ -399,6 +416,35 @@ export function cashOutDemoBet(state: DemoState, id: string, mark: number, now: 
   };
 }
 
+/**
+ * Settles an OPEN demo bet with a Fast-forward simulation (demo only): the touched level with the
+ * engine's exit (level ∓ display slippage), §4.5 amount via {@link returnAt} with funding for the
+ * real time open plus the simulated time to the touch. Credits the demo balance. Throws
+ * {@link DemoError} NOT_OPEN when the bet already settled (e.g. a live touch during the animation).
+ */
+export function settleDemoBySimulation(state: DemoState, id: string, sim: DemoSimulation, now: number): { state: DemoState; bet: DemoBet } {
+  const bet = state.bets.find((b) => b.id === id);
+  if (!bet) throw new DemoError("NOT_FOUND", "This demo bet doesn't exist anymore.");
+  if (bet.status !== "OPEN") throw new DemoError("NOT_OPEN", "This bet has already settled.");
+  const which = (bet.target === bet.upper) === (sim.hit === "upper") ? "target" : "stop";
+  const exit = levelExit(bet, which);
+  const fundedUntil = now + Math.max(0, sim.simDays) * DAY_MS;
+  const closed: DemoBet = {
+    ...bet,
+    status: which === "target" ? "WON" : "LOST_STOP",
+    settledAt: now,
+    returned: returnAt(bet, exit, fundedUntil),
+    exitPrice: exit,
+    settledBy: "simulation",
+    simulation: sim,
+    checkedAt: now,
+  };
+  return {
+    state: { ...state, balance: r2(state.balance + (closed.returned ?? 0)), bets: state.bets.map((b) => (b.id === id ? closed : b)) },
+    bet: closed,
+  };
+}
+
 // ------------------------------------------------------------------ views
 
 function money(x: number): string {
@@ -412,13 +458,14 @@ export function priceText(x: number): string {
 }
 
 function statusLineOf(b: DemoBet): string {
+  const sim = b.settledBy === "simulation" ? " (simulated, Fast-forward)" : "";
   switch (b.status) {
     case "OPEN":
       return `Demo · live: ${priceText(b.target)} or ${priceText(b.stop)}, whichever comes first.`;
     case "WON":
-      return `Demo · ${priceText(b.target)} came first. Got back ${money(b.returned ?? 0)}.`;
+      return `Demo · ${priceText(b.target)} came first${sim}. Got back ${money(b.returned ?? 0)}.`;
     case "LOST_STOP":
-      return `Demo · ${priceText(b.stop)} came first. Got back ${money(b.returned ?? 0)}.`;
+      return `Demo · ${priceText(b.stop)} came first${sim}. Got back ${money(b.returned ?? 0)}.`;
     case "CASHED_OUT":
       return `Demo · cashed out for ${money(b.returned ?? 0)}.`;
   }
@@ -488,6 +535,8 @@ export interface DemoSummary {
   readonly won: number;
   readonly lost: number;
   readonly cashedOut: number;
+  /** won / (won + lost): bets settled at the target or the floor only; cash-outs are not losses (lib/win-rate). */
+  readonly winRate: number | null;
   /** Net result of settled bets (returned − stake). */
   readonly pnl: number;
   /** Best single settled result, or null. */
@@ -525,6 +574,7 @@ export function demoSummary(state: DemoState): DemoSummary {
     won,
     lost,
     cashedOut,
+    winRate: winRateOf(won, lost),
     pnl: r2(pnl),
     best: best === null ? null : r2(best),
   };

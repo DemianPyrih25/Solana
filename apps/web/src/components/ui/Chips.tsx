@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { LiveDot } from "./Badges";
+import { Nums } from "./Nums";
 import { GripVertical } from "./icons";
 
 /** Glass live chip on charts: "● SOL $61.83 · live price" (Inter 12 ink, 6 px radius). */
@@ -7,7 +8,9 @@ export function LiveChip({ children, className = "" }: { children: ReactNode; cl
   return (
     <span className={`live-chip ${className}`}>
       <LiveDot />
-      {children}
+      <span>
+        <Nums>{children}</Nums>
+      </span>
     </span>
   );
 }

@@ -12,11 +12,13 @@ import { GRAIN_FILLS } from "@/lib/grain-fills";
 import { outcomeCopy } from "@/lib/outcomes";
 import { Art } from "../ui/Art";
 import { Grain } from "../ui/Grain";
+import { Nums } from "../ui/Nums";
 import { ArrowRight, ArrowUpRight, Check, Twitter } from "../ui/icons";
 import { chanceAt, dayTimeUtc, floorOf, resultOf, settledKind, shortSig, sizeEstimate, targetOf, tickOf } from "./bet-math";
 import { sameShapeLevels } from "@/lib/levels";
 import { BetQuestionText, ExampleBadge } from "./bits";
 import { Download, Link2, SlidersH } from "./icons";
+import { ReplaySimulationButton, useDemoSimulation } from "./FastForward";
 
 const solscanTx = (sig: string) => `https://solscan.io/tx/${encodeURIComponent(sig)}`;
 const two = (n: number) => String(n).padStart(2, "0");
@@ -62,6 +64,7 @@ const TOUCH_X = 0.614;
  * strip of other bets. Lost and cashed-out bets use the same layout with their own words.
  */
 export function BetSettled({ bet, all, suffix, mock, demo = false }: { bet: BetView; all: readonly BetView[]; suffix: string; mock: boolean; demo?: boolean }) {
+  const simulated = useDemoSimulation(bet.id) !== null;
   const kind = settledKind(bet);
   const balanceName = demo ? "demo balance" : "Before balance";
   const markets = useMarkets();
@@ -137,16 +140,20 @@ export function BetSettled({ bet, all, suffix, mock, demo = false }: { bet: BetV
             <span aria-hidden="true" className={`flex size-[22px] items-center justify-center rounded-full ${lost ? "bg-down" : kind === "cashed" ? "bg-ink-3" : "bg-up"} text-on-ink`}>
               <Check size={12} strokeWidth={2.5} />
             </span>
-            <span className="num text-[12px] leading-[15px] text-ink-2">
+            <span className="text-[12px] leading-[15px] text-ink-2 tabular-nums">
               {won ? "Bet won" : lost ? "Bet lost" : kind === "cashed" ? "Cashed out" : "Not placed"} · {dayTimeUtc(when)} UTC
             </span>
-            <span className="num text-[12px] leading-[15px] text-ink-3">·&nbsp; you took a {pct(bet.chanceAtEntry)} shot</span>
+            <span className="text-[12px] leading-[15px] text-ink-3">
+              ·&nbsp; you took a <span className="num">{pct(bet.chanceAtEntry)}</span> shot
+            </span>
           </p>
-          <h1 className="font-serif text-[40px] leading-[1.05] tracking-[-1.8px] text-ink md:text-[54px]">
-            {won ? `${bet.symbol} touched ${level(t)}` : lost ? `${bet.symbol} touched ${level(f)}` : `${bet.symbol} ${level(t)}`}
+          <h1 className="font-display text-[40px] leading-[1.05] tracking-[-1.8px] text-ink md:text-[54px]">
+            <Nums>{won ? `${bet.symbol} touched ${level(t)}` : lost ? `${bet.symbol} touched ${level(f)}` : `${bet.symbol} ${level(t)}`}</Nums>
             <br />
             <span className="before-word">before</span>
-            <span className="ml-3.5">{won ? `${level(f)}.` : lost ? `${level(t)}.` : `${level(f)}?`}</span>
+            <span className="ml-3.5">
+              <Nums>{won ? `${level(f)}.` : lost ? `${level(t)}.` : `${level(f)}?`}</Nums>
+            </span>
           </h1>
           {back !== null ? (
             <p className="flex flex-wrap items-center gap-3">
@@ -158,10 +165,12 @@ export function BetSettled({ bet, all, suffix, mock, demo = false }: { bet: BetV
             </p>
           ) : null}
           <p className="max-w-[460px] text-[15px] leading-[1.55] text-ink-2">
-            {bet.statusLine ??
-              (won
-                ? `Your ${usd(bet.stake).replace(/\.00$/, "")} stake came back as ${back !== null ? usd(back) : "the amount above"} the moment ${bet.symbol}'s Phoenix mark touched ${level(t)}. Nothing to claim; it is already in your balance.`
-                : "")}
+            <Nums>
+              {bet.statusLine ??
+                (won
+                  ? `Your ${usd(bet.stake).replace(/\.00$/, "")} stake came back as ${back !== null ? usd(back) : "the amount above"} the moment ${bet.symbol}'s Phoenix mark touched ${level(t)}. Nothing to claim; it is already in your balance.`
+                  : "")}
+            </Nums>
           </p>
           <div className="flex flex-wrap items-center gap-5 pt-1.5">
             <Link href={`/m/${bet.symbol}?u=${bet.upper}&l=${bet.lower}&d=${bet.direction}&s=${Math.round(bet.stake)}`} className="btn btn-primary px-[26px] py-[14px] text-[15px] leading-[18px]">
@@ -189,7 +198,7 @@ export function BetSettled({ bet, all, suffix, mock, demo = false }: { bet: BetV
             <Fact k="Your bet" v={`${level(t)} before ${level(f)}`} />
             <Fact k="Entry" v={`${bet.entryPrice != null ? `${price(bet.entryPrice, tick)} · ` : ""}${pct(bet.chanceAtEntry)} chance`} />
             <Fact k="Stake" v={usd(bet.stake)} />
-            <Fact k="Settled by" v={touched !== null ? `Phoenix ${bet.symbol} mark ${price(touched, tick)}` : kind === "cashed" ? "Your cash-out" : "—"} />
+            <Fact k="Settled by" v={touched !== null && simulated ? `Simulated path ${price(touched, tick)} (demo)` : touched !== null ? `Phoenix ${bet.symbol} mark ${price(touched, tick)}` : kind === "cashed" ? "Your cash-out" : "—"} />
             <Fact k={touched !== null ? "Touched at" : "Closed at"} v={`${dayTimeUtc(when)}:${hms(when).slice(6)} UTC`} />
             <Fact
               k="Position"
@@ -214,10 +223,14 @@ export function BetSettled({ bet, all, suffix, mock, demo = false }: { bet: BetV
             <h2 id="demo-note-title" className="t-label">
               Demo bet
             </h2>
-            <p className="font-serif text-[20px] leading-6 tracking-[-0.4px] text-ink">Settled on the live Phoenix price, with demo money.</p>
+            <p className="font-display text-[20px] leading-6 tracking-[-0.4px] text-ink">
+              {simulated ? "Settled by a Fast-forward simulation, with demo money." : "Settled on the live Phoenix price, with demo money."}
+            </p>
             <p className="text-[13px] leading-[1.5] text-ink-2">
               Nothing was signed or sent on-chain, so there is no receipt or share link. Demo bets never show on the proof page and are not ranked on the leaderboard.
+              {simulated ? " The path was one simulated random walk from the live price with the asset's real volatility, not real prices." : ""}
             </p>
+            <ReplaySimulationButton betId={bet.id} />
           </section>
         ) : (
         <section aria-labelledby="share-title" className="flex flex-col gap-3.5">
@@ -228,16 +241,20 @@ export function BetSettled({ bet, all, suffix, mock, demo = false }: { bet: BetV
             <span className="relative block h-[150px]">
               <Art name="share" small className="absolute inset-0 size-full" />
               <span className="absolute left-3 top-3 rounded-full bg-ink px-2.5 py-1 text-[12px] font-medium leading-[15px] tracking-[0.01em] text-on-ink">
-                {won ? "Won" : lost ? "Lost" : "Settled"}
-                {r !== null ? ` · ${usdSigned(r)}` : ""}
+                <Nums>
+                  {won ? "Won" : lost ? "Lost" : "Settled"}
+                  {r !== null ? ` · ${usdSigned(r)}` : ""}
+                </Nums>
               </span>
             </span>
             <span className="flex flex-col gap-1.5 px-4 pb-4 pt-3.5">
-              <span className="font-serif text-[20px] leading-6 tracking-[-0.4px] text-ink">
-                I called {bet.symbol} {level(t)} before {level(f)}.
+              <span className="font-display text-[20px] leading-6 tracking-[-0.4px] text-ink">
+                I called {bet.symbol} <span className="num">{level(t)}</span> before <span className="num">{level(f)}</span>.
               </span>
-              <span className="num text-[12px] leading-[15px] text-ink-2">
-                Taken at {pct(bet.chanceAtEntry)} · {usd(bet.stake).replace(/\.00$/, "")} → {back !== null ? usd(back) : "—"}
+              <span className="text-[12px] leading-[15px] text-ink-2">
+                <Nums>
+                  Taken at {pct(bet.chanceAtEntry)} · {usd(bet.stake).replace(/\.00$/, "")} → {back !== null ? usd(back) : "—"}
+                </Nums>
               </span>
               <span className="truncate font-mono text-[12px] leading-4 text-ink-3">{shareUrl.replace(/^https?:\/\//, "")}</span>
             </span>
@@ -282,10 +299,12 @@ export function BetSettled({ bet, all, suffix, mock, demo = false }: { bet: BetV
             {bet.closeSig ? <span className="font-mono text-[12px] leading-4 text-ink-3">tx {shortSig(bet.closeSig)} · finalized</span> : null}
           </div>
           <Grain fill="won.receiptImage" className="relative h-[300px] border border-line" {...heroSwap}>
-            <span className="absolute bottom-[28px] left-5 inline-flex max-w-[calc(100%-40px)] items-center gap-2 rounded-full border border-line bg-glass px-3 py-[7px] text-[12px] leading-[15px] text-ink num">
+            <span className="absolute bottom-[28px] left-5 inline-flex max-w-[calc(100%-40px)] items-center gap-2 rounded-full border border-line bg-glass px-3 py-[7px] text-[12px] leading-[15px] text-ink">
               <span aria-hidden="true" className={`size-[7px] shrink-0 rounded-full ${lost ? "bg-down" : "bg-up"}`} />
-              <span className="truncate">
-                {usd(bet.stake)} in · {back !== null ? usd(back) : "—"} out · {dayTimeUtc(when)}:{hms(when).slice(6)} UTC
+              <span className="truncate tabular-nums">
+                <Nums>
+                  {usd(bet.stake)} in · {back !== null ? usd(back) : "—"} out · {dayTimeUtc(when)}:{hms(when).slice(6)} UTC
+                </Nums>
               </span>
             </span>
           </Grain>
@@ -320,7 +339,9 @@ function Fact({ k, v, tone }: { k: string; v: React.ReactNode; tone?: "up" | "do
   return (
     <div className="flex items-center justify-between gap-3 border-b border-line py-2.5">
       <dt className="text-[13px] leading-4 text-ink-3">{k}</dt>
-      <dd className={`num text-right text-[13px] leading-4 ${tone === "up" ? "text-up-text" : tone === "down" ? "text-down-text" : "text-ink"}`}>{v}</dd>
+      <dd className={`text-right text-[13px] leading-4 tabular-nums ${tone === "up" ? "text-up-text" : tone === "down" ? "text-down-text" : "text-ink"}`}>
+        <Nums>{v}</Nums>
+      </dd>
     </div>
   );
 }
@@ -330,9 +351,11 @@ function StripItem({ b, suffix, value, tone }: { b: BetView; suffix: string; val
     <Link href={`/bets/${encodeURIComponent(b.id)}${suffix}`} className="flex items-center gap-2 hover:opacity-80">
       <span className="text-[13px] font-medium leading-4 text-ink">{b.symbol}</span>
       <span className="text-[12px] leading-[15px] text-ink-2">
-        {level(targetOf(b))} before {level(floorOf(b))}
+        <span className="num">{level(targetOf(b))}</span> before <span className="num">{level(floorOf(b))}</span>
       </span>
-      <span className={`num text-[12px] leading-[15px] ${tone === "up" ? "text-up-text" : tone === "down" ? "text-down-text" : "text-ink"}`}>{value}</span>
+      <span className={`text-[12px] leading-[15px] ${tone === "up" ? "text-up-text" : tone === "down" ? "text-down-text" : "text-ink"}`}>
+        <Nums>{value}</Nums>
+      </span>
     </Link>
   );
 }
@@ -356,13 +379,15 @@ function BetAgain({ bet, mark, tick }: { bet: BetView; mark: number; tick: numbe
         Bet again on the same levels
       </h2>
       <div className="flex min-h-[300px] flex-col gap-[18px] rounded-[14px] border border-line bg-card px-[26px] py-6">
-        <p className="flex flex-wrap items-end gap-x-[9px] font-serif text-[32px] leading-[1.1] tracking-[-0.8px]">
+        <p className="flex flex-wrap items-end gap-x-[9px] font-display text-[32px] leading-[1.1] tracking-[-0.8px]">
           <span className="text-ink">Will {bet.symbol} hit</span>
           <BetQuestionText bet={levels} size={32} tracking={-0.8} gap={9} lineHeight={1.1} tinted />
         </p>
         <p className="text-[14px] leading-[1.5] text-ink-2">
-          Same shape as this bet, moved to today&apos;s {price(mark, tick)}: {price(Math.abs(t - mark), tick).replace(/\.00$/, "")} {t >= mark ? "up" : "down"} to the target,{" "}
-          {price(Math.abs(mark - f), tick).replace(/\.00$/, "")} {f < mark ? "down" : "up"} to the {bet.direction === "up" ? "floor" : "ceiling"}.
+          <Nums>
+            Same shape as this bet, moved to today&apos;s {price(mark, tick)}: {price(Math.abs(t - mark), tick).replace(/\.00$/, "")} {t >= mark ? "up" : "down"} to the target,{" "}
+            {price(Math.abs(mark - f), tick).replace(/\.00$/, "")} {f < mark ? "down" : "up"} to the {bet.direction === "up" ? "floor" : "ceiling"}.
+          </Nums>
         </p>
         <dl className="grid grid-cols-3">
           {/* Chance and both payouts from the same live quote: shown together, or all pending / all "—". */}
@@ -373,7 +398,11 @@ function BetAgain({ bet, mark, tick }: { bet: BetView; mark: number; tick: numbe
         <span className="flex-1" />
         <div className="flex flex-wrap items-center gap-4">
           <Link href={href} className="btn btn-primary px-6 py-[13px]">
-            Bet $10 · {level(t)} before {level(f)}
+            <span>
+              <Nums>
+                Bet $10 · {level(t)} before {level(f)}
+              </Nums>
+            </span>
           </Link>
           <Link href={href} className="flex items-center gap-1.5 text-[14px] font-medium leading-[17px] text-ink hover:underline hover:underline-offset-4">
             Adjust levels <SlidersH size={14} />
@@ -393,7 +422,11 @@ function Num({ k, v, sub, tone }: { k: string; v: string; sub?: string; tone?: "
     <div className="flex flex-col gap-1">
       <dt className="text-[12px] leading-[15px] text-ink-3">{k}</dt>
       <dd className={`t-kpi ${tone === "up" ? "text-up" : tone === "down" ? "text-down" : "text-ink"}`}>{v}</dd>
-      {sub ? <dd className="num text-[12px] leading-[15px] text-ink-3">{sub}</dd> : null}
+      {sub ? (
+        <dd className="text-[12px] leading-[15px] text-ink-3">
+          <Nums>{sub}</Nums>
+        </dd>
+      ) : null}
     </div>
   );
 }

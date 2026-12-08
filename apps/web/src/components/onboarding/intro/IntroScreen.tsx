@@ -165,7 +165,7 @@ export function IntroScreen({ initialStep = 0 }: { initialStep?: number }) {
   );
 
   return (
-    <div className="min-h-dvh bg-canvas lg:flex lg:p-4">
+    <div className="type-landing min-h-dvh bg-canvas lg:flex lg:p-4">
       <div className="px-5 pb-4 pt-5 lg:hidden">{topBar}</div>
 
       <figure

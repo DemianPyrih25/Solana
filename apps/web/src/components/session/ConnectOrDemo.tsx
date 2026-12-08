@@ -4,6 +4,7 @@ import { useId, type ReactNode } from "react";
 import { DEMO_START_BALANCE } from "@/lib/demo/model";
 import { useSession } from "@/lib/session/SessionProvider";
 import { Wallet } from "../ui/icons";
+import { Nums } from "../ui/Nums";
 
 /**
  * Empty-state panel for screens that need a session (My bets, Profile) when there is none
@@ -34,10 +35,12 @@ export function ConnectOrDemo({
         <Wallet size={18} />
       </span>
       <div className="flex flex-col gap-1.5">
-        <h2 id={titleId} className="font-serif text-[28px] leading-[1.15] tracking-[-0.4px] text-ink">
+        <h2 id={titleId} className="font-display text-[28px] leading-[1.15] tracking-[-0.4px] text-ink">
           {title}
         </h2>
-        <p className="t-body max-w-[52ch] text-ink-2">{line}</p>
+        <p className="t-body max-w-[52ch] text-ink-2">
+          <Nums>{line}</Nums>
+        </p>
         {!session.realAvailable ? <p className="t-small text-ink-3">Real bets aren&apos;t available in your region.</p> : null}
       </div>
       <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">

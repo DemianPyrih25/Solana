@@ -12,6 +12,7 @@ import { outcomeCopy } from "@/lib/outcomes";
 import { worstCaseLine } from "./ticket-lines";
 import { MockBadge } from "../ui/Badges";
 import { Grain } from "../ui/Grain";
+import { Nums } from "../ui/Nums";
 import { ArrowDownRight, ArrowUpRight, Check, Layers } from "../ui/icons";
 import { Arrow, ChevronUp } from "../bet/icons";
 import { Skel } from "../skeleton/Skeletons";
@@ -32,7 +33,8 @@ export const STAKE_MAX = 100;
 
 /** The ticket's quick shapes (05 "Presets"): distance to the target and to the other price. */
 export const TICKET_PRESETS: readonly Preset[] = [
-  { id: "coin-flip", label: "Coin flip ±3%", toTarget: 0.03, toStop: 0.03 },
+  // ±5 % either side (user fix #12): the same width as the "closest to a coin flip" suggestions (market-utils).
+  { id: "coin-flip", label: "Coin flip ±5%", toTarget: 0.05, toStop: 0.05 },
   { id: "tight", label: "Tight", toTarget: 0.06, toStop: 0.03 },
   { id: "wide", label: "Wide", toTarget: 0.13, toStop: 0.06 },
 ];
@@ -139,12 +141,15 @@ export function BetTicket(props: BetTicketProps) {
 
   return (
     <section aria-labelledby="ticket-title" className={`flex flex-col gap-3 rounded-card border border-line bg-card p-6 ${props.className ?? ""}`}>
-      {/* Question (Newsreader 32 / 1.12, −1 px) */}
+      {/* Question (display 32 / 1.12, −1 px: Inter in the app, prices mono) */}
       <header className="flex items-start justify-between gap-3">
-        <h2 id="ticket-title" className="font-serif text-[32px] leading-[1.12] tracking-[-1px] text-ink">
-          Will {symbol} hit <span className="text-up">{level(target)}</span>
+        <h2 id="ticket-title" className="font-display text-[32px] leading-[1.12] tracking-[-1px] text-ink">
+          Will {symbol} hit <span className="num text-up">{level(target)}</span>
           <br />
-          <span className="before-word">before</span> <span className="text-down">{level(stop)}?</span>
+          <span className="before-word">before</span>{" "}
+          <span className="text-down">
+            <span className="num">{level(stop)}</span>?
+          </span>
         </h2>
         <MockBadge source={quoteSource} className="mt-1 shrink-0" />
       </header>
@@ -174,14 +179,16 @@ export function BetTicket(props: BetTicketProps) {
         })}
       </div>
       <p className="text-[12px] leading-[1.45] text-ink-3">
+        <Nums>
         {selectedLabel} wins if {symbol} trades {level(target)} before {level(stop)}. {otherLabel} flips the bet: {Number.isFinite(flipped) ? pct(flipped) : "—"} chance
         {flipQ ? (
-          <>
+          <Nums>
             , if right {outcomeCopy(stake, flipQ.outcomes).right} (get back {usd(flipQ.outcomes.getBackIfTarget)}).
-          </>
+          </Nums>
         ) : (
           "."
         )}
+        </Nums>
       </p>
 
       {/* Your prices */}
@@ -195,7 +202,9 @@ export function BetTicket(props: BetTicketProps) {
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick picks">
           {TICKET_PRESETS.map((p) => (
             <PresetChip key={p.id} on={preset?.id === p.id} onClick={() => props.onLevels(presetLevels(mark, p, direction, step))} title={`Target ${Math.round(p.toTarget * 100)}% away, ${other.toLowerCase()} ${Math.round(p.toStop * 100)}% away`}>
-              {p.label}
+              <span>
+                <Nums>{p.label}</Nums>
+              </span>
             </PresetChip>
           ))}
           <PresetChip on={!preset} onClick={() => document.getElementById(direction === "up" ? ids.upper : ids.lower)?.focus()}>
@@ -217,7 +226,8 @@ export function BetTicket(props: BetTicketProps) {
       <div className="flex items-end justify-between gap-3 border-t border-line pt-4">
         <div className="flex min-w-0 shrink-0 flex-col gap-0.5">
           <p className="text-[12px] leading-[15px] text-ink-3">Chance</p>
-          <p className="num font-serif text-[56px] leading-none tracking-[-1.8px] text-ink" aria-live="polite" aria-atomic="true">
+          {/* Mono is wider than the old serif: tracked in so the figure + the 196 px Why button still share the row. */}
+          <p className="num text-[56px] leading-none tracking-[-0.09em] text-ink" aria-live="polite" aria-atomic="true">
             {chanceText}
           </p>
           <ChanceFormula text={chanceFormula(props.chanceMark ?? mark, target, stop, tick)} />
@@ -231,7 +241,9 @@ export function BetTicket(props: BetTicketProps) {
           <label htmlFor={ids.stake} className="text-[13px] leading-4 text-ink-2">
             Stake
           </label>
-          <span className="num text-[12px] leading-[15px] text-ink-3">{props.balance !== null ? `Balance ${usd(props.balance)}` : `${usdShort(STAKE_MIN)} to ${usdShort(STAKE_MAX)}`}</span>
+          <span className="text-[12px] leading-[15px] text-ink-3">
+            <Nums>{props.balance !== null ? `Balance ${usd(props.balance)}` : `${usdShort(STAKE_MIN)} to ${usdShort(STAKE_MAX)}`}</Nums>
+          </span>
         </div>
         <StakeInput id={ids.stake} value={stake} onCommit={props.onStake} onMax={() => props.onStake(maxStake)} />
         <div className="flex gap-1.5" role="group" aria-label="Stake presets">
@@ -253,7 +265,9 @@ export function BetTicket(props: BetTicketProps) {
       <div aria-busy={props.quoteLoading || stale} aria-live="polite" className="flex flex-col">
         <div className="flex items-center justify-between pb-1.5">
           <h3 className="text-[13px] font-medium leading-4 text-ink">What you get</h3>
-          <span className="text-[12px] leading-[15px] text-ink-3">{stale && !quoteError ? "updating…" : `on a ${usdShort(stake)} stake`}</span>
+          <span className="text-[12px] leading-[15px] text-ink-3">
+            <Nums>{stale && !quoteError ? "updating…" : `on a ${usdShort(stake)} stake`}</Nums>
+          </span>
         </div>
         {quoteError && !shown ? (
           <p role="alert" className="rounded-md bg-down-soft px-3 py-2.5 text-[12px] leading-4 text-ink">
@@ -280,7 +294,7 @@ export function BetTicket(props: BetTicketProps) {
         )}
         {shown?.guard.message ? (
           <p role="status" className={`mt-3 rounded-md px-3 py-2 text-[12px] leading-4 ${shown.guard.level === "block" ? "bg-down-soft text-ink" : "bg-ink-a1 text-ink-2"}`}>
-            {shown.guard.message}
+            <Nums>{shown.guard.message}</Nums>
           </p>
         ) : null}
       </div>
@@ -304,15 +318,15 @@ export function BetTicket(props: BetTicketProps) {
               <span className="absolute left-1/2 top-[3px] size-[7px] -translate-x-[3px] rounded-full bg-ink" aria-hidden="true" />
               <span className="absolute right-[5px] top-[5px] rounded-[3px] bg-glass px-[5px] py-0.5 font-mono text-[11px] leading-[14px] text-down-text">asks</span>
             </Grain>
-            <p className="num text-[12px] leading-[1.5] text-ink-2">
+            <p className="text-[12px] leading-[1.5] text-ink-2">
               {shown ? (
-                <>
+                <Nums>
                   isolated {direction === "up" ? "long" : "short"} · {usdShort(stake)} margin · {usd(shown.outcomes.notional)} notional
                   <br />
                   {shown.outcomes.leverage.toFixed(1)}× · TP {level(target)} +{usd(shown.outcomes.win)} · SL {level(stop)} −{usd(shown.outcomes.loss)}
                   <br />
                   fees + funding {usd(shown.outcomes.cost)} · from your stake, not in odds
-                </>
+                </Nums>
               ) : (
                 "Quoting…"
               )}
@@ -346,7 +360,9 @@ function WhyTicketButton({ chance, label, onClick }: { chance: number; label: st
     >
       <Grain fill="market.whyChancePaths" uniforms={{ u_chance: Number.isFinite(chance) ? chance : 0.5 }} className="h-12 w-full border border-line" radius={8} />
       <span className="flex h-6 items-center justify-between px-1.5">
-        <span className="num text-[13px] font-medium leading-4 text-ink">{label}</span>
+        <span className="text-[13px] font-medium leading-4 text-ink">
+          <Nums>{label}</Nums>
+        </span>
         <span aria-hidden="true" className="text-[13px] font-medium leading-4 text-ink-2 transition-transform duration-150 group-hover:translate-x-0.5">
           <Arrow spoken="" />
         </span>
@@ -394,17 +410,27 @@ function WygRow({ label, sub, value, valueSub, tone, strong = false, first = fal
     <div className={`flex items-center justify-between gap-3 border-t ${first ? "border-line-2 pb-[9px] pt-[13px]" : "border-line py-[9px]"}`}>
       <dt className="flex flex-col gap-0.5">
         <span className={strong ? "text-[14px] font-medium leading-[17px] text-ink" : "text-[13px] leading-4 text-ink-2"}>{label}</span>
-        <span className="text-[12px] leading-[15px] text-ink-3">{sub}</span>
+        <span className="text-[12px] leading-[15px] text-ink-3">
+          <Nums>{sub}</Nums>
+        </span>
       </dt>
       <dd className="flex flex-col items-end gap-0.5 text-right">
         {value === null ? (
           <Skel w={strong ? 72 : 56} h={16} className="block" style={{ marginBlock: 1 }} />
         ) : strong ? (
-          <span className={`num text-[16px] font-semibold leading-4 ${color}`}>{value}</span>
+          <span className={`text-[16px] font-semibold leading-4 ${color}`}>
+            <Nums>{value}</Nums>
+          </span>
         ) : (
-          <span className={`num text-[13px] leading-4 ${tone ? color : "text-ink"}`}>{value}</span>
+          <span className={`text-[13px] leading-4 ${tone ? color : "text-ink"}`}>
+            <Nums>{value}</Nums>
+          </span>
         )}
-        {valueSub ? <span className={`num text-[12px] leading-[15px] ${subColor}`}>{valueSub}</span> : null}
+        {valueSub ? (
+          <span className={`text-[12px] leading-[15px] ${subColor}`}>
+            <Nums>{valueSub}</Nums>
+          </span>
+        ) : null}
       </dd>
     </div>
   );
@@ -461,7 +487,7 @@ function StakeInput({ id, value, onCommit, onMax }: { id: string; value: number;
   };
   return (
     <div className="flex h-[46px] items-center gap-2 rounded-field bg-raised px-3.5 shadow-[inset_0_0_0_1px_var(--c-ink)]">
-      <span className="font-serif text-[22px] leading-none text-ink-3" aria-hidden="true">
+      <span className="num text-[22px] leading-none text-ink-3" aria-hidden="true">
         $
       </span>
       <input

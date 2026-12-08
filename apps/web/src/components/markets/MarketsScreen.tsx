@@ -29,6 +29,7 @@ import { QuestionLevelsContext, useAnchors } from "./use-anchors";
 import { useFrozenOrder } from "./use-frozen-order";
 import { QuoteSeedContext, useTenDollarQuote } from "./use-shared-quote";
 import { useWhy, WhyLayer } from "./why-layer";
+import { Nums } from "../ui/Nums";
 
 const noop = () => () => {};
 
@@ -214,9 +215,11 @@ function Screen({ seed, initialAnchors }: { seed: MarketsSeed | null; initialAnc
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="flex flex-col gap-1.5">
             <h1 className="t-page text-ink">Markets</h1>
-            <p className="num t-body text-ink-2">
-              {hello}. {lead}
-              {tail}
+            <p className="t-body text-ink-2">
+              <Nums>
+                {hello}. {lead}
+                {tail}
+              </Nums>
             </p>
           </div>
           {open.length > 0 ? (
@@ -254,8 +257,8 @@ function Screen({ seed, initialAnchors }: { seed: MarketsSeed | null; initialAnc
 
         {/* Grid Header (kFIT1) */}
         <div className="flex flex-wrap items-end justify-between gap-3 pt-5">
-          <h2 className="font-serif text-[30px] font-normal leading-none tracking-[-0.9px] text-ink">All markets</h2>
-          <p className="num flex items-center gap-[7px] text-[13px] leading-4 text-ink-3">
+          <h2 className="font-display text-[30px] leading-none tracking-[-0.9px] text-ink">All markets</h2>
+          <p className="flex items-center gap-[7px] text-[13px] leading-4 text-ink-3">
             <Dot /> Phoenix mark prices · live
             {all.length > 0
               ? ` · ${all.length} market${all.length === 1 ? "" : "s"}`

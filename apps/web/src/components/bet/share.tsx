@@ -5,6 +5,7 @@ import { level, pct, usd, usdShort } from "@/lib/format";
 import { useResolvedTheme } from "@/lib/hooks/use-theme";
 import { Art } from "../ui/Art";
 import { Arrow, LinkIcon } from "./icons";
+import { Nums } from "../ui/Nums";
 
 const noop = () => () => undefined;
 /** The public origin when configured (NEXT_PUBLIC_SITE_URL), so share links never point at a dev or preview host. */
@@ -35,11 +36,15 @@ export function useCopy(): [boolean, (text: string) => void] {
   return [done, copy];
 }
 
-/** "$70 before $58?" in the serif, sage target, italic before, clay stop. */
+/** "$70 before $58?" in the display face, sage target, "before" in ink-2, clay stop; prices `.num`. */
 export function Levels2({ target, stop, q = true, className = "" }: { target: number; stop: number; q?: boolean; className?: string }) {
   return (
     <span className={className}>
-      <span className="text-up">{level(target)}</span> <span className="before-word">before</span> <span className="text-down">{level(stop)}{q ? "?" : ""}</span>
+      <span className="num text-up">{level(target)}</span> <span className="before-word">before</span>{" "}
+      <span className="text-down">
+        <span className="num">{level(stop)}</span>
+        {q ? "?" : ""}
+      </span>
     </span>
   );
 }
@@ -76,26 +81,28 @@ export function BlinkPreview({
         <Art name="share" className="absolute inset-0 size-full object-cover" />
         {/* Dark mockup (f0vHO "OG Share Card"): the same art at 85 % under a #121211 70 % veil. */}
         {dark ? <span aria-hidden="true" className="absolute inset-0 bg-[#121211b3]" /> : null}
-        <p className="absolute left-3.5 top-3.5 rounded-md bg-glass px-2.5 py-1 font-serif text-[21px] leading-[26px] tracking-[-0.6px] text-ink">
+        <p className="absolute left-3.5 top-3.5 rounded-md bg-glass px-2.5 py-1 font-display text-[21px] leading-[26px] tracking-[-0.6px] text-ink">
           <Levels2 target={target} stop={stop} />
         </p>
-        <p className="num absolute right-3.5 top-[18px] flex items-center gap-1.5 rounded-full bg-glass px-2 py-[3px] text-[12px] leading-[15px] text-ink-2">
+        <p className="absolute right-3.5 top-[18px] flex items-center gap-1.5 rounded-full bg-glass px-2 py-[3px] text-[12px] leading-[15px] text-ink-2">
           <span aria-hidden="true" className="size-1.5 rounded-full bg-up" />
-          {symbol} {mark} · live
+          <span>
+            {symbol} <span className="num">{mark}</span> · live
+          </span>
         </p>
         <div className="absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-1">
-            <p className="font-serif text-[40px] leading-none tracking-[-1px] text-ink">{pct(chance)}</p>
+            <p className="num text-[40px] leading-none tracking-[-1px] text-ink">{pct(chance)}</p>
             <p className="whitespace-nowrap text-[12px] leading-[15px] text-ink-2">
-              chance {symbol} hits {level(target)} first
+              chance {symbol} hits <span className="num">{level(target)}</span> first
             </p>
           </div>
           <div className="flex shrink-0 flex-col items-end gap-0.5 rounded-md bg-glass-2 px-2.5 py-2">
             <p className="num text-[15px] leading-[18px] text-ink">
               {usdShort(stake)} <Arrow /> {usd(back)}
             </p>
-            <p className="num whitespace-nowrap text-[12px] leading-[15px] text-up-text">
-              +{usd(back - stake)} if right · max loss {usdShort(Math.round((stake - backWrong) * 100) / 100)}
+            <p className="whitespace-nowrap text-[12px] leading-[15px] text-up-text">
+              <span className="num">+{usd(back - stake)}</span> if right · max loss <span className="num">{usdShort(Math.round((stake - backWrong) * 100) / 100)}</span>
             </p>
           </div>
         </div>
@@ -104,10 +111,12 @@ export function BlinkPreview({
         <div className="flex flex-col gap-1">
           <p className="font-mono text-[12px] leading-4 text-ink-3">{bare(url).split("/")[0]}</p>
           <p className="text-[15px] font-semibold leading-[18px] text-ink">
-            Will {symbol} hit {level(target)} before {level(stop)}?
+            Will {symbol} hit <span className="num">{level(target)}</span> before <span className="num">{level(stop)}</span>?
           </p>
           <p className="text-[13px] leading-4 text-ink-2">
-            {pct(chance)} chance · If right +{usd(Math.max(0, back - stake))} · get back {usd(back)}
+            <Nums>
+              {pct(chance)} chance · If right +{usd(Math.max(0, back - stake))} · get back {usd(back)}
+            </Nums>
           </p>
         </div>
         <div className="flex gap-1.5" aria-hidden="true">
@@ -118,7 +127,9 @@ export function BlinkPreview({
           ))}
         </div>
         <span aria-hidden="true" className="flex h-9 items-center justify-center rounded-full bg-ink text-[13px] font-medium text-on-ink">
-          Bet on {level(target)} first
+          <span>
+            Bet on <span className="num">{level(target)}</span> first
+          </span>
         </span>
       </figcaption>
     </figure>
@@ -135,7 +146,7 @@ export function BlinkStrip({ title, body, url }: { title: ReactNode; body: strin
         {dark ? <span aria-hidden="true" className="absolute inset-0 bg-[#121211b3]" /> : null}
       </span>
       <div className="flex min-w-0 flex-col gap-1">
-        <p className="font-serif text-[17px] leading-5 text-ink">{title}</p>
+        <p className="font-display text-[16px] leading-5 tracking-[-0.2px] text-ink">{title}</p>
         <p className="text-[12px] leading-4 text-ink-3">{body}</p>
         <p className="truncate font-mono text-[12px] leading-4 text-ink-2">{bare(url)}</p>
       </div>

@@ -11,16 +11,19 @@ interface QuestionProps {
   readonly className?: string;
 }
 
-/** "$70 before $58?" — the product's sentence. The first price is the one the bet wins on. */
+/**
+ * "$70 before $58?" — the product's sentence. The first price is the one the bet wins on. Prices
+ * are `.fig` (mono in the app; untouched serif under .type-landing).
+ */
 export function Question({ upper, lower, direction = "up", tinted = false, question = true, className }: QuestionProps) {
   const first = direction === "up" ? upper : lower;
   const second = direction === "up" ? lower : upper;
   return (
     <span className={className}>
-      <span className={tinted ? "text-up" : undefined}>{level(first)}</span>{" "}
+      <span className={tinted ? "fig text-up" : "fig"}>{level(first)}</span>{" "}
       <span className="before-word">before</span>{" "}
       <span className={tinted ? "text-down" : undefined}>
-        {level(second)}
+        <span className="fig">{level(second)}</span>
         {question ? "?" : ""}
       </span>
     </span>

@@ -41,7 +41,7 @@ export function WalletPicker({ dialogRef }: { dialogRef: RefObject<HTMLDialogEle
       <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
         <div>
           <p className="label-mono">Before you bet</p>
-          <h2 id={titleId} className="mt-1 font-serif text-2xl tracking-tight">
+          <h2 id={titleId} className="mt-1 font-display text-2xl tracking-tight">
             Connect a Solana wallet
           </h2>
         </div>

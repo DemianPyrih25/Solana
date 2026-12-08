@@ -10,6 +10,7 @@ import { ArrowUpRight, Close } from "../ui/icons";
 import { SupportLink } from "../support/SupportLink";
 import { floorOf, holdAverage, liveChanceOf, targetOf, tickOf } from "./bet-math";
 import { tugPoster } from "./bits";
+import { Nums } from "../ui/Nums";
 import type { CashOutState } from "./use-cash-out";
 
 interface PanelProps {
@@ -144,7 +145,7 @@ function Progress({ state, collect, value, onClose, onRetry, demo = false }: { s
   if (state.step === "done")
     return (
       <div role="status" className="flex flex-col gap-3">
-        <p className="font-serif text-[20px] leading-[1.25] tracking-[-0.3px] text-ink">{doneMessage(state, collect, value, demo)}</p>
+        <p className="font-display text-[20px] leading-[1.25] tracking-[-0.3px] text-ink"><Nums>{doneMessage(state, collect, value, demo)}</Nums></p>
         {state.result.message ? <p className="text-[13px] leading-[1.5] text-ink-2">{state.result.message}</p> : null}
         <div className="flex flex-wrap items-center gap-2.5">
           {state.result.solscanUrl ? (
@@ -162,7 +163,7 @@ function Progress({ state, collect, value, onClose, onRetry, demo = false }: { s
   if (state.step === "error")
     return (
       <div role="alert" className="flex flex-col gap-3">
-        <p className="text-[13px] leading-[1.5] text-ink">{state.message}</p>
+        <p className="text-[13px] leading-[1.5] text-ink"><Nums>{state.message}</Nums></p>
         <p className="text-[12px] text-ink-3">
           Stuck? <SupportLink where="cashout">Contact support</SupportLink>
         </p>
@@ -210,9 +211,9 @@ export function CashOutPopover({ bet, state, onConfirm, onClose, onRetry, queueL
     >
       <span aria-hidden="true" className="absolute -top-[6.5px] size-3 rotate-45 rounded-[1.5px] border-l border-t border-line bg-raised" style={caretStyle} />
       <div className="flex items-center justify-between">
-        <h2 id={`co-title-${bet.id}`} className="font-serif text-[22px] leading-[22px] tracking-[-0.4px] text-ink">
+        <h2 id={`co-title-${bet.id}`} className="font-display text-[22px] leading-[22px] tracking-[-0.4px] text-ink">
           {collect ? "Collect your win?" : "Cash out now?"}
-          {queueLabel ? <span className="num ml-2 font-sans text-[12px] tracking-normal text-ink-3">{queueLabel}</span> : null}
+          {queueLabel ? <span className="num ml-2 text-[12px] tracking-normal text-ink-3">{queueLabel}</span> : null}
         </h2>
         <button type="button" aria-label="Close" disabled={locked} onClick={onClose} className="-m-1 rounded-full p-1 text-ink-3 hover:text-ink disabled:opacity-40">
           <Close size={16} />
@@ -221,11 +222,12 @@ export function CashOutPopover({ bet, state, onConfirm, onClose, onRetry, queueL
       {showNumbers || state.step === "signing" || state.step === "sending" ? (
         <div className="flex flex-wrap items-end gap-x-1 gap-y-1 whitespace-nowrap border-y border-line py-3.5">
           <span className="pb-1 text-[14px] leading-[17px] text-ink-2">You get now</span>
-          <span className="num font-serif text-[30px] leading-none tracking-[-0.8px] text-ink">{value !== null ? usd(value) : "—"}</span>
-          {delta !== null ? <span className={`num pb-1 text-[12px] leading-[15px] ${delta >= 0 ? "text-up-text" : "text-down-text"}`}>({usdSigned(delta)})</span> : null}
+          {/* Mono is wider than the old serif figure: 24 px (30 px line box) keeps "You get now · value · (Δ) · Fee" on one line in the 344 px popover. */}
+          <span className="num text-[24px] leading-[30px] tracking-[-1px] text-ink">{value !== null ? usd(value) : "—"}</span>
+          {delta !== null ? <span className={`num pb-1 text-[12px] leading-[15px] tracking-[-0.4px] ${delta >= 0 ? "text-up-text" : "text-down-text"}`}>({usdSigned(delta)})</span> : null}
           {tradeFee !== null ? (
-            <span className="num pb-1 text-[12px] leading-[15px] text-ink-3" title="Trading fee to close, already inside the amount">
-              · Fee ≈{usd(tradeFee)}
+            <span className="pb-1 text-[12px] leading-[15px] text-ink-3" title="Trading fee to close, already inside the amount">
+              · Fee <span className="num tracking-[-0.4px]">≈{usd(tradeFee)}</span>
             </span>
           ) : null}
         </div>
@@ -235,11 +237,11 @@ export function CashOutPopover({ bet, state, onConfirm, onClose, onRetry, queueL
           {building ? (
             <span className="animate-pulse">Getting the live value from Phoenix…</span>
           ) : (
-            <>
+            <Nums>
               Closes at the live Phoenix mark{mark !== null ? `, about ${price(mark, tickOf(bet.symbol))}` : ""}, fees in.
               {formula && chance !== null ? ` Holding is worth ${usd(holdAverage(bet, chance))} on average (${formula}).` : ""}{" "}
               {demo ? "Demo: you get exactly the amount shown (if it is over 10 s old, we show the current one first). It goes back to your demo balance; nothing is signed." : `Funds land in your Before balance in seconds${fee ? ` · network fee ≈ ${fee}` : ""}.`}
-            </>
+            </Nums>
           )}
         </p>
       ) : null}
@@ -320,7 +322,9 @@ function priceLines(bet: BetView, mark: number | null, chance: number | null, va
 function CompareRow({ label, value, tone = "ink" }: { label: string; value: string; tone?: "ink" | "up" | "down" }) {
   return (
     <div className="flex items-center justify-between border-t border-line py-2.5">
-      <span className="text-[15px] leading-[18px] text-ink-2">{label}</span>
+      <span className="text-[15px] leading-[18px] text-ink-2">
+        <Nums>{label}</Nums>
+      </span>
       <span className={`num whitespace-pre text-[14px] leading-[17px] ${tone === "up" ? "text-up-text" : tone === "down" ? "text-down-text" : "text-ink"}`}>{value}</span>
     </div>
   );
@@ -359,11 +363,11 @@ export function CashOutSheet({ bet, state, onConfirm, onClose, onRetry, queueLab
           <span aria-hidden="true" className="h-[5px] w-9 rounded-[3px] bg-line-2" />
         </div>
         <div className="flex items-center justify-between">
-          <p className="flex items-baseline gap-x-[7px] font-serif text-[18px] leading-none tracking-[-0.3px]">
+          <p className="flex items-baseline gap-x-[7px] font-display text-[18px] leading-none tracking-[-0.3px]">
             <span className="text-ink-2">{bet.symbol}</span>
-            <span className="text-up">{level(target)}</span>
+            <span className="num text-up">{level(target)}</span>
             <span className="before-word-ui">before</span>
-            <span className="text-down">{level(floor)}</span>
+            <span className="num text-down">{level(floor)}</span>
           </p>
           <button type="button" aria-label="Close" disabled={locked} onClick={onClose} className="flex size-[34px] items-center justify-center rounded-full bg-ink-a1 text-ink-2">
             <Close size={16} />
@@ -371,14 +375,14 @@ export function CashOutSheet({ bet, state, onConfirm, onClose, onRetry, queueLab
         </div>
 
         <div className="flex flex-col gap-2">
-          <h2 id={`co-sheet-${bet.id}`} className="font-serif text-[30px] leading-[1.1] tracking-[-0.9px] text-ink">
+          <h2 id={`co-sheet-${bet.id}`} className="font-display text-[30px] leading-[1.1] tracking-[-0.9px] text-ink">
             {collect ? "Collect your win?" : "Cash out now?"}
-            {queueLabel ? <span className="num ml-2 font-sans text-[12px] tracking-normal text-ink-3">{queueLabel}</span> : null}
+            {queueLabel ? <span className="num ml-2 text-[12px] tracking-normal text-ink-3">{queueLabel}</span> : null}
           </h2>
           {showNumbers ? (
             <>
               <div className="flex items-end gap-3 pt-1.5">
-                <span className="num font-serif text-[60px] leading-none tracking-[-2px] text-ink">{value !== null ? usd(value) : "—"}</span>
+                <span className="num text-[60px] leading-none tracking-[-2px] text-ink">{value !== null ? usd(value) : "—"}</span>
                 {delta !== null ? (
                   <span className={`num mb-0.5 rounded-full px-2.5 py-[5px] text-[14px] leading-[17px] ${delta >= 0 ? "bg-up-soft text-up-text" : "bg-down-soft text-down-text"}`}>
                     {usdSigned(delta)}
@@ -386,10 +390,12 @@ export function CashOutSheet({ bet, state, onConfirm, onClose, onRetry, queueLab
                 ) : null}
               </div>
               <p className="text-[15px] leading-[1.55] text-ink-2">
+                <Nums>
                 {delta !== null
                   ? `Your ${usd(bet.stake).replace(/\.00$/, "")} stake ${delta >= 0 ? `plus ${usd(delta)} profit` : `less ${usd(-delta)}`}, back in your ${demo ? "demo" : "Before"} balance.`
                   : "The live value comes from Phoenix in a moment."}{" "}
                 {bet.entryPrice != null && mark !== null ? `${bet.symbol} moved from ${price(bet.entryPrice, tick)} to ${price(mark, tick)} since you placed it.` : ""}
+                </Nums>
               </p>
             </>
           ) : null}
@@ -446,14 +452,18 @@ export function CashOutSheet({ bet, state, onConfirm, onClose, onRetry, queueLab
         {state.step === "building" || state.step === "review" ? (
           <div className="flex flex-col items-center gap-1">
             <button type="button" className="btn btn-primary btn-xl h-[58px] w-full !font-medium" disabled={building} onClick={onConfirm}>
-              {building ? "Getting the live value…" : `${collect ? "Collect" : "Cash out"} ${value !== null ? usd(value) : ""}`}
+              <span>
+                <Nums>{building ? "Getting the live value…" : `${collect ? "Collect" : "Cash out"} ${value !== null ? usd(value) : ""}`}</Nums>
+              </span>
             </button>
             <button type="button" className="h-12 w-full text-[15px] font-medium text-ink" onClick={onClose}>
               {collect ? "Not now" : "Keep my bet running"}
             </button>
             <p className="px-2 text-center text-[12px] leading-[15px] text-ink-3">
-              {example ? "Example data: nothing is signed" : demo ? "Demo · live Phoenix price · nothing is signed" : "Tracks the live Phoenix price"}
-              {demo ? "" : ` · ${fee ? `network fee ≈ ${fee}` : "fee shown at signing"}`}
+              <Nums>
+                {example ? "Example data: nothing is signed" : demo ? "Demo · live Phoenix price · nothing is signed" : "Tracks the live Phoenix price"}
+                {demo ? "" : ` · ${fee ? `network fee ≈ ${fee}` : "fee shown at signing"}`}
+              </Nums>
             </p>
           </div>
         ) : (

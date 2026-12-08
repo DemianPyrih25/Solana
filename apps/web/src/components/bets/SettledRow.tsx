@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { BetView } from "@/lib/api/types";
 import { level, pct, price, usd, usdSigned } from "@/lib/format";
 import { chanceOverlay, Grain } from "../ui/Grain";
+import { Nums } from "../ui/Nums";
 import { dayTimeUtc, floorOf, resultOf, settledKind, targetOf } from "./bet-math";
 import { BetQuestionText, ResultPill, stillPoster, tugPoster } from "./bits";
 
@@ -74,7 +75,8 @@ export function SettledRow({ bet, tick, href }: { bet: BetView; tick: number; hr
         <Link href={href} className="shrink-0 rounded-sm hover:underline hover:decoration-line-2 hover:underline-offset-4">
           <BetQuestionText bet={bet} size={21} tracking={-0.525} gap={5} />
         </Link>
-        <span className="num hidden min-w-0 truncate text-[12px] leading-[15px] text-ink-3 xl:inline">
+        <span className="hidden min-w-0 truncate text-[12px] leading-[15px] text-ink-3 xl:inline">
+          <Nums>
           {bet.entryPrice != null ? `entry ${price(bet.entryPrice, tick).replace(/\.00$/, "")} · ` : ""}
           {pct(bet.chanceAtEntry)}
           {/* "back" is what a right call pays (08): the amount returned on a win, the quoted back-if-right on a loss. */}
@@ -85,12 +87,15 @@ export function SettledRow({ bet, tick, href }: { bet: BetView; tick: number; hr
               : back != null
                 ? ` · back ${usd(back)}`
                 : ""}
+          </Nums>
         </span>
       </div>
-      <p className="num text-[12px] leading-[15px] text-ink-2 lg:text-right">{howSettled(bet, tick)}</p>
-      <p className="num flex items-end gap-1.5">
+      <p className="text-[12px] leading-[15px] text-ink-2 lg:text-right">
+        <Nums>{howSettled(bet, tick)}</Nums>
+      </p>
+      <p className="flex items-end gap-1.5">
         <span className="text-[12px] leading-[15px] text-ink-3">stake</span>
-        <span className="text-[14px] leading-[17px] text-ink-2">{usd(bet.stake).replace(/\.00$/, "")}</span>
+        <span className="num text-[14px] leading-[17px] text-ink-2">{usd(bet.stake).replace(/\.00$/, "")}</span>
       </p>
       <p className={`t-figure lg:text-right ${r === null ? "text-ink-3" : r >= 0 ? "text-up" : "text-down"}`}>
         {r === null ? (bet.status === "FAILED_OPEN" ? "$0.00" : "—") : usdSigned(r)}

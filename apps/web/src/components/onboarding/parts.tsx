@@ -2,6 +2,7 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import { shortAddress } from "@/lib/format";
+import { Nums } from "../ui/Nums";
 import { ArrowLeft } from "../ui/icons";
 import s from "./onboarding.module.css";
 
@@ -44,9 +45,9 @@ export function LevelPill({
       </span>
       {value !== undefined ? (
         <span
-          className={`${valueFont === "mono" ? "font-mono text-[11px] leading-[14px]" : "num text-[12px] !leading-[15px]"} ${valueTone === "up" ? "text-up-text" : valueTone === "down" ? "text-down-text" : "text-ink-3"}`}
+          className={`${valueFont === "mono" ? "font-mono text-[11px] leading-[14px]" : "num-copy text-[12px] !leading-[15px]"} ${valueTone === "up" ? "text-up-text" : valueTone === "down" ? "text-down-text" : "text-ink-3"}`}
         >
-          {value}
+          {valueFont === "mono" ? value : <Nums>{value}</Nums>}
         </span>
       ) : null}
     </span>
@@ -129,9 +130,9 @@ export function Glossary({
         {def.text}
       </p>
       <p
-        className={`${s.tipMuted} num text-[12px] font-medium !leading-[15px] tracking-[0.01em]`}
+        className={`${s.tipMuted} num-copy text-[12px] font-medium !leading-[15px] tracking-[0.01em]`}
       >
-        {def.foot}
+        <Nums>{def.foot}</Nums>
       </p>
     </div>
   );
@@ -270,7 +271,7 @@ export function QuoteNotice({
   );
 }
 
-/** Figure caption on a panel: serif 20/1.3 line + Inter 12/500 meta (ink-2 on 02, ink-3 on 03); `glass` wraps it in the 03 glass box. */
+/** Figure caption on a panel: display 18/1.3 line, 17 from md (Inter 500; was serif 18 → 20) + Inter 12/500 meta (ink-2 on 02, ink-3 on 03); `glass` wraps it in the 03 glass box. */
 export function FigureCaption({
   text,
   meta,
@@ -286,7 +287,7 @@ export function FigureCaption({
     <figcaption
       className={`flex flex-col gap-2 ${glass ? "rounded-field border border-line bg-glass px-[18px] py-4 backdrop-blur-md" : ""} ${className}`}
     >
-      <span className="font-serif text-[18px] leading-[1.3] tracking-[-0.3px] text-ink md:text-[20px]">
+      <span className="font-display text-[18px] leading-[1.3] tracking-[-0.3px] text-ink md:text-[17px] md:tracking-[-0.5px]">
         {text}
       </span>
       <span
@@ -348,7 +349,7 @@ export function WalletMark({ name }: { name: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`${s.walletMark} inline-flex size-[30px] shrink-0 items-center justify-center rounded-md font-serif text-[15px]`}
+      className={`${s.walletMark} inline-flex size-[30px] shrink-0 items-center justify-center rounded-md font-display text-[15px]`}
     >
       {name.slice(0, 1)}
     </span>

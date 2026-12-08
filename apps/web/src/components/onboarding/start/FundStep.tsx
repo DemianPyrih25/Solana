@@ -6,6 +6,7 @@ import { level, shortAddress, usd, usdShort } from "@/lib/format";
 import { useBalance } from "@/lib/wallet/use-balance";
 import { useWallet } from "@/lib/wallet/WalletProvider";
 import { Art } from "../../ui/Art";
+import { Nums } from "../../ui/Nums";
 import {
   ArrowLeft,
   ArrowRight,
@@ -133,7 +134,7 @@ export function FundStep({
                 Amount
               </span>
               {custom ? (
-                <label className="flex items-end font-serif text-[52px] leading-[0.95] tracking-[-2px] text-ink sm:text-[60px]">
+                <label className="num flex items-end text-[52px] leading-[0.95] tracking-[-2px] text-ink sm:text-[60px]">
                   $
                   <input
                     autoFocus
@@ -148,7 +149,7 @@ export function FundStep({
                   />
                 </label>
               ) : (
-                <span className="font-serif text-[52px] leading-[0.95] tracking-[-2px] tabular-nums text-ink sm:text-[60px]">
+                <span className="num text-[52px] leading-[0.95] tracking-[-2px] text-ink sm:text-[60px]">
                   ${whole.toLocaleString("en-US")}
                   <span className="text-ink-3">{cents}</span>
                 </span>
@@ -157,7 +158,7 @@ export function FundStep({
             <span className="inline-flex items-center gap-[7px] rounded-full border border-line-2 px-2.5 py-1.5">
               <span
                 aria-hidden="true"
-                className="inline-flex size-[18px] items-center justify-center rounded-full bg-ink font-serif text-[11px] text-on-ink"
+                className="inline-flex size-[18px] items-center justify-center rounded-full bg-ink font-display text-[11px] text-on-ink"
               >
                 $
               </span>
@@ -216,9 +217,11 @@ export function FundStep({
             <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] leading-4 text-ink-3">
               <WalletIcon size={14} />
               Before balance
-              <span className="num text-[12px] font-medium !leading-[15px] tracking-[0.01em] text-ink-2">
+              <span className="text-[12px] font-medium !leading-[15px] tracking-[0.01em] text-ink-2">
                 {bal !== undefined ? (
-                  `${bal.toFixed(2)} USDC`
+                  <>
+                    <span className="num">{bal.toFixed(2)}</span> USDC
+                  </>
                 ) : !address ? (
                   <span className="font-normal text-ink-3">Connect to see</span>
                 ) : balance.error ? (
@@ -341,7 +344,7 @@ export function FundStep({
                 {usd(bal)}
               </span>
               <ArrowRight size={13} className="text-ink-3" />
-              <span className="font-serif text-[20px] leading-none text-ink">
+              <span className="num text-[20px] leading-none text-ink">
                 {usd(bal + (Number.isFinite(amount) ? amount : 0))}
               </span>
             </>
@@ -370,7 +373,9 @@ export function FundStep({
           onClick={finish}
           className="btn btn-primary w-full py-[14px] text-[15px] leading-[18px]"
         >
-          {ctaLabel}
+          <span>
+            <Nums>{ctaLabel}</Nums>
+          </span>
         </button>
         <div className="flex items-center justify-between">
           <button
@@ -410,7 +415,9 @@ export function FundStep({
             onClick={finish}
             className="btn btn-primary px-8 py-[14px] text-[15px] leading-[18px]"
           >
-            {ctaLabel}
+            <span>
+              <Nums>{ctaLabel}</Nums>
+            </span>
           </button>
         </div>
       </div>
@@ -461,10 +468,10 @@ export function FundStep({
               </span>
               <span className="flex flex-col gap-[3px] pb-[18px] pt-0.5">
                 <span className="text-[14px] font-medium leading-[17px] text-ink">
-                  {st.title}
+                  <Nums>{st.title}</Nums>
                 </span>
                 <span className="text-[13px] leading-[1.45] text-ink-3">
-                  {st.desc}
+                  <Nums>{st.desc}</Nums>
                 </span>
               </span>
             </li>

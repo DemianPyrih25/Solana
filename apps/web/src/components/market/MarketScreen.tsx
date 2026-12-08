@@ -26,6 +26,7 @@ import { useTweenedNumber } from "../charts/use-tween";
 import { LoaderChip, MarketPageSkeleton, OfflinePanel, StaleSpark, utcTime } from "../skeleton/Skeletons";
 import { useOnline, useRetry } from "../skeleton/use-connection";
 import { Grain } from "../ui/Grain";
+import { Nums } from "../ui/Nums";
 import { ArrowLeft, Info, Layers, Minus, Plus } from "../ui/icons";
 import { betButton, type BetButtonMode } from "./bet-button";
 import { BetTicket, freshQuote, stopName, STAKE_MAX, STAKE_MIN } from "./BetTicket";
@@ -337,7 +338,7 @@ function MarketLoaded({ market, marketsSource, solUsd, asOf }: { market: MarketS
         <div className="flex min-w-0 flex-1 flex-col gap-5">
           <header className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex items-center gap-4">
-              <span aria-hidden="true" className="flex size-[52px] shrink-0 items-center justify-center rounded-full bg-ink font-serif text-[26px] leading-none text-on-ink">
+              <span aria-hidden="true" className="flex size-[52px] shrink-0 items-center justify-center rounded-full bg-ink font-display text-[26px] leading-none text-on-ink">
                 {symbol.charAt(0)}
               </span>
               <div className="flex flex-col gap-1">
@@ -353,11 +354,15 @@ function MarketLoaded({ market, marketsSource, solUsd, asOf }: { market: MarketS
                   </span>
                 </nav>
                 <div className="flex items-end gap-3.5">
-                  <h1 className="font-serif text-[44px] leading-none tracking-[-1.3px] text-ink">
+                  <h1 className="text-[44px] leading-none tracking-[-1.3px] text-ink">
                     <span className="sr-only">{symbol} mark price </span>
-                    <LivePrice value={mark} tick={tick} />
+                    <span className="num">
+                      <LivePrice value={mark} tick={tick} />
+                    </span>
                   </h1>
-                  <span className={`num pb-px text-[13px] leading-4 ${changeTone(change)}`}>{pctSigned(change, 2)} 24h</span>
+                  <span className={`pb-px text-[13px] leading-4 ${changeTone(change)}`}>
+                    <span className="num">{pctSigned(change, 2)}</span> 24h
+                  </span>
                   <MockBadgeInline source={marketsSource} />
                 </div>
               </div>
@@ -398,16 +403,16 @@ function MarketLoaded({ market, marketsSource, solUsd, asOf }: { market: MarketS
                 notes={notes}
               />
             ) : candlesFailed ? (
-              <Grain fill="market.priceChartLevelField" className="flex h-[520px] flex-col items-center justify-center gap-3 border border-line text-center lg:h-[640px]">
+              <div className="flex h-[520px] flex-col items-center justify-center gap-3 rounded-card border border-line bg-card text-center lg:h-[640px]">
                 <p className="text-[14px] text-ink-2">The chart couldn&apos;t load. Your bet still uses the live price above.</p>
                 <button type="button" className="btn btn-paper" onClick={candles.reload}>
                   Try again
                 </button>
-              </Grain>
+              </div>
             ) : (
-              <Grain fill="loading.priceChartShimmer" className="flex h-[520px] items-center justify-center border border-line lg:h-[640px]">
+              <div className="flex h-[520px] items-center justify-center rounded-card border border-line bg-card lg:h-[640px]">
                 <ChartLoading symbol={symbol} />
-              </Grain>
+              </div>
             )}
           </section>
 
@@ -504,7 +509,9 @@ function BetAction({
       aria-haspopup={mode === "none" ? "dialog" : undefined}
       onClick={onBet}
     >
-      {v.label}
+      <span>
+        <Nums>{v.label}</Nums>
+      </span>
     </button>
   );
 }
@@ -543,7 +550,9 @@ function Stat({ label, value, tone }: { label: string; value: string; tone?: "up
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <dt className="text-[12px] leading-[15px] text-ink-3">{label}</dt>
-      <dd className={`num text-[13px] leading-4 ${tone === "up" ? "text-up-text" : tone === "down" ? "text-down-text" : "text-ink"}`}>{value}</dd>
+      <dd className={`text-[13px] leading-4 tabular-nums ${tone === "up" ? "text-up-text" : tone === "down" ? "text-down-text" : "text-ink"}`}>
+        <Nums>{value}</Nums>
+      </dd>
     </div>
   );
 }
@@ -579,24 +588,32 @@ function ChanceFaq({
     <div className="border-t border-line">
       <details id="why-chance" open className="group scroll-mt-24 border-b border-line px-1 py-[18px]">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
-          <span className="font-serif text-[20px] leading-[1.2] tracking-[-0.2px] text-ink">Why is the chance {c}?</span>
+          <span className="font-display text-[20px] leading-[1.2] tracking-[-0.2px] text-ink">
+            Why is the chance <span className="num">{c}</span>?
+          </span>
           <Minus size={16} className="hidden text-ink-2 group-open:block" />
           <Plus size={16} className="text-ink-3 group-open:hidden" />
         </summary>
         <div className="mt-3 flex flex-col gap-6 px-0 xl:flex-row xl:gap-10">
           <p className="flex-1 text-[13px] leading-[1.55] text-ink-2">
+            <Nums>
             {symbol} is {price(a, tick)} {target > mark ? "below" : "above"} your target and {price(b, tick)} {stop < mark ? "above" : "below"} your {stopWord} — {price(range, tick)} between the two lines. If
             the next move is as likely to be up as down, the chance of touching {level(target)} first is the {stopWord} gap over the full range. Nobody sets these odds; the distance does.
             {getBack ? ` It’s also why ${usdShort(stake)} pays ${usd(getBack.target)} if ${level(target)} comes first (${usd(getBack.stop)} back if ${level(stop)} does), after fees.` : ""}
+            </Nums>
           </p>
           <div className="flex w-full flex-col gap-2 xl:w-[340px] xl:shrink-0">
             <div className="flex h-2.5 gap-0.5" aria-hidden="true">
               <span className="rounded-l-[5px] bg-up transition-[width] duration-300" style={{ width: `${share * 100}%` }} />
               <span className="flex-1 rounded-r-[5px] bg-down-soft" />
             </div>
-            <div className="num flex justify-between whitespace-pre text-[12px] leading-[15px] text-ink-2">
-              <span>{`b  ${price(b, tick)} to ${stopWord}`}</span>
-              <span>{`a  ${price(a, tick)} to target`}</span>
+            <div className="flex justify-between whitespace-pre text-[12px] leading-[15px] text-ink-2">
+              <span>
+                <Nums>{`b  ${price(b, tick)} to ${stopWord}`}</Nums>
+              </span>
+              <span>
+                <Nums>{`a  ${price(a, tick)} to target`}</Nums>
+              </span>
             </div>
             <p className="pt-2 font-mono text-[12px] leading-4 text-ink">
               b ÷ (a + b) = {n(b)} ÷ {n(range)} = {c}
@@ -620,11 +637,15 @@ function FaqItem({ q, children }: { q: string; children: ReactNode }) {
   return (
     <details className="group border-b border-line px-1 py-3.5">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[14px] leading-[17px] text-ink [&::-webkit-details-marker]:hidden">
-        {q}
+        <span>
+          <Nums>{q}</Nums>
+        </span>
         <Minus size={16} className="hidden text-ink-2 group-open:block" />
         <Plus size={16} className="text-ink-3 group-open:hidden" />
       </summary>
-      <p className="mt-3 max-w-[640px] text-[13px] leading-[1.55] text-ink-2">{children}</p>
+      <p className="mt-3 max-w-[640px] text-[13px] leading-[1.55] text-ink-2">
+        <Nums>{children}</Nums>
+      </p>
     </details>
   );
 }
@@ -650,7 +671,7 @@ function KeyboardHints({ other, open, onToggle }: { other: string; open: boolean
             <li className="flex items-center gap-2"><Keycap>↑</Keycap><Keycap>↓</Keycap> move the target one step</li>
             <li className="flex items-center gap-2"><Keycap>⇧</Keycap><Keycap>↑</Keycap><Keycap>↓</Keycap> move the {other} one step</li>
             <li className="flex items-center gap-2"><Keycap>F</Keycap> flip which price must come first</li>
-            <li className="flex items-center gap-2"><Keycap>1</Keycap>–<Keycap>4</Keycap> stake $10, $25, $50, $100</li>
+            <li className="flex items-center gap-2"><Keycap>1</Keycap>–<Keycap>4</Keycap> <span><Nums>stake $10, $25, $50, $100</Nums></span></li>
             <li className="flex items-center gap-2"><Keycap>W</Keycap> why this chance</li>
             <li className="flex items-center gap-2"><Keycap>↵</Keycap> place the bet (you review it first)</li>
             <li className="flex items-center gap-2"><Keycap>?</Keycap> show or hide this list</li>
@@ -724,7 +745,7 @@ function MobileMarket({
         </button>
         <div className="flex flex-col items-center gap-0.5">
           <h1 className="flex items-center gap-2">
-            <span aria-hidden="true" className="flex size-5 items-center justify-center rounded-full bg-ink font-serif text-[12px] leading-none text-on-ink">
+            <span aria-hidden="true" className="flex size-5 items-center justify-center rounded-full bg-ink font-display text-[12px] leading-none text-on-ink">
               {symbol.charAt(0)}
             </span>
             <span className="text-[16px] font-semibold leading-[19px] text-ink">{symbol}</span>
@@ -745,13 +766,13 @@ function MobileMarket({
         {candles ? (
           <PriceChart compact className="h-[196px]" symbol={symbol} timeframe="1h" visibleBars={168} windowLabel="7-day" candles={candles} mark={mark} tick={tick} step={step} levels={levels} direction={direction} onLevelsChange={onLevels} />
         ) : (
-          <Grain fill={candlesError ? "mBet.levelField" : "loading.priceChartShimmer"} className="flex h-[196px] items-center justify-center border border-line" radius={10}>
+          <div className="flex h-[196px] items-center justify-center rounded-field border border-line bg-card">
             {candlesError ? (
               <span className="rounded-full bg-glass px-3 py-1.5 text-[12px] leading-[15px] text-ink-2">Chart unavailable · the live price above still works</span>
             ) : (
               <ChartLoading symbol={symbol} />
             )}
-          </Grain>
+          </div>
         )}
         <div className="relative h-6 border-t border-line font-mono text-[11px] leading-[14px] text-ink-3" aria-hidden="true">
           <span className="absolute left-0 top-2">7d ago</span>
@@ -775,11 +796,14 @@ function MobileMarket({
             className="-my-2 py-2 text-[12px] leading-[15px] text-ink-2 underline-offset-2 hover:underline"
             aria-label={`Flip: bet on ${level(stop)} first instead`}
           >
-            ⇄ {level(stop)} first instead
+            ⇄ <span className="num">{level(stop)}</span> first instead
           </button>
         </p>
-        <p className="font-serif text-[40px] leading-none tracking-[-1.2px]">
-          <span className="text-up">{level(target)}</span> <span className="before-word">before</span> <span className="text-down">{level(stop)}?</span>
+        <p className="font-display text-[40px] leading-none tracking-[-1.2px]">
+          <span className="num text-up">{level(target)}</span> <span className="before-word">before</span>{" "}
+          <span className="text-down">
+            <span className="num">{level(stop)}</span>?
+          </span>
         </p>
       </div>
 
@@ -787,17 +811,21 @@ function MobileMarket({
       <div className={`grid grid-cols-3 gap-3 border-y border-line py-2.5`} aria-live="polite">
         <div className="flex flex-col gap-1">
           <p className="text-[13px] leading-4 text-ink-3">Chance</p>
-          <p className="num font-serif text-[34px] leading-none tracking-[-0.8px] text-ink">{c}</p>
+          <p className="num text-[34px] leading-none tracking-[-0.8px] text-ink">{c}</p>
         </div>
         <div className={`flex flex-col gap-1 transition-opacity ${fresh ? "" : "opacity-60"}`}>
           <p className="text-[13px] leading-4 text-ink-3">If right</p>
           <p className="num text-[24px] font-medium leading-6 tracking-[-0.24px] text-up">{oc ? oc.right : "—"}</p>
-          <p className="num text-[12px] leading-[15px] text-ink-3">{oc ? `get back ${oc.backRight}` : "quoting…"}</p>
+          <p className="text-[12px] leading-[15px] text-ink-3">
+            <Nums>{oc ? `get back ${oc.backRight}` : "quoting…"}</Nums>
+          </p>
         </div>
         <div className={`flex flex-col gap-1 transition-opacity ${fresh ? "" : "opacity-60"}`}>
           <p className="text-[13px] leading-4 text-ink-3">If wrong</p>
           <p className="num text-[24px] font-medium leading-6 tracking-[-0.24px] text-down">{oc ? oc.wrong : "—"}</p>
-          <p className="num text-[12px] leading-[15px] text-ink-3">{oc ? `get back ${oc.backWrong}` : ""}</p>
+          <p className="text-[12px] leading-[15px] text-ink-3">
+            <Nums>{oc ? `get back ${oc.backWrong}` : ""}</Nums>
+          </p>
         </div>
       </div>
 
@@ -809,8 +837,12 @@ function MobileMarket({
         className="flex h-[52px] items-center gap-3 rounded-btn border border-line-2 bg-card p-1.5 text-left transition-colors hover:border-ink"
       >
         <span className="flex w-[120px] shrink-0 flex-col gap-[3px]">
-          <span className="num text-[13px] font-medium leading-4 text-ink">Why {c}? <Arrow spoken="" /></span>
-          <span className="text-[12px] leading-[1.3] text-ink-2">{oneIn ? `1 in ${oneIn} paths hit ${level(target)} first` : "From the distance to each price"}</span>
+          <span className="text-[13px] font-medium leading-4 text-ink">
+            Why <span className="num">{c}</span>? <Arrow spoken="" />
+          </span>
+          <span className="text-[12px] leading-[1.3] text-ink-2">
+            <Nums>{oneIn ? `1 in ${oneIn} paths hit ${level(target)} first` : "From the distance to each price"}</Nums>
+          </span>
         </span>
         <Grain fill="mBet.pathsFirstTouch" uniforms={{ u_chance: Number.isFinite(liveChance) ? liveChance : 0.5 }} className="h-10 min-w-0 flex-1 border border-line" radius={10} />
       </button>
@@ -819,7 +851,9 @@ function MobileMarket({
       <div className="flex flex-col gap-2.5">
         <div className="flex items-baseline justify-between">
           <p className="text-[13px] leading-4 text-ink-3">Stake</p>
-          <p className="num text-[12px] leading-[15px] text-ink-3">{balance !== null ? `Balance ${usd(balance)}` : `${usdShort(STAKE_MIN)} to ${usdShort(STAKE_MAX)}`}</p>
+          <p className="text-[12px] leading-[15px] text-ink-3">
+            <Nums>{balance !== null ? `Balance ${usd(balance)}` : `${usdShort(STAKE_MIN)} to ${usdShort(STAKE_MAX)}`}</Nums>
+          </p>
         </div>
         <div className="flex gap-2" role="group" aria-label="Stake">
           {MOBILE_STAKES.map((s) => (
@@ -861,8 +895,10 @@ function MobileMarket({
             <Layers size={15} />
             Under the hood
           </span>
-          <span className="num flex items-center gap-1.5 text-[12px] leading-[15px] text-ink-3">
-            fees + funding {o ? usd(o.cost) : "—"}
+          <span className="flex items-center gap-1.5 text-[12px] leading-[15px] text-ink-3">
+            <span>
+              fees + funding <span className="num">{o ? usd(o.cost) : "—"}</span>
+            </span>
             <ChevronUp size={16} className={`text-ink-2 transition-transform ${hood ? "" : "rotate-180"}`} />
           </span>
         </button>
@@ -872,10 +908,10 @@ function MobileMarket({
       {/* Action bar (M4 "Bet Action Bar": 14/20/30, 58 px button, note 12) */}
       <div className="fixed inset-x-0 bottom-0 z-30 flex flex-col items-center gap-2.5 bg-canvas px-5 pb-[max(30px,env(safe-area-inset-bottom))] pt-3.5">
         {action}
-        <p className="num text-center text-[12px] leading-[15px] text-ink-3">
-          {loss !== null ? `Usually −${usd(loss)} if ${level(stop)} comes first · cash out anytime` : "Never lose more than your stake · cash out anytime"}
+        <p className="text-center text-[12px] leading-[15px] text-ink-3">
+          <Nums>{loss !== null ? `Usually −${usd(loss)} if ${level(stop)} comes first · cash out anytime` : "Never lose more than your stake · cash out anytime"}</Nums>
           <br />
-          {worst.text}, never more
+          <Nums>{worst.text}</Nums>, never more
         </p>
       </div>
     </div>
@@ -909,9 +945,13 @@ export function HoodLegs({
   return (
     <div className="flex flex-col" aria-label={`The Phoenix order behind this ${symbol} bet`}>
       {rows.map(([k, v, tone], i) => (
-        <div key={k} className={`num flex items-center justify-between py-1.5 text-[12px] leading-[15px] ${i ? "border-t border-line" : ""}`}>
-          <span className="text-ink-2">{k}</span>
-          <span className={tone === "up" ? "text-up-text" : tone === "down" ? "text-down-text" : "text-ink"}>{v}</span>
+        <div key={k} className={`flex items-center justify-between py-1.5 text-[12px] leading-[15px] ${i ? "border-t border-line" : ""}`}>
+          <span className="text-ink-2">
+            <Nums>{k}</Nums>
+          </span>
+          <span className={tone === "up" ? "text-up-text" : tone === "down" ? "text-down-text" : "text-ink"}>
+            <Nums>{v}</Nums>
+          </span>
         </div>
       ))}
     </div>
@@ -924,11 +964,17 @@ function TicketLine({ label, sub, value, valueSub, tone }: { label: string; sub:
     <div className="flex items-start justify-between gap-3 py-2 [&+&]:border-t [&+&]:border-line">
       <dt className="flex min-w-0 flex-col gap-0.5">
         <span className="text-[13px] leading-4 text-ink">{label}</span>
-        <span className="text-[12px] leading-[15px] text-ink-3">{sub}</span>
+        <span className="text-[12px] leading-[15px] text-ink-3">
+          <Nums>{sub}</Nums>
+        </span>
       </dt>
-      <dd className="num flex shrink-0 flex-col items-end gap-0.5 text-right">
-        <span className={`text-[13px] font-medium leading-4 ${tone === "down" ? "text-down-text" : "text-ink"}`}>{value}</span>
-        <span className="text-[12px] leading-[15px] text-ink-3">{valueSub}</span>
+      <dd className="flex shrink-0 flex-col items-end gap-0.5 text-right">
+        <span className={`text-[13px] font-medium leading-4 ${tone === "down" ? "text-down-text" : "text-ink"}`}>
+          <Nums>{value}</Nums>
+        </span>
+        <span className="text-[12px] leading-[15px] text-ink-3">
+          <Nums>{valueSub}</Nums>
+        </span>
       </dd>
     </div>
   );
@@ -944,12 +990,12 @@ function MobileStakeInput({ value, onCommit }: { value: number; onCommit: (v: nu
   };
   return (
     <label className="flex h-[46px] items-center gap-2 rounded-field bg-raised px-3.5 shadow-[inset_0_0_0_1px_var(--c-ink)]">
-      <span className="font-serif text-[22px] leading-none text-ink-3">$</span>
+      <span className="num text-[22px] leading-none text-ink-3">$</span>
       <input
         inputMode="decimal"
         autoComplete="off"
         aria-label={`Stake, ${usdShort(STAKE_MIN)} to ${usdShort(STAKE_MAX)}`}
-        className="w-full min-w-0 bg-transparent font-serif text-[22px] leading-none text-ink outline-none"
+        className="num w-full min-w-0 bg-transparent text-[22px] leading-none text-ink outline-none"
         value={draft ?? value.toFixed(2)}
         onChange={(e) => setDraft(e.target.value)}
         onFocus={(e) => e.currentTarget.select()}

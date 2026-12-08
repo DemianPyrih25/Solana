@@ -8,6 +8,7 @@ import { usd } from "@/lib/format";
 import { useSession } from "@/lib/session/SessionProvider";
 import { useWallet } from "@/lib/wallet/WalletProvider";
 import { ArrowRight, ChevronDown, RotateCcw, Wallet } from "../ui/icons";
+import { Nums } from "../ui/Nums";
 import { AccountMenu } from "../wallet/AccountMenu";
 import { Power } from "../wallet/wallet-icons";
 
@@ -105,9 +106,11 @@ function DemoMenu({ className = "", block }: { className?: string; block: boolea
               <span className="t-kpi">{balanceText}</span>
             </div>
             <p className="mt-1.5 text-[12px] leading-normal text-ink-3">
-              {summary && summary.open > 0
-                ? `${usd(summary.inBets)} in ${summary.open} open demo ${summary.open === 1 ? "bet" : "bets"}. `
-                : ""}
+              <Nums>
+                {summary && summary.open > 0
+                  ? `${usd(summary.inBets)} in ${summary.open} open demo ${summary.open === 1 ? "bet" : "bets"}. `
+                  : ""}
+              </Nums>
               Live Phoenix prices; bets stay on this device and never go on-chain.
             </p>
           </div>

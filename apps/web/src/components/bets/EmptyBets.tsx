@@ -12,6 +12,7 @@ import { outcomeCopy } from "@/lib/outcomes";
 import { ConnectButton } from "../chrome/ConnectButton";
 import { History } from "../ui/icons";
 import { AmountsLoading, BetQuestionText } from "./bits";
+import { Nums } from "../ui/Nums";
 import { EmptyArt } from "./EmptyArt";
 import { CheckCheck, Coins, MoveVertical, Percent } from "./icons";
 import { SuggestionCards, suggestHref } from "./SuggestionCards";
@@ -39,7 +40,7 @@ export function EmptyBets({ connected, balance, demo = false }: { connected: boo
       <header className="flex items-end justify-between md:hidden">
         <div className="flex flex-col gap-1">
           <p className="text-[14px] leading-[17px] text-ink-3">0 open · 0 settled</p>
-          <h1 className="font-serif text-[36px] leading-[1.05] tracking-[-1.1px] text-ink">My bets</h1>
+          <h1 className="font-display text-[36px] leading-[1.05] tracking-[-1.1px] text-ink">My bets</h1>
         </div>
         <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-full text-ink shadow-[inset_0_0_0_1px_var(--c-line-2)]">
           <History size={18} />
@@ -49,7 +50,7 @@ export function EmptyBets({ connected, balance, demo = false }: { connected: boo
         <EmptyArt variant="small" className="size-full" />
       </div>
       <div className="flex flex-col gap-2 md:hidden">
-        <h2 className="font-serif text-[32px] leading-[1.2] tracking-[-0.4px] text-ink">No open bets</h2>
+        <h2 className="font-display text-[32px] leading-[1.2] tracking-[-0.4px] text-ink">No open bets</h2>
         <p className="text-[15px] leading-[1.5] text-ink-2">
           {connected
             ? "Pick a target and a floor. If the price hits your target first, you win."
@@ -73,7 +74,7 @@ export function EmptyBets({ connected, balance, demo = false }: { connected: boo
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-[18px]">
           <p className="t-label">My bets · Nothing open</p>
-          <h1 id="empty-title" className="font-serif text-[44px] leading-[1.05] tracking-[-0.9px] text-ink">
+          <h1 id="empty-title" className="font-display text-[44px] leading-[1.05] tracking-[-0.9px] text-ink">
             No open bets
           </h1>
           <p className="max-w-[520px] text-[16px] leading-[1.55] text-ink-2">
@@ -101,10 +102,12 @@ export function EmptyBets({ connected, balance, demo = false }: { connected: boo
 
       <section aria-labelledby="suggest-title" className="hidden flex-col gap-4 md:flex">
         <div className="flex flex-wrap items-end justify-between gap-2">
-          <h2 id="suggest-title" className="font-serif text-[24px] leading-[24px] tracking-[-0.5px] text-ink">
+          <h2 id="suggest-title" className="font-display text-[24px] leading-[24px] tracking-[-0.5px] text-ink">
             Start with one of these
           </h2>
-          <p className="text-[12px] leading-[15px] text-ink-3">Live price · last 48h · $10 stake shown</p>
+          <p className="text-[12px] leading-[15px] text-ink-3">
+            <Nums>Live price · last 48h · $10 stake shown</Nums>
+          </p>
         </div>
         {picks.length ? (
           <SuggestionCards markets={picks} shared={sol && q.data ? { [sol.symbol]: q.data } : sol ? { [sol.symbol]: undefined } : {}} />
@@ -119,12 +122,14 @@ export function EmptyBets({ connected, balance, demo = false }: { connected: boo
 
       <section aria-labelledby="how-title" className="hidden flex-col gap-3.5 md:flex">
         <div className="flex flex-wrap items-end justify-between gap-2">
-          <h2 id="how-title" className="font-serif text-[22px] leading-[22px] tracking-[-0.3px] text-ink">
+          <h2 id="how-title" className="font-display text-[22px] leading-[22px] tracking-[-0.3px] text-ink">
             How it works
           </h2>
           {sol ? (
             <p className="text-[12px] leading-[15px] text-ink-3">
-              example: {sol.symbol} {level(q.data?.upper ?? headlineLevels(sol.mark).upper)} before {level(q.data?.lower ?? headlineLevels(sol.mark).lower)}, $10 stake
+              <Nums>
+                example: {sol.symbol} {level(q.data?.upper ?? headlineLevels(sol.mark).upper)} before {level(q.data?.lower ?? headlineLevels(sol.mark).lower)}, $10 stake
+              </Nums>
             </p>
           ) : null}
         </div>
@@ -140,7 +145,7 @@ export function EmptyBets({ connected, balance, demo = false }: { connected: boo
                   {"  "}
                   {s.title}
                 </span>
-                <span className={`truncate text-[12px] leading-[15px] text-ink-3 ${i === 1 ? "font-mono" : "num"}`}>{s.detail}</span>
+                <span className={`truncate text-[12px] leading-[15px] text-ink-3 ${i === 1 ? "font-mono" : ""}`}>{i === 1 ? s.detail : <Nums>{s.detail}</Nums>}</span>
               </span>
             </li>
           ))}
@@ -180,7 +185,9 @@ function Ready({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-1">
       <dt className="text-[12px] leading-[15px] text-ink-3">{label}</dt>
-      <dd className="num text-[13px] leading-4 text-ink">{value}</dd>
+      <dd className="text-[13px] leading-4 text-ink">
+        <Nums>{value}</Nums>
+      </dd>
     </div>
   );
 }
@@ -194,15 +201,15 @@ function TryThisOne({ market, quote }: { market: MarketSummary; quote: Quote | u
     <article className="flex flex-col gap-3.5 rounded-[14px] border border-line bg-card p-[18px] md:hidden">
       <div className="flex items-center justify-between">
         <span className="text-[12px] leading-[15px] text-ink-3">Try this one</span>
-        <span className="num text-[12px] leading-[15px] text-up-text">
-          {market.symbol} {price(quote?.mark ?? market.mark, market.tick)} · live
+        <span className="text-[12px] leading-[15px] text-up-text">
+          {market.symbol} <span className="num">{price(quote?.mark ?? market.mark, market.tick)}</span> · live
         </span>
       </div>
       <BetQuestionText bet={{ direction: "up", upper: l.upper, lower: l.lower }} size={30} tracking={-0.4} gap={8} lineHeight={1} tinted />
-      <p className="num flex flex-wrap items-center gap-x-2 text-[13px] leading-4">
+      <p className="flex flex-wrap items-center gap-x-2 text-[13px] leading-4">
         <WhyChanceTrigger symbol={market.symbol} direction="up" upper={l.upper} lower={l.lower} stake={10} chance={p} quote={quote} ctaHref={suggestHref(market)} ctaLabel="Bet $10">
           {(open) => (
-            <button type="button" aria-haspopup="dialog" onClick={open} className="text-ink underline decoration-ink-3 decoration-dotted underline-offset-[3px]">
+            <button type="button" aria-haspopup="dialog" onClick={open} className="num text-ink underline decoration-ink-3 decoration-dotted underline-offset-[3px]">
               {pct(quote?.chance ?? p)}
               <span className="sr-only">. Why?</span>
             </button>
@@ -211,15 +218,21 @@ function TryThisOne({ market, quote }: { market: MarketSummary; quote: Quote | u
         <span className="text-ink-3">·</span>
         {out ? (
           <>
-            <span className="text-up-text">If right {outcomeCopy(10, out).right}</span>
-            <span className="text-[12px] text-down-text">· If wrong {outcomeCopy(10, out).wrong}</span>
+            <span className="text-up-text">
+              If right <span className="num">{outcomeCopy(10, out).right}</span>
+            </span>
+            <span className="text-[12px] text-down-text">
+              · If wrong <span className="num">{outcomeCopy(10, out).wrong}</span>
+            </span>
           </>
         ) : (
           <AmountsLoading />
         )}
       </p>
       <Link href={suggestHref(market)} className="btn btn-primary w-full">
-        Bet $10
+        <span>
+          Bet <span className="num">$10</span>
+        </span>
       </Link>
     </article>
   );

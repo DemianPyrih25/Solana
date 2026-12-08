@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef } from "react";
+import { REAL_BETS } from "@/lib/session/real-bets";
+import { useSession } from "@/lib/session/SessionProvider";
 import { useWallet } from "@/lib/wallet/WalletProvider";
 import { AccountMenu } from "../wallet/AccountMenu";
 import { WalletPicker } from "../wallet/WalletPicker";
@@ -10,6 +12,8 @@ import { WalletPicker } from "../wallet/WalletPicker";
  * (wallet-standard wallets, Solflare first; "Open in Solflare / Phantom" deep links on phones).
  * Connected: the account pill with the Before balance and a menu (copy address, My bets,
  * disconnect), unless `connectedAs="none"` (e.g. the ticket, which shows its own bet button).
+ * Real bets off (lib/session/real-bets.ts, user fix #10): the button opens the session gate instead,
+ * which says real bets go live after the hackathon and offers the demo; no wallet is connected.
  */
 export function ConnectButton({
   className = "",
@@ -24,6 +28,7 @@ export function ConnectButton({
   look?: "primary" | "paper" | "link";
 }) {
   const wallet = useWallet();
+  const session = useSession();
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   if (wallet.status === "connected" && wallet.account) {
@@ -39,13 +44,13 @@ export function ConnectButton({
             ? "rounded-sm text-[14px] leading-[17px] text-ink hover:underline hover:underline-offset-4 disabled:opacity-50"
             : `btn ${look === "paper" ? "btn-paper" : "btn-primary"}`
         } ${className}`}
-        onClick={() => dialogRef.current?.showModal()}
+        onClick={() => (REAL_BETS ? dialogRef.current?.showModal() : void session.connectWallet())}
         aria-haspopup="dialog"
         disabled={wallet.status === "connecting"}
       >
         {wallet.status === "connecting" ? `Connecting${wallet.connector ? ` to ${wallet.connector.name}` : ""}…` : label}
       </button>
-      <WalletPicker dialogRef={dialogRef} />
+      {REAL_BETS ? <WalletPicker dialogRef={dialogRef} /> : null}
     </>
   );
 }

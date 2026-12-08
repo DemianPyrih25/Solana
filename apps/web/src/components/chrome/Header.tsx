@@ -5,17 +5,19 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { api } from "@/lib/api/client";
 import { isSettled } from "@/lib/bet-status";
+import { useRealBetsExist } from "@/lib/hooks/use-real-bets-exist";
 import { useResource } from "@/lib/hooks/use-resource";
 import { useSession } from "@/lib/session/SessionProvider";
 import { Logo } from "../ui/Logo";
 import { ArrowRight, Bell, Search } from "../ui/icons";
 import { MobileTabBar } from "./MobileTabBar";
-import { NAV, navActive } from "./nav";
+import { navActive, navItems } from "./nav";
 import { SessionControl } from "./SessionControl";
 import { ThemeToggle } from "./ThemeToggle";
 
 /*
- * One nav on every page (user fix #4): Markets · My bets · Leaderboard · Proof · Profile (nav.ts),
+ * One nav on every page (user fix #4): Markets · My bets · Leaderboard · Proof · Profile (nav.ts;
+ * Leaderboard and Proof only once a real mainnet bet exists, user fix #7: navItems + useRealBetsExist),
  * plus the theme toggle and the session slot (SessionControl: "Connect wallet", the wallet pill or
  * the demo pill). Browsing never needs a wallet; it is asked for only on "Bet".
  *
@@ -97,6 +99,8 @@ function MarketingHeader({ overlay }: { overlay: boolean }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   const solid = scrolled || open;
+  const realBets = useRealBetsExist();
+  const nav = navItems(realBets);
 
   return (
     <header
@@ -108,7 +112,7 @@ function MarketingHeader({ overlay }: { overlay: boolean }) {
         <Logo />
         <nav aria-label="Main" className="hidden lg:block">
           <ul className="flex items-center gap-[28px] xl:gap-[34px]">
-            {NAV.map((it) => {
+            {nav.map((it) => {
               const active = navActive(path, it);
               return (
                 <li key={it.href}>
@@ -196,6 +200,7 @@ export function PhoneMenu() {
 /** Full-height menu sheet below md (no mockup: same language as M1/M3). */
 function MobileSheet({ onClose }: { onClose: () => void }) {
   const firstLink = useRef<HTMLAnchorElement>(null);
+  const nav = navItems(useRealBetsExist());
   useEffect(() => {
     const root = document.documentElement;
     const prev = root.style.overflow;
@@ -222,13 +227,13 @@ function MobileSheet({ onClose }: { onClose: () => void }) {
     <div id="mobile-menu" className="sheet-in absolute inset-x-0 top-full flex h-[calc(100dvh-64px)] flex-col border-t border-line bg-canvas lg:hidden">
       <nav aria-label="Main" className="page flex-1 overflow-y-auto pt-2">
         <ul className="divider-y">
-          {NAV.map((it, i) => (
+          {nav.map((it, i) => (
             <li key={it.href}>
               <Link
                 ref={i === 0 ? firstLink : undefined}
                 href={it.href}
                 onClick={onClose}
-                className="flex items-center justify-between py-4 font-serif text-[28px] leading-none tracking-[-0.6px] text-ink"
+                className="flex items-center justify-between py-4 font-display text-[28px] leading-none tracking-[-0.6px] text-ink"
               >
                 {it.label}
                 <ArrowRight size={18} className="text-ink-3" />
@@ -278,6 +283,7 @@ function AppHeader({ openBets: given }: { openBets?: number }) {
   const path = usePathname() ?? "/";
   const own = useOpenBetCount();
   const openBets = given ?? own;
+  const nav = navItems(useRealBetsExist());
 
   return (
     <header className="sticky top-0 z-40 hidden border-b border-line bg-canvas md:block">
@@ -286,7 +292,7 @@ function AppHeader({ openBets: given }: { openBets?: number }) {
           <Logo tone="app" />
           <nav aria-label="Main">
             <ul className="flex items-center gap-4 lg:gap-[30px]">
-              {NAV.map((it) => {
+              {nav.map((it) => {
                 const active = navActive(path, it);
                 const count = it.badge && openBets > 0 ? openBets : 0;
                 return (

@@ -3,13 +3,14 @@
  * position, and compute the watchdog state of a live bet. No I/O here; ./reconcile.ts applies it.
  */
 import type { PositionCloseReason, PositionSummary, TraderStateSnapshotResponse } from "@before/phoenix";
+import { nearLevel, NEAR_LEVEL_PCT } from "@/lib/near-level";
 import { BET_PARAMS } from "../config";
 import { priceOf, type BetRecord, type BetStatus } from "./model";
 
 /** Watchdog thresholds (§4.9). */
 export const WATCHDOG = {
-  /** NEAR_TARGET / NEAR_STOP: mark within 2 % of a level. */
-  nearPct: 0.02,
+  /** NEAR_TARGET / NEAR_STOP: mark within 2 % of a level (|mark − level| / level, the shared `@/lib/near-level` rule). */
+  nearPct: NEAR_LEVEL_PCT,
   /** TRIGGER_STUCK: mark beyond a level for more than 60 s with the position still open. */
   stuckMs: 60_000,
   /** LIQ_RISK: live liquidation price within 0.5 % of L* / U*. */
@@ -246,9 +247,8 @@ export function watchdogStatus(i: WatchdogInput): BetStatus {
   if (i.unprotected && i.beyondSince === null) return "LIQ_RISK";
   const target = long ? U : L;
   const stop = long ? L : U;
-  const dT = Math.abs(i.mark - target) / target;
-  const dS = Math.abs(i.mark - stop) / stop;
-  if (Math.min(dT, dS) <= WATCHDOG.nearPct) return dS < dT ? "NEAR_STOP" : "NEAR_TARGET";
+  const near = nearLevel(i.mark, target, stop, WATCHDOG.nearPct);
+  if (near) return near === "floor" ? "NEAR_STOP" : "NEAR_TARGET";
   if (i.p90Days !== null && i.bet.openedAt && i.now - i.bet.openedAt.getTime() > i.p90Days * 86_400_000) return "LONG_OPEN";
   return "OPEN";
 }

@@ -220,7 +220,7 @@ export function SignUpStep({ onDone }: { onDone: () => void }) {
         />
       </div>
       <div className="flex flex-col gap-2.5 lg:hidden">
-        <h1 className="font-serif text-[36px] leading-[1.08] tracking-[-1.1px] text-ink">
+        <h1 className="font-display text-[36px] leading-[1.08] tracking-[-1.1px] text-ink">
           See the move
           <br />
           <span className="before-word">before</span> everyone else.
@@ -362,7 +362,7 @@ export function SignUpStep({ onDone }: { onDone: () => void }) {
         <Link href="/markets?demo=1" className="font-medium text-ink underline decoration-line-2 underline-offset-4 hover:decoration-ink">
           the demo
         </Link>{" "}
-        lets you bet $100 of demo money on live prices.
+        lets you bet <span className="num">$100</span> of demo money on live prices.
       </p>
     </>
   );
@@ -370,7 +370,7 @@ export function SignUpStep({ onDone }: { onDone: () => void }) {
   const strip = (
     <>
       <div className="mt-4 hidden gap-7 border-t border-line pt-4 lg:flex">
-        <p className="w-[196px] shrink-0 font-serif text-[17px] leading-[1.2] text-ink">
+        <p className="w-[196px] shrink-0 font-display text-[17px] leading-[1.2] text-ink">
           Before never holds your funds
         </p>
         {TRUST.map(({ icon: Icon, text }) => (
@@ -389,7 +389,7 @@ export function SignUpStep({ onDone }: { onDone: () => void }) {
         ))}
       </div>
       <div className="mt-7 flex flex-col gap-3 border-t border-line pt-[18px] lg:hidden">
-        <p className="font-serif text-[19px] leading-[1.2] text-ink">
+        <p className="font-display text-[19px] leading-[1.2] text-ink">
           Before never holds your funds
         </p>
         {TRUST.map(({ icon: Icon, text }) => (

@@ -10,16 +10,17 @@ import { ArrowUpRight, Check } from "@/components/ui/icons";
 import type { FeedItem, FeedResponse } from "@/lib/api-types";
 import type { BetView } from "@/lib/api/types";
 import { pct, shortAddress, usdSigned } from "@/lib/format";
+import { Nums } from "@/components/ui/Nums";
 import { useResource } from "@/lib/hooks/use-resource";
 import { resultOf, SETTLED_STATUSES, stopOf, targetOf, useMyBets } from "@/components/proof/use-my-bets";
 import { DemoTag } from "@/components/ui/DemoTag";
 import { useDemoBets } from "@/lib/demo/use-demo";
 import { useSession } from "@/lib/session/SessionProvider";
 import type { Caller } from "../board";
+import { winStats } from "@/lib/win-rate";
 import { posterVars } from "./posters";
 import { Move, ROW_GRID, WinBar } from "./Table";
 
-const WON = new Set(["WON"]);
 const SETTLED = SETTLED_STATUSES;
 
 // ------------------------------------------------------------------------------------ You pinned
@@ -42,7 +43,9 @@ function WalletYouRow({ callers, from }: { callers: readonly Caller[]; from: str
   const t0 = from ? Date.parse(from) : -Infinity;
   const mine = (bets ?? []).filter((b) => !b.isCanary);
   const settled = mine.filter((b) => SETTLED.has(b.status) && b.settledAt && Date.parse(b.settledAt) > t0);
-  const won = settled.filter((b) => WON.has(b.status)).length;
+  // Win rate over bets settled at a level only (cash-outs aren't losses): lib/win-rate.
+  const w = winStats(settled);
+  const won = w.won;
   const pnl = settled.reduce((s, b) => s + (resultOf(b) ?? 0), 0);
   const best = settled.reduce<BetView | null>((a, b) => ((resultOf(b) ?? -Infinity) > (a ? (resultOf(a) ?? -Infinity) : -Infinity) ? b : a), null);
   const opened = mine.filter((b) => Date.parse(b.openedAt) > t0).length;
@@ -52,7 +55,7 @@ function WalletYouRow({ callers, from }: { callers: readonly Caller[]; from: str
       className={`${ROW_GRID} min-h-[66px] rounded-card border border-transparent bg-night px-6 py-[18px] text-on-night [[data-theme=dark]_&]:border-line`}
       aria-label="Your rank"
     >
-      <span className="num font-sans text-[12px] leading-[15px] text-on-night-2">{me ? me.rank.toLocaleString("en-US") : "—"}</span>
+      <span className="num text-[12px] leading-[15px] text-on-night-2">{me ? me.rank.toLocaleString("en-US") : "—"}</span>
       <span className="hidden lg:block">{me ? <Move move={me.move} night /> : <span className="font-sans text-[12px] text-on-night-2">—</span>}</span>
       <span className="flex min-w-0 items-center gap-3">
         {address ? (
@@ -65,11 +68,11 @@ function WalletYouRow({ callers, from }: { callers: readonly Caller[]; from: str
       </span>
       {address ? (
         <>
-          <span className="num hidden text-right font-sans text-[14px] leading-[17px] lg:block">{opened}</span>
+          <span className="num hidden text-right text-[14px] leading-[17px] lg:block">{opened}</span>
           <span className="hidden items-center justify-end gap-2.5 lg:flex">
-            <WinBar rate={settled.length ? won / settled.length : 0} night />
-            <span className="num whitespace-nowrap font-sans text-[13px] leading-4">
-              {won} of {settled.length}
+            <WinBar rate={w.rate ?? 0} night />
+            <span className="whitespace-nowrap font-sans text-[13px] leading-4">
+              {won} of {w.decided}
             </span>
           </span>
           <span className={`t-figure text-right ${pnl < 0 ? "text-down-night" : "text-up-night"}`}>{usdSigned(pnl)}</span>
@@ -108,7 +111,9 @@ function DemoYouRow({ from }: { from: string | null }) {
   const { bets } = useDemoBets();
   const t0 = from ? Date.parse(from) : -Infinity;
   const settled = bets.filter((b) => SETTLED.has(b.status) && b.settledAt && Date.parse(b.settledAt) > t0);
-  const won = settled.filter((b) => WON.has(b.status)).length;
+  // Win rate over bets settled at a level only (cash-outs aren't losses): lib/win-rate.
+  const w = winStats(settled);
+  const won = w.won;
   const pnl = settled.reduce((s, b) => s + (resultOf(b) ?? 0), 0);
   const best = settled.reduce<BetView | null>((a, b) => ((resultOf(b) ?? -Infinity) > (a ? (resultOf(a) ?? -Infinity) : -Infinity) ? b : a), null);
   const opened = bets.filter((b) => Date.parse(b.openedAt) > t0).length;
@@ -130,16 +135,16 @@ function DemoYouRow({ from }: { from: string | null }) {
             <span className="truncate font-sans text-[15px] font-medium leading-[18px]">
               Your demo<span className="hidden lg:inline"> · not ranked</span>
             </span>
-            <span className="num truncate font-sans text-[12px] leading-[15px] text-on-night-2 lg:hidden">
-              Not ranked · {won} of {settled.length} won
+            <span className="truncate font-sans text-[12px] leading-[15px] text-on-night-2 lg:hidden">
+              Not ranked · {won} of {w.decided} won
             </span>
           </span>
         </span>
-        <span className="num hidden text-right font-sans text-[14px] leading-[17px] lg:block">{opened}</span>
+        <span className="num hidden text-right text-[14px] leading-[17px] lg:block">{opened}</span>
         <span className="hidden items-center justify-end gap-2.5 lg:flex">
-          <WinBar rate={settled.length ? won / settled.length : 0} night />
-          <span className="num whitespace-nowrap font-sans text-[13px] leading-4">
-            {won} of {settled.length}
+          <WinBar rate={w.rate ?? 0} night />
+          <span className="whitespace-nowrap font-sans text-[13px] leading-4">
+            {won} of {w.decided}
           </span>
         </span>
         <span className={`t-figure text-right ${pnl < 0 ? "text-down-night" : "text-up-night"}`}>{usdSigned(pnl)}</span>
@@ -208,7 +213,7 @@ export function LiveFeed({ sample = false }: { sample?: boolean }) {
   return (
     <section aria-labelledby="feed-title" className="overflow-hidden rounded-card border border-line bg-card">
       <header className="flex items-center justify-between border-b border-line px-5 py-4">
-        <h2 id="feed-title" className="font-serif text-[22px] leading-[22px] tracking-[-0.4px] text-ink">
+        <h2 id="feed-title" className="font-display text-[22px] leading-[22px] tracking-[-0.4px] text-ink">
           Live
         </h2>
         <span className="flex items-center gap-1.5">
@@ -260,10 +265,12 @@ function FeedRow({ line: l }: { line: Line }) {
             <span className="font-medium text-ink">{l.who}</span>
             <span className="text-ink-3">{l.verb}</span>
           </span>
-          <span className="num font-sans text-[12px] leading-[15px] text-ink-3">{l.when}</span>
+          <span className="font-sans text-[12px] leading-[15px] text-ink-3">{l.when}</span>
         </span>
         <CallQ target={l.target} stop={l.stop} size={17} className="text-ink" />
-        <span className={`num font-sans text-[12px] leading-[15px] ${l.won ? "text-up-text" : "text-ink-3"}`}>{l.meta}</span>
+        <span className={`font-sans text-[12px] leading-[15px] ${l.won ? "text-up-text" : "text-ink-3"}`}>
+          <Nums>{l.meta}</Nums>
+        </span>
       </span>
     </>
   );
@@ -297,9 +304,10 @@ export function MarksCard({ sample = false }: { sample?: boolean }) {
   const mine = (bets ?? []).filter((b) => !b.isCanary);
   const settled = mine.filter((b) => SETTLED.has(b.status));
   const wins = settled.filter((b) => b.status === "WON");
+  const decided = winStats(settled).decided;
   const longShot = wins.filter((b) => b.chanceAtEntry <= 0.3).sort((a, b) => Date.parse(a.settledAt ?? "") - Date.parse(b.settledAt ?? ""))[0];
-  const rate = settled.length ? wins.length / settled.length : 0;
-  const steady = settled.length >= 50 && rate >= 0.55;
+  const rate = decided ? wins.length / decided : 0;
+  const steady = decided >= 50 && rate >= 0.55;
   const s = sample
     ? {
         long: { meta: "Won SUI at 30.0% · +$46.67", tag: "Nov 28", earned: true },
@@ -313,10 +321,10 @@ export function MarksCard({ sample = false }: { sample?: boolean }) {
           earned: !!longShot,
         },
         steady: {
-          meta: address ? `${wins.length} of ${settled.length} won · ${pct(rate, 0)}` : "55%+ won over 50 bets",
-          tag: steady ? "Earned" : address ? `${Math.min(settled.length, 50)}/50` : "—",
+          meta: address ? `${wins.length} of ${decided} won · ${pct(rate, 0)}` : "55%+ won over 50 bets",
+          tag: steady ? "Earned" : address ? `${Math.min(decided, 50)}/50` : "—",
           earned: steady,
-          rate: settled.length ? rate : 0.577,
+          rate: decided ? rate : 0.577,
         },
         fifty: {
           meta: address ? `${Math.min(wins.length, 50)} of 50 wins · ${Math.max(0, 50 - wins.length)} to go` : "50 bets that touched first",
@@ -327,7 +335,7 @@ export function MarksCard({ sample = false }: { sample?: boolean }) {
   return (
     <section aria-labelledby="marks-title" className="flex flex-col gap-1 rounded-card border border-line bg-card px-5 pb-1.5 pt-4">
       <header className="flex items-end justify-between pb-2">
-        <h2 id="marks-title" className="flex items-end gap-1.5 font-serif text-[22px] leading-[22px] text-ink">
+        <h2 id="marks-title" className="flex items-end gap-1.5 font-display text-[22px] leading-[22px] text-ink">
           Earned <span className="before-word">before</span> luck
         </h2>
         {demo ? <DemoTag label="Demo marks" /> : <span className="t-label">Your marks</span>}
@@ -352,8 +360,10 @@ function MarkRow({ art, title, meta, tag, earned, round = false }: { art: React.
     <div className="flex items-center gap-3.5 border-t border-line py-2.5">
       <span className={`relative size-12 shrink-0 overflow-hidden ${round ? "rounded-full" : "rounded-md"}`}>{art}</span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="font-serif text-[17px] leading-[1.2] text-ink">{title}</span>
-        <span className="num truncate font-sans text-[12px] leading-[15px] text-ink-3">{meta}</span>
+        <span className="font-display text-[17px] leading-[1.2] text-ink">{title}</span>
+        <span className="truncate font-sans text-[12px] leading-[15px] text-ink-3">
+          <Nums>{meta}</Nums>
+        </span>
       </span>
       <span className={`t-label shrink-0 ${earned ? "text-up-text" : ""}`}>{tag}</span>
     </div>

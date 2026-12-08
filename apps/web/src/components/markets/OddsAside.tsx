@@ -54,7 +54,7 @@ export function OddsAside({ market }: { market: MarketSummary }) {
         </div>
         <div className="flex flex-col gap-3.5 px-[22px] pb-[22px] pt-5">
           <p className="t-label">How odds work</p>
-          <h2 id="odds-title" className="font-serif text-[23px] font-normal leading-[1.12] tracking-[-0.5px] text-ink">
+          <h2 id="odds-title" className="font-display text-[23px] leading-[1.12] tracking-[-0.5px] text-ink">
             Move a level, and the odds move with it.
           </h2>
           <p className="text-[13px] leading-[1.5] text-ink-2">
@@ -82,7 +82,7 @@ export function OddsAside({ market }: { market: MarketSummary }) {
             {/* Columns line up with the rungs below: levels · chance · If right · If wrong. */}
             <p className="t-label flex items-end gap-2.5 pb-1.5">
               <span className="min-w-0 flex-1">
-                Other levels · $10
+                Other levels · <span className="num">$10</span>
               </span>
               <span className="w-14 shrink-0 whitespace-nowrap text-right">If right</span>
               <span className="w-14 shrink-0 whitespace-nowrap text-right">If wrong</span>
@@ -103,7 +103,7 @@ export function OddsAside({ market }: { market: MarketSummary }) {
         {/* The mockup's point (fees never touch the chance), worded for live engine payouts, which
             already take off Phoenix's fees: the amounts are net, the chance is not. */}
         <p className="text-[13px] leading-[1.5] text-ink-3">
-          Fees never change the chance. The $10 amounts above already take off Phoenix trading fees and estimated funding; the Solana network fee is shown on the ticket.
+          Fees never change the chance. The <span className="num">$10</span> amounts above already take off Phoenix trading fees and estimated funding; the Solana network fee is shown on the ticket.
         </p>
       </div>
     </aside>

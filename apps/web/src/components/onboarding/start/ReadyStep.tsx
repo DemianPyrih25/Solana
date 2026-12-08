@@ -27,6 +27,7 @@ import { buttonClass } from "../../ui/Button";
 import type { Levels } from "@/lib/levels";
 import { WhyChanceTrigger } from "../../why";
 import { Grain } from "../../ui/Grain";
+import { Nums } from "../../ui/Nums";
 import { LiveChip } from "../../ui/Chips";
 import { ArrowRight, ArrowUpRight, Check } from "../../ui/icons";
 import { Logo } from "../../ui/Logo";
@@ -120,10 +121,10 @@ function CheckItem({
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="text-[13.5px] font-medium leading-4 text-ink">
-          {title}
+          <Nums>{title}</Nums>
         </span>
         <span className="text-[12px] leading-[15px] text-ink-3">
-          {desc}
+          <Nums>{desc}</Nums>
         </span>
       </span>
     </li>
@@ -336,18 +337,21 @@ export function ReadyStep({ planned }: { planned: number | null }) {
                 {canBet ? <Check size={12} strokeWidth={2.25} /> : null}
               </span>
               <span className="text-[12px] font-medium leading-[15px] tracking-[0.01em] text-ink-2">
-                {canBet ? "Account ready" : "One step left: connect a wallet"}
-                {funded
-                  ? ` ·  ${usd(bal ?? 0)} USDC in your balance`
-                  : address
-                    ? " ·  wallet connected"
-                    : ""}
+                <Nums>
+                  {canBet ? "Account ready" : "One step left: connect a wallet"}
+                  {funded
+                    ? ` ·  ${usd(bal ?? 0)} USDC in your balance`
+                    : address
+                      ? " ·  wallet connected"
+                      : ""}
+                </Nums>
               </span>
             </p>
             {/* Desktop: 112 px as drawn, scaled to the column (container width) so the word never runs
-                under the Setup card on 1280–1366 px laptops. */}
+                under the Setup card on 1280–1366 px laptops (factors sized for the Inter 500 display;
+                56 px on phones keeps it one line at 390). */}
             <h1
-              className={`font-serif text-[64px] leading-[0.95] tracking-[-2.2px] text-ink sm:text-[88px] lg:whitespace-nowrap lg:tracking-[-0.036em] ${canBet ? "lg:text-[min(112px,20.9cqw)]" : "lg:text-[min(112px,19.2cqw)]"}`}
+              className={`font-display text-[56px] leading-[0.95] tracking-[-2.2px] text-ink sm:text-[88px] lg:whitespace-nowrap lg:tracking-[-0.036em] ${canBet ? "lg:text-[min(112px,16.8cqw)]" : "lg:text-[min(112px,16cqw)]"}`}
             >
               {canBet ? <>You&rsquo;re ready.</> : "Almost ready."}
             </h1>
@@ -357,8 +361,8 @@ export function ReadyStep({ planned }: { planned: number | null }) {
                 <>
                   {" "}
                   Here&rsquo;s a fair first question: {symbol} is at{" "}
-                  {fmtPrice(mark, live.tick)} — will it touch {level(lv.upper)}{" "}
-                  before {level(lv.lower)}?
+                  <span className="num">{fmtPrice(mark, live.tick)}</span> — will it touch <span className="num">{level(lv.upper)}</span>{" "}
+                  before <span className="num">{level(lv.lower)}</span>?
                 </>
               ) : (
                 " Your first question appears here as soon as live prices load."
@@ -475,8 +479,11 @@ export function ReadyStep({ planned }: { planned: number | null }) {
                   />
                 </StatRow>
                 <Link href={href} className={buttonClass({ block: true })}>
-                  Bet {usdShort(EXAMPLE_STAKE)} on {lv ? level(lv.upper) : DASH}{" "}
-                  first
+                  <span>
+                    <Nums>
+                      Bet {usdShort(EXAMPLE_STAKE)} on {lv ? level(lv.upper) : DASH} first
+                    </Nums>
+                  </span>
                 </Link>
                 <div className="flex items-center justify-between gap-3">
                   {q && lv ? (

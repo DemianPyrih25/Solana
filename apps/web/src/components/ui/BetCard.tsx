@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { LiveDot } from "./Badges";
+import { Nums } from "./Nums";
 
 /*
  * Bet Card (design.pen kh56F) as presentational parts. Screens fill them with live data:
@@ -30,7 +31,7 @@ export function AssetMark({ symbol, size = 22 }: { symbol: string; size?: number
   return (
     <span
       aria-hidden="true"
-      className="inline-flex shrink-0 items-center justify-center rounded-full bg-ink font-serif leading-none text-on-ink"
+      className="inline-flex shrink-0 items-center justify-center rounded-full bg-ink font-display leading-none text-on-ink"
       style={{ width: size, height: size, fontSize: Math.round(size * 0.59) }}
     >
       {symbol.slice(0, 1)}
@@ -67,8 +68,9 @@ export function BetCardBody({ children, className = "" }: { children: ReactNode;
 }
 
 /**
- * "Will SOL hit / $70 before $58?" — eyebrow Inter 13 ink-3, then a serif line (default 42/1, −1 px):
- * target in sage, "before" italic 400 ink-2, floor in clay.
+ * "Will SOL hit / $70 before $58?" — eyebrow Inter 13 ink-3, then the display line (default 42/1, −1 px;
+ * Inter in the app, Newsreader under .type-landing): target in sage, "before" 400 ink-2, floor in
+ * clay; the prices are `.fig` (mono in the app; untouched serif under .type-landing).
  */
 export function BetQuestion({
   eyebrow,
@@ -88,10 +90,10 @@ export function BetQuestion({
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
       {eyebrow ? <span className="text-[13px] leading-4 text-ink-3">{eyebrow}</span> : null}
-      <span className="font-serif leading-none" style={{ fontSize: size, letterSpacing: `${-(size / 42).toFixed(3)}px` }}>
-        <span className="text-up">{target}</span> <span className="before-word">before</span>{" "}
+      <span className="font-display leading-none" style={{ fontSize: size, letterSpacing: `${-(size / 42).toFixed(3)}px` }}>
+        <span className="fig text-up">{target}</span> <span className="before-word">before</span>{" "}
         <span className="text-down">
-          {floor}
+          <span className="fig">{floor}</span>
           {question ? "?" : ""}
         </span>
       </span>
@@ -150,8 +152,9 @@ export function StatRow({ children, className = "" }: { children: ReactNode; cla
 }
 
 /**
- * Stat: label Inter 13/500 ink-2, then the value — Inter 20/500/1.3 (amounts: Stake, If right,
- * If wrong) or, with figure="serif", Newsreader 26/1 (the Chance). Tone ink, or sage/clay.
+ * Stat: label Inter 13/500 ink-2, then the value — t-amount 20/500/1.3 (amounts: Stake, If right,
+ * If wrong) or, with figure="serif", t-stat 26/1 (the Chance). Both are mono figures in the app and
+ * Inter / Newsreader under .type-landing. Tone ink, or sage/clay.
  */
 export function Stat({
   label,
@@ -172,7 +175,11 @@ export function Stat({
     <div className={`flex min-w-0 flex-1 flex-col gap-1 ${className}`}>
       <span className="t-stat-label">{label}</span>
       <span className={`${figure === "serif" ? "t-stat" : "t-amount"} ${tone === "up" ? "text-up" : tone === "down" ? "text-down" : "text-ink"}`}>{value}</span>
-      {sub ? <span className="text-[12px] leading-[15px] text-ink-3">{sub}</span> : null}
+      {sub ? (
+        <span className="text-[12px] leading-[15px] text-ink-3">
+          <Nums>{sub}</Nums>
+        </span>
+      ) : null}
     </div>
   );
 }

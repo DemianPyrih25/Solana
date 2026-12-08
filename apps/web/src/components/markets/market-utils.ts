@@ -86,7 +86,7 @@ export function straddles(l: Levels, mark: number): boolean {
 
 /**
  * Chips for levels no row already asks about, worked out from `anchor` and still askable at the
- * live `mark`: "Coin flip ±3%", a far pair, then ±10 % and a tighter-target pair (so that with few
+ * live `mark`: a near ±3 % pair, a far pair, then ±10 % and a tighter-target pair (so that with few
  * markets every grouped row can offer one).
  */
 export function extraLevels(anchor: number, mark: number = anchor): Levels[] {

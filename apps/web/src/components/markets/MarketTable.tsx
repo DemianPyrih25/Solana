@@ -243,7 +243,7 @@ export function MarketTable({
           Other levels
         </span>
         <span role="columnheader" className={`${HEAD} w-[200px] shrink-0 text-right`}>
-          Chance · $10 stake
+          Chance · <span className="num">$10</span> stake
         </span>
         <span role="columnheader" className="w-[52px] shrink-0">
           <span className="sr-only">Bet</span>
@@ -272,7 +272,7 @@ export function MarketTable({
         {!loading && markets.length === 0 ? (
           <div role="row" className="border-t border-line px-5 py-10">
             <div role="cell" className="mx-auto flex max-w-[520px] flex-col items-center gap-3 text-center">
-              <p className="font-serif text-[22px] leading-[1.2] tracking-[-0.4px] text-ink">
+              <p className="font-display text-[22px] leading-[1.2] tracking-[-0.4px] text-ink">
                 {query ? <>No market matches &ldquo;{query}&rdquo;</> : "No markets in this view"}
               </p>
               {live.length > 0 ? (
@@ -341,7 +341,7 @@ function MarketRow({
       <div role="cell" className="flex min-w-[180px] flex-1 flex-col gap-[5px] lg:w-[228px] lg:flex-none">
         {lead ? (
         <span className="flex items-center gap-[7px]">
-          <span aria-hidden="true" className="inline-flex size-[18px] shrink-0 items-center justify-center rounded-full bg-ink font-serif text-[10px] leading-none text-on-ink">
+          <span aria-hidden="true" className="inline-flex size-[18px] shrink-0 items-center justify-center rounded-full bg-ink font-display text-[10px] leading-none text-on-ink">
             {market.symbol.slice(0, 1)}
           </span>
           <span className="text-[13px] font-semibold leading-4 text-ink">{market.symbol}</span>
@@ -357,13 +357,13 @@ function MarketRow({
         )}
         <Link
           href={href}
-          className="flex items-end gap-1.5 font-serif text-[21px] leading-none tracking-[-0.4px] outline-offset-4"
+          className="flex items-end gap-1.5 font-display text-[21px] leading-none tracking-[-0.4px] outline-offset-4"
           tabIndex={-1}
           aria-label={`${market.symbol}: ${q}`}
         >
-          <span className="text-up">{level(levels.upper)}</span>
+          <span className="num text-up">{level(levels.upper)}</span>
           <span className="before-word">before</span>
-          <span className="text-down">{level(levels.lower)}</span>
+          <span className="num text-down">{level(levels.lower)}</span>
         </Link>
       </div>
       <div role="cell" className="hidden w-[160px] shrink-0 sm:block">
@@ -374,9 +374,9 @@ function MarketRow({
           </>
         ) : (
           // Follow-up rows share the coin's chart and 24h above; they say how far each price is instead of leaving blanks.
-          <span className="num block whitespace-nowrap text-[12px] leading-[15px] text-ink-2">
-            <span className="text-up-text">{pctSigned((levels.upper - market.mark) / market.mark, 1)}</span> to target ·{" "}
-            <span className="text-down-text">{pctSigned((levels.lower - market.mark) / market.mark, 1)}</span> to floor
+          <span className="block whitespace-nowrap text-[12px] leading-[15px] text-ink-2">
+            <span className="num text-up-text">{pctSigned((levels.upper - market.mark) / market.mark, 1)}</span> to target ·{" "}
+            <span className="num text-down-text">{pctSigned((levels.lower - market.mark) / market.mark, 1)}</span> to floor
           </span>
         )}
       </div>

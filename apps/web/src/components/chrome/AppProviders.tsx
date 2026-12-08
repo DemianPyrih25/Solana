@@ -5,6 +5,7 @@ import { GeoProvider } from "@/lib/geo/GeoProvider";
 import { SessionProvider } from "@/lib/session/SessionProvider";
 import { WalletProvider } from "@/lib/wallet/WalletProvider";
 import { BetGateHost } from "../session/BetGateModal";
+import { FastForwardHost } from "../bets/FastForward";
 
 /**
  * Client-side context for every page: geo (simulation mode), the wallet (wallet-standard
@@ -18,6 +19,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
         <SessionProvider>
           {children}
           <BetGateHost />
+          {/* Demo-only "Fast-forward" dialog (one per app, survives the bet row settling). */}
+          <FastForwardHost />
         </SessionProvider>
       </WalletProvider>
     </GeoProvider>

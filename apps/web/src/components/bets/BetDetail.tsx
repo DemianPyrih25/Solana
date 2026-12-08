@@ -14,6 +14,7 @@ import { useQuote } from "@/lib/hooks/use-quote";
 import { isDemoId } from "@/lib/demo/model";
 import { useSession } from "@/lib/session/SessionProvider";
 import { Header } from "../chrome/Header";
+import { RealBetsOnly } from "../chrome/RealBetsOnly";
 import { ConnectOrDemo } from "../session/ConnectOrDemo";
 import { DemoTag } from "../ui/DemoTag";
 import { SupportLink } from "../support/SupportLink";
@@ -23,7 +24,8 @@ import { WhyChanceTrigger } from "../why/WhyChanceTrigger";
 import { activityOf, type ActivityEvent, type ActivityKind } from "./activity";
 import { assetName, chanceAt, dayTimeUtc, distancesOf, floorOf, liveChanceOf, shortSig, sizeEstimate, targetOf, tickOf, worthAt } from "./bet-math";
 import { BetChart, type ChartRange } from "./BetChart";
-import { AssetDot, ExampleBadge, tugPoster } from "./bits";
+import { AssetDot, BetTag, ExampleBadge, tugPoster } from "./bits";
+import { FastForwardButton } from "./FastForward";
 import { CashOutPopover, CashOutSheet, openFeeEstimate } from "./CashOutPanel";
 import { BellRing, ChevronUp, Cog, ExternalLink, Share, Share2, Split } from "./icons";
 import { BetSettled } from "./BetSettled";
@@ -32,6 +34,7 @@ import { useBetAlerts } from "./use-bet-alerts";
 import { useBetCandles } from "./use-bet-candles";
 import { previewCashOutState, useCashOut } from "./use-cash-out";
 import { useMyBets } from "./use-my-bets";
+import { Nums } from "@/components/ui/Nums";
 
 const solscanTx = (sig: string) => `https://solscan.io/tx/${encodeURIComponent(sig)}`;
 
@@ -80,7 +83,7 @@ function BetDetailBody({ id, my }: { id: string; my: ReturnType<typeof useMyBets
       <div className="page-app pb-20 pt-10">
         <div className="flex flex-col items-start gap-4 rounded-[14px] border border-line bg-card p-8">
           <p className="t-label">My bets</p>
-          <p className="font-serif text-[30px] leading-[1.1] tracking-[-0.6px]">
+          <p className="font-display text-[30px] leading-[1.1] tracking-[-0.6px]">
             {!usable
               ? "Connect your wallet to see this bet."
               : bets.error
@@ -117,9 +120,11 @@ function BetDetailBody({ id, my }: { id: string; my: ReturnType<typeof useMyBets
                 Try demo
               </button>
             ) : (
-              <Link href="/proof" className="text-[13px] font-medium text-ink hover:underline hover:underline-offset-4">
-                Proof of bets
-              </Link>
+              <RealBetsOnly>
+                <Link href="/proof" className="text-[13px] font-medium text-ink hover:underline hover:underline-offset-4">
+                  Proof of bets
+                </Link>
+              </RealBetsOnly>
             )}
           </div>
         </div>
@@ -242,7 +247,7 @@ function BetDetail({
           </Link>
           <span className="text-ink-3">/</span>
           <span aria-current="page" className="flex items-center gap-1 text-ink-2">
-            {bet.symbol} · {level(target)} <span className="before-word-ui text-[14px]">before</span> {level(floor)}
+            {bet.symbol} · <span className="num">{level(target)}</span> <span className="before-word-ui text-[14px]">before</span> <span className="num">{level(floor)}</span>
           </span>
         </nav>
         <div className="flex items-center gap-2 sm:flex-wrap">
@@ -287,29 +292,38 @@ function BetDetail({
           <p className="flex flex-wrap items-center gap-2.5">
             <AssetDot symbol={bet.symbol} size={24} />
             <span className="text-[14px] font-semibold leading-[17px] text-ink">{assetName(bet.symbol)}</span>
-            <span className="num inline-flex items-center gap-1.5 rounded-full bg-up-soft px-[9px] py-[3px] text-[12px] leading-[15px] text-up-text">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-up-soft px-[9px] py-[3px] text-[12px] leading-[15px] text-up-text">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-up" />
-              {bet.status === "OPEN" ? "Open" : (bet.statusLine?.split(".")[0] ?? "Open")}
-              {nearer ? ` · ${nearer}` : ""}
+              <span>
+                <Nums>
+                  {/* NEAR_* reads "Open" here: the Near badge beside it follows the live price (2 % rule). */}
+                  {bet.status === "OPEN" || bet.status === "NEAR_TARGET" || bet.status === "NEAR_STOP" ? "Open" : (bet.statusLine?.split(".")[0] ?? "Open")}
+                  {nearer ? ` · ${nearer}` : ""}
+                </Nums>
+              </span>
             </span>
-            <span className="num text-[12px] leading-[15px] text-ink-3">
-              Opened {dayTimeUtc(bet.openedAt)} UTC · {usd(bet.stake).replace(/\.00$/, "")} stake
+            <BetTag bet={bet} />
+            <span className="text-[12px] leading-[15px] text-ink-3 tabular-nums">
+              <Nums>
+                Opened {dayTimeUtc(bet.openedAt)} UTC · {usd(bet.stake).replace(/\.00$/, "")} stake
+              </Nums>
             </span>
           </p>
-          <h1 className="flex flex-wrap items-end gap-x-3 font-serif text-[34px] leading-none tracking-[-0.8px] md:text-[40px]">
+          <h1 className="flex flex-wrap items-end gap-x-3 font-display text-[30px] leading-none tracking-[-0.8px] md:text-[40px]">
             <span className="text-ink-2">{bet.symbol}</span>
-            <span className="text-up">{level(target)}</span>
+            <span className="num text-up">{level(target)}</span>
             <span className="before-word">before</span>
-            <span className="text-down">{level(floor)}?</span>
+            <span className="text-down">
+              <span className="num">{level(floor)}</span>?
+            </span>
           </h1>
         </div>
         <div className="flex flex-col items-start gap-1.5 md:items-end">
           <p className="t-label">{bet.symbol} · live price</p>
-          <p className="num font-serif text-[40px] leading-none tracking-[-1px] text-ink">{bet.mark != null ? price(bet.mark, tick) : "—"}</p>
+          <p className="num text-[40px] leading-none tracking-[-1px] text-ink">{bet.mark != null ? price(bet.mark, tick) : "—"}</p>
           {sinceEntry !== null && bet.entryPrice ? (
-            <p className={`num text-[12px] leading-[15px] ${sinceEntry >= 0 ? "text-up-text" : "text-down-text"}`}>
-              {sinceEntry >= 0 ? "+" : "−"}
-              {price(Math.abs(sinceEntry), tick)} · {pctSigned(sinceEntry / bet.entryPrice, 2)} since entry
+            <p className={`text-[12px] leading-[15px] ${sinceEntry >= 0 ? "text-up-text" : "text-down-text"}`}>
+              <Nums>{`${sinceEntry >= 0 ? "+" : "−"}${price(Math.abs(sinceEntry), tick)} · ${pctSigned(sinceEntry / bet.entryPrice, 2)} since entry`}</Nums>
             </p>
           ) : null}
         </div>
@@ -330,7 +344,7 @@ function BetDetail({
               )}
             </div>
             <p className="flex flex-wrap items-end gap-x-3.5">
-              <span className="num font-serif text-[48px] leading-none tracking-[-2px] text-ink">{value !== null ? usd(value) : "—"}</span>
+              <span className="num text-[48px] leading-none tracking-[-2px] text-ink">{value !== null ? usd(value) : "—"}</span>
               {delta !== null ? (
                 <span className={`num pb-2 text-[13px] leading-4 ${delta >= 0 ? "text-up-text" : "text-down-text"}`}>
                   {usdSigned(delta)} · {pctSigned(delta / bet.stake)}
@@ -408,7 +422,7 @@ function BetDetail({
           <div className="relative">
             <button
               type="button"
-              className="btn btn-primary btn-block num h-12 rounded-[12px] text-[15px]"
+              className="btn btn-primary btn-block h-12 rounded-[12px] text-[15px]"
               disabled={co.reason !== null}
               aria-expanded={open}
               title={co.reason ?? undefined}
@@ -418,20 +432,25 @@ function BetDetail({
                 else void cash.start(bet.id);
               }}
             >
-              {co.label} {value !== null ? usd(value) : ""}
+              <span>
+                <Nums>
+                  {co.label} {value !== null ? usd(value) : ""}
+                </Nums>
+              </span>
             </button>
             {panel && wide ? <CashOutPopover {...panel} className="absolute -right-6 -top-2.5" caretStyle={{ left: 128 }} /> : null}
           </div>
           <p className="-mt-1 text-[12px] leading-[15px] text-ink-3">
-            {co.reason ?? `Or let it ride. It settles on its own at ${level(target)} or ${level(floor)}.`}
+            <Nums>{co.reason ?? `Or let it ride. It settles on its own at ${level(target)} or ${level(floor)}.`}</Nums>
           </p>
+          <FastForwardButton bet={bet} className="h-10 self-start px-4 text-[14px]" />
         </section>
 
         <div className="flex min-w-0 flex-col gap-7 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           {/* Chart card */}
           <section aria-label="Price chart" className="flex flex-col gap-5 rounded-[14px] border border-line bg-card px-5 pb-6 pt-[22px] md:px-7">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="whitespace-nowrap font-serif text-[20px] leading-[22px] tracking-[-0.4px] text-ink md:text-[22px]">
+              <h2 className="whitespace-nowrap font-display text-[20px] leading-[22px] tracking-[-0.4px] text-ink md:text-[22px]">
                 {bet.symbol} · <span className="hidden sm:inline">Phoenix </span>mark price, 1h
               </h2>
               <div role="group" aria-label="Range" className="flex gap-0.5 rounded-full bg-canvas p-[3px]">
@@ -465,7 +484,7 @@ function BetDetail({
           {/* Activity */}
           <section aria-labelledby="activity-title" className="flex flex-col gap-1.5 rounded-[14px] border border-line bg-card px-5 pb-2.5 pt-[22px] md:px-7">
             <div className="flex flex-wrap items-center justify-between gap-3 pb-2">
-              <h2 id="activity-title" className="font-serif text-[22px] leading-[22px] tracking-[-0.4px] text-ink">
+              <h2 id="activity-title" className="font-display text-[22px] leading-[22px] tracking-[-0.4px] text-ink">
                 Activity
               </h2>
               <div role="group" aria-label="Filter activity" className="flex gap-0.5 rounded-full bg-ink-a1 p-[3px]">
@@ -517,10 +536,11 @@ function BetDetail({
             {hood ? (
               <>
                 <p className="text-[13px] leading-[1.5] text-ink-2">
-                  {demo ? "Demo, priced as an" : "An"} isolated Phoenix perp {bet.direction === "up" ? "long" : "short"} with a take-profit at {level(target)} and a stop-loss at {level(floor)}
+                  {demo ? "Demo, priced as an" : "An"} isolated Phoenix perp {bet.direction === "up" ? "long" : "short"} with a take-profit at <span className="num">{level(target)}</span> and a stop-loss at{" "}
+                  <span className="num">{level(floor)}</span>
                   {demo ? ", on the live Phoenix price. Nothing is on-chain." : "."} Fees are listed separately, never folded into the chance.
                 </p>
-                <dl className="num flex flex-col border-t border-line text-[12px] leading-[15px]">
+                <dl className="flex flex-col border-t border-line text-[12px] leading-[15px]">
                   <HoodRow k="Position" v={`Isolated ${bet.direction === "up" ? "long" : "short"} ${bet.symbol}-PERP${size ? ` · ≈${size.leverage.toFixed(1)}×` : ""}`} />
                   {size && bet.entryPrice != null ? (
                     <HoodRow k="Notional" v={`≈${usd(size.notional)} · ${size.size.toFixed(2)} ${bet.symbol} @ ${price(bet.entryPrice, tick)}`} />
@@ -576,7 +596,7 @@ function SideStat({ label, value, sub, tone, mono = false, right = false }: { la
     <div className={`flex min-w-0 flex-col gap-[5px] border-b border-line py-3.5 ${right ? "border-l pl-[18px]" : ""}`}>
       <dt className="t-stat-label">{label}</dt>
       <dd className={`t-kpi ${tone === "up" ? "text-up" : tone === "down" ? "text-down" : "text-ink"}`}>{value}</dd>
-      <dd className={`text-[12px] leading-[15px] text-ink-3 ${mono ? "font-mono tracking-[-0.3px]" : "num"}`}>{sub}</dd>
+      <dd className={`text-[12px] leading-[15px] text-ink-3 ${mono ? "font-mono tracking-[-0.3px]" : ""}`}>{mono ? sub : <Nums>{sub}</Nums>}</dd>
     </div>
   );
 }
@@ -585,7 +605,9 @@ function HoodRow({ k, v }: { k: string; v: React.ReactNode }) {
   return (
     <div className="flex justify-between gap-3 border-b border-line py-2">
       <dt className="shrink-0 text-ink-3">{k}</dt>
-      <dd className="text-right text-ink-2">{v}</dd>
+      <dd className="text-right text-ink-2">
+        <Nums>{v}</Nums>
+      </dd>
     </div>
   );
 }
@@ -610,7 +632,7 @@ function EventRow({ e }: { e: ActivityEvent }) {
     // Phones: the time sits above the event (one line), so the body keeps the full width instead of wrapping in a narrow column.
     <li className="grid grid-cols-[10px_minmax(0,1fr)] gap-x-3 gap-y-1.5 border-b border-line py-3.5 last:border-b-0 md:grid-cols-[110px_10px_minmax(0,1fr)] md:gap-x-5 md:gap-y-0">
       <div className="col-start-2 flex gap-2 md:col-start-1 md:row-start-1 md:flex-col md:gap-[5px] md:pt-[3px]">
-        <span className="t-label num whitespace-nowrap">{stamp}</span>
+        <span className="t-label whitespace-nowrap tabular-nums">{stamp}</span>
         <span aria-hidden="true" className="t-label md:hidden">
           ·
         </span>
@@ -618,8 +640,12 @@ function EventRow({ e }: { e: ActivityEvent }) {
       </div>
       <span aria-hidden="true" className={`col-start-1 row-start-2 mt-[5px] size-2.5 rounded-full md:col-start-2 md:row-start-1 ${dot}`} />
       <div className="col-start-2 row-start-2 flex min-w-0 flex-col gap-1 md:col-start-3 md:row-start-1">
-        <p className={`text-[15px] font-medium leading-[18px] ${e.dot === "next" ? "text-ink-2" : "text-ink"}`}>{e.title}</p>
-        <p className="text-[14px] leading-[1.5] text-ink-2">{e.desc}</p>
+        <p className={`text-[15px] font-medium leading-[18px] ${e.dot === "next" ? "text-ink-2" : "text-ink"}`}>
+          <Nums>{e.title}</Nums>
+        </p>
+        <p className="text-[14px] leading-[1.5] text-ink-2">
+          <Nums>{e.desc}</Nums>
+        </p>
         {e.links?.length ? (
           <p className="flex flex-wrap items-center gap-3.5 pt-0.5">
             {e.links.map((l) => (
@@ -663,7 +689,7 @@ function WhatIf({ bet, tick }: { bet: BetView; tick: number }) {
         </span>
         <span className="t-label">Estimate · fees in</span>
       </div>
-      <table className="num w-full border-collapse">
+      <table className="w-full border-collapse">
         <thead>
           <tr className="t-label">
             <th scope="col" className="px-1.5 py-1.5 text-left font-medium md:px-2">
@@ -676,7 +702,7 @@ function WhatIf({ bet, tick }: { bet: BetView; tick: number }) {
               Worth
             </th>
             <th scope="col" className="whitespace-nowrap px-1.5 py-1.5 text-right font-medium md:px-2">
-              Vs {usd(bet.stake).replace(/\.00$/, "")}
+              Vs <span className="num">{usd(bet.stake).replace(/\.00$/, "")}</span>
             </th>
           </tr>
         </thead>
@@ -687,20 +713,22 @@ function WhatIf({ bet, tick }: { bet: BetView; tick: number }) {
             return (
               <tr key={`${r.tag ?? ""}${r.p}`} className={isNow ? "bg-ink-a1 [&>td:first-child]:rounded-l-[8px] [&>td:last-child]:rounded-r-[8px]" : "border-t border-line [tr.bg-ink-a1+&]:border-t-0"}>
                 <td className="whitespace-nowrap px-1.5 py-[9px] text-left text-ink md:px-2">
-                  {price(r.p, tick)}
+                  <span className="num">{price(r.p, tick)}</span>
                   {r.tag ? <span className={`ml-1 text-[12px] md:ml-1.5 ${r.tag === "target" ? "text-up-text" : r.tag === "floor" ? "text-down-text" : "text-ink-3"}`}>{r.tag}</span> : null}
                 </td>
-                <td className={`whitespace-nowrap px-1.5 py-[9px] text-right text-ink-2 md:px-2 ${r.chance === null ? "text-[13px]" : ""}`}>{r.chance === null ? "settles" : pct(r.chance)}</td>
-                <td className="whitespace-nowrap px-1.5 py-[9px] text-right text-ink md:px-2">{usd(r.worth)}</td>
-                <td className={`whitespace-nowrap px-1.5 py-[9px] text-right md:px-2 ${vs >= 0 ? "text-up-text" : "text-down-text"}`}>{usdSigned(vs)}</td>
+                <td className={`whitespace-nowrap px-1.5 py-[9px] text-right text-ink-2 md:px-2 ${r.chance === null ? "text-[13px]" : ""}`}>{r.chance === null ? "settles" : <span className="num">{pct(r.chance)}</span>}</td>
+                <td className="num whitespace-nowrap px-1.5 py-[9px] text-right text-ink md:px-2">{usd(r.worth)}</td>
+                <td className={`num whitespace-nowrap px-1.5 py-[9px] text-right md:px-2 ${vs >= 0 ? "text-up-text" : "text-down-text"}`}>{usdSigned(vs)}</td>
               </tr>
             );
           })}
         </tbody>
       </table>
       <p className="text-[12px] leading-[1.5] text-ink-3">
-        chance = (price − {level(f)}) ÷ {usd(span).replace(/\.00$/, "")} · worth ≈ {usd(bet.getBackIfStop)} + chance × {usd(bet.getBackIfTarget - bet.getBackIfStop)}. Touching {level(t)} or {level(f)} settles
-        the bet.
+        <Nums>
+          chance = (price − {level(f)}) ÷ {usd(span).replace(/\.00$/, "")} · worth ≈ {usd(bet.getBackIfStop)} + chance × {usd(bet.getBackIfTarget - bet.getBackIfStop)}. Touching {level(t)} or {level(f)}{" "}
+          settles the bet.
+        </Nums>
       </p>
     </section>
   );

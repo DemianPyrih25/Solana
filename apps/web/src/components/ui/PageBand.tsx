@@ -44,7 +44,8 @@ export function PageBand({
             style={{ background: "color-mix(in srgb, var(--c-canvas) 93%, transparent)" }}
           />
           {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
-          <h1 className="t-h1 text-ink">{title}</h1>
+          {/* t-h1 at 34 → 52 px (not 40 → 64): Inter 500 sets 20–25 % wider than the Newsreader it replaced, so titles keep their line breaks. */}
+          <h1 className="t-h1 text-[clamp(34px,calc(34px_+_18*(100vw_-_390px)/1050),52px)] text-ink">{title}</h1>
           {intro ? <p className="t-lead max-w-[560px]">{intro}</p> : null}
           {children}
         </div>

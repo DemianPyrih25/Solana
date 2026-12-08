@@ -59,7 +59,7 @@ export function DocPage({
           <div className="flex max-w-[720px] flex-col gap-10">
             {sections.map((s) => (
               <section key={s.id} id={s.id} aria-labelledby={`${s.id}-h`} className="scroll-mt-24">
-                <h2 id={`${s.id}-h`} className="font-serif text-[26px] leading-tight tracking-[-0.01em]">
+                <h2 id={`${s.id}-h`} className="font-display text-[22px] leading-tight tracking-[-0.01em] md:text-[26px]">
                   {s.title}
                 </h2>
                 <div className="doc-body mt-3 flex flex-col gap-3 text-[15px] leading-relaxed text-ink-2">{s.body}</div>

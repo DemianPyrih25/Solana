@@ -14,6 +14,7 @@ import { sendEvent } from "@/lib/support";
 import { useWallet } from "@/lib/wallet/WalletProvider";
 import { SupportLink } from "../support/SupportLink";
 import { Check, Close } from "../ui/icons";
+import { Nums } from "../ui/Nums";
 import { ExternalLink, Share, Shield, Spinner } from "../wallet/wallet-icons";
 
 /**
@@ -56,7 +57,7 @@ export function BetFlowSheet({ controller, state, question }: { controller: BetF
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <p className="label-mono">{state.step === "success" ? "Bet placed" : "Place bet"}</p>
-                <h2 id={titleId} className="mt-1 font-serif text-[22px] leading-[1.15] tracking-[-0.02em]">
+                <h2 id={titleId} className="mt-1 font-display text-[22px] leading-[1.15] tracking-[-0.02em]">
                   {question}
                 </h2>
               </div>
@@ -237,7 +238,9 @@ function Requote({ controller, quote, message, previous }: { controller: BetFlow
         <Compare k={`If ${level(target)} first: get back`} before={previous ? `~${usd(previous.getBackIfTarget)}` : null} now={`~${usd(quote.outcomes.getBackIfTarget)}`} />
         <Compare k={`If ${level(stop)} first: get back`} before={previous ? usd(previous.getBackIfStop) : null} now={usd(quote.outcomes.getBackIfStop)} />
       </dl>
-      <p className="text-[12px] text-ink-3">The price moved while you were deciding. Stake stays {usd(quote.stake.usd)}.</p>
+      <p className="text-[12px] text-ink-3">
+        The price moved while you were deciding. Stake stays <span className="num">{usd(quote.stake.usd)}</span>.
+      </p>
       <div className="grid grid-cols-2 gap-2">
         <button type="button" className="btn btn-secondary h-12 text-[15px]" onClick={() => controller.close()}>
           Cancel
@@ -253,7 +256,9 @@ function Requote({ controller, quote, message, previous }: { controller: BetFlow
 function Compare({ k, before, now }: { k: string; before: string | null; now: string }) {
   return (
     <div className="flex items-center justify-between gap-3 py-2.5">
-      <dt className="text-ink-2">{k}</dt>
+      <dt className="text-ink-2">
+        <Nums>{k}</Nums>
+      </dt>
       <dd className="font-mono">
         {before && before !== now ? <span className="mr-2 text-ink-3 line-through">{before}</span> : null}
         {now}
@@ -270,8 +275,10 @@ function Review({ controller, built, walletName }: { controller: BetFlowDriver; 
     <div className="flex flex-col gap-5">
       <div className="flex items-end justify-between gap-3 rounded-xl bg-canvas p-4">
         <div>
-          <p className="text-[12px] text-ink-2">Chance {level(d.target)} comes first</p>
-          <p className="mt-1 font-serif text-[36px] leading-none tracking-[-0.03em] tabular-nums">{pct(d.chance)}</p>
+          <p className="text-[12px] text-ink-2">
+            Chance <span className="num">{level(d.target)}</span> comes first
+          </p>
+          <p className="num mt-1 text-[36px] leading-none tracking-[-0.03em]">{pct(d.chance)}</p>
         </div>
         <p className="pb-0.5 text-right font-mono text-[11px] leading-[1.5] text-ink-3">
           from price distance
@@ -355,10 +362,16 @@ function solText(sol: number): string {
 function Row({ k, v, sub, tone, strong = false }: { k: string; v: string; sub?: string; tone?: "up" | "down"; strong?: boolean }) {
   return (
     <div className="flex items-baseline justify-between gap-4 py-2.5">
-      <dt className="text-ink-2">{k}</dt>
+      <dt className="text-ink-2">
+        <Nums>{k}</Nums>
+      </dt>
       <dd className="text-right">
         <span className={`font-mono tabular-nums ${strong ? "text-[15px] text-ink" : "text-ink"} ${tone === "up" ? "text-up" : tone === "down" ? "text-down" : ""}`}>{v}</span>
-        {sub ? <span className="block text-[11px] text-ink-3">{sub}</span> : null}
+        {sub ? (
+          <span className="block text-[11px] text-ink-3">
+            <Nums>{sub}</Nums>
+          </span>
+        ) : null}
       </dd>
     </div>
   );

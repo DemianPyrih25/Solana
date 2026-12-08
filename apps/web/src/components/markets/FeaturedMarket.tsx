@@ -8,6 +8,7 @@ import { useCandles } from "@/lib/hooks/use-markets";
 import type { Levels } from "@/lib/levels";
 import { outcomeCopy } from "@/lib/outcomes";
 import { Grain } from "../ui/Grain";
+import { Nums } from "../ui/Nums";
 import { WhyChanceButton } from "../ui/WhyChanceButton";
 import { LevelLine, Pending, lastPoint } from "./charts";
 import { fieldLevel, levelRange, liveCloses } from "./market-utils";
@@ -128,18 +129,22 @@ export function FeaturedMarket({
             <p className="flex items-center gap-2 text-[12px] font-medium leading-[15px] tracking-[0.12px] text-ink-2">
               <Dot /> Featured · {market.name} · Phoenix {sym}-PERP
             </p>
-            <h2 id="featured-title" className="font-serif text-[48px] font-normal leading-[1.02] tracking-[-2px] text-ink lg:text-[60px]">
+            <h2 id="featured-title" className="font-display text-[48px] leading-[1.02] tracking-[-2px] text-ink lg:text-[60px]">
               <span className="block">
-                Will {sym} hit {level(levels.upper)}
+                Will {sym} hit <span className="num">{level(levels.upper)}</span>
               </span>
               <span className="mt-0.5 block">
-                <span className="before-word">before</span> {level(levels.lower)}?
+                <span className="before-word">before</span> <span className="num">{level(levels.lower)}</span>?
               </span>
             </h2>
-            <p className="num max-w-[460px] text-[16px] leading-[1.55] text-ink-2">
-              {sym} is {price(a, t)} below the target and {price(b, t)} above the floor.
+            <p className="max-w-[460px] text-[16px] leading-[1.55] text-ink-2">
+              <Nums>
+                {sym} is {price(a, t)} below the target and {price(b, t)} above the floor.
+              </Nums>
               <br />
-              Chance = {bare(b)} ÷ ({bare(a)} + {bare(b)}) = {pct(chance)}.
+              <Nums>
+                Chance = {bare(b)} ÷ ({bare(a)} + {bare(b)}) = {pct(chance)}.
+              </Nums>
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-7 gap-y-4 lg:w-[680px]">
@@ -179,7 +184,11 @@ export function FeaturedMarket({
             style={{ left: `min(calc(${dot.x * 100}% + 18px), calc(100% - 200px))`, top: `calc(${dot.y * 100}% - 38px)` }}
           >
             <Dot />
-            {sym} {price(market.mark, t)} · live price
+            <span>
+              <Nums>
+                {sym} {price(market.mark, t)} · live price
+              </Nums>
+            </span>
           </span>
           <p className="absolute left-0 top-[calc(100%+8px)] text-[12px] leading-[15px] text-ink-2">Fig. 1 — {sym}, Phoenix mark price, 1h, {spanWords(span)}</p>
         </div>
@@ -193,7 +202,11 @@ function Stat({ label, value, tone, sub }: { label: string; value: React.ReactNo
     <div className="flex flex-col gap-[3px]">
       <span className="t-stat-label">{label}</span>
       <span className={`t-kpi num leading-none ${tone === "up" ? "text-up" : "text-down"}`}>{value}</span>
-      {sub ? <span className="num text-[12px] leading-[15px] text-ink-3">{sub}</span> : null}
+      {sub ? (
+        <span className="text-[12px] leading-[15px] text-ink-3">
+          <Nums>{sub}</Nums>
+        </span>
+      ) : null}
     </div>
   );
 }

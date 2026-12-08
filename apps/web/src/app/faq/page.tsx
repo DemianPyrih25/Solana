@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DocPage, type DocSection } from "@/components/legal/DocPage";
+import { Nums } from "@/components/ui/Nums";
 import { SUPPORT_URL } from "@/lib/support";
 
 export const metadata: Metadata = {
@@ -26,9 +27,11 @@ const SECTIONS: DocSection[] = [
     body: (
       <>
         <p>
-          A question between two prices: &ldquo;Will SOL hit $70 before $58?&rdquo; You pick the coin, a target and a floor. If the price
-          touches your target first you were right, and you get back more than your stake. If it touches the floor first you were wrong, and you
-          get back less.
+          <Nums>
+            A question between two prices: &ldquo;Will SOL hit $70 before $58?&rdquo; You pick the coin, a target and a floor. If the price
+            touches your target first you were right, and you get back more than your stake. If it touches the floor first you were wrong, and you
+            get back less.
+          </Nums>
         </p>
         <p>
           Under the hood every bet is a real order on Phoenix, a Solana exchange: a small position in its own isolated account with two exit orders
@@ -50,8 +53,10 @@ const SECTIONS: DocSection[] = [
           under it.
         </p>
         <p>
-          The worst case is $0 back: if the price jumps past the floor so fast that the floor order can&apos;t fill, you lose the stake and nothing
-          more. Bets are sized so that this needs a jump of more than 1% past the floor, but it can happen. See <A href="/risk">Risks</A>.
+          <Nums>
+            The worst case is $0 back: if the price jumps past the floor so fast that the floor order can&apos;t fill, you lose the stake and nothing
+            more. Bets are sized so that this needs a jump of more than 1% past the floor, but it can happen. See <A href="/risk">Risks</A>.
+          </Nums>
         </p>
         <p>Network costs (a little SOL for transaction fees and, on your first bet on a coin, account setup) are shown separately and are not part of the stake.</p>
       </>
@@ -68,13 +73,17 @@ const SECTIONS: DocSection[] = [
           <span className="num whitespace-nowrap font-mono text-[14px] text-ink">b ÷ (a + b)</span>.
         </p>
         <p>
-          For example, with SOL at $61.83 a $70 target is 8.17 away and a $58 floor is 3.83 away, so the chance is{" "}
-          <span className="num whitespace-nowrap font-mono text-[14px] text-ink">3.83 ÷ (8.17 + 3.83) = 31.9%</span>.
+          <Nums>
+            For example, with SOL at $61.83 a $70 target is 8.17 away and a $58 floor is 3.83 away, so the chance is{" "}
+            <span className="num whitespace-nowrap font-mono text-[14px] text-ink">3.83 ÷ (8.17 + 3.83) = 31.9%</span>.
+          </Nums>
         </p>
         <p>
-          No direction is assumed (no drift): up and down moves are equally likely, so only distance matters. It is not a forecast. Fees and
-          expected funding are shown separately on the ticket and never change the chance; they are already taken out of the If right and If
-          wrong amounts. Tap &ldquo;Why 31.9%?&rdquo; next to any chance to watch it play out on 1,000 simulated price paths.
+          <Nums>
+            No direction is assumed (no drift): up and down moves are equally likely, so only distance matters. It is not a forecast. Fees and
+            expected funding are shown separately on the ticket and never change the chance; they are already taken out of the If right and If
+            wrong amounts. Tap &ldquo;Why 31.9%?&rdquo; next to any chance to watch it play out on 1,000 simulated price paths.
+          </Nums>
         </p>
       </>
     ),
@@ -99,8 +108,10 @@ const SECTIONS: DocSection[] = [
     title: "Does withdrawing cost anything?",
     body: (
       <p>
-        Yes. Phoenix charges a withdrawal fee of $0.50 per withdrawal to your wallet (the current figure; we show it before you withdraw), and
-        withdrawals may be queued. Keeping your balance for the next bet avoids the fee.
+        <Nums>
+          Yes. Phoenix charges a withdrawal fee of $0.50 per withdrawal to your wallet (the current figure; we show it before you withdraw), and
+          withdrawals may be queued. Keeping your balance for the next bet avoids the fee.
+        </Nums>
       </p>
     ),
   },
@@ -110,9 +121,11 @@ const SECTIONS: DocSection[] = [
     body: (
       <>
         <p>
-          Each bet pays Phoenix&apos;s trading fee and Before&apos;s fee (5 basis points, 0.05%, of the position size) when it opens and again when it closes.
-          It also pays or receives funding, a small hourly payment between &ldquo;up&rdquo; and &ldquo;down&rdquo; positions. The ticket shows them together as
-          &ldquo;Fees + est. funding&rdquo;, and the If right and If wrong amounts are already net of them.
+          <Nums>
+            Each bet pays Phoenix&apos;s trading fee and Before&apos;s fee (5 basis points, 0.05%, of the position size) when it opens and again when it closes.
+            It also pays or receives funding, a small hourly payment between &ldquo;up&rdquo; and &ldquo;down&rdquo; positions. The ticket shows them together as
+            &ldquo;Fees + est. funding&rdquo;, and the If right and If wrong amounts are already net of them.
+          </Nums>
         </p>
         <p>Separately you pay Solana network fees in SOL and, on the first bet on a coin, a one-time account setup cost. Both are shown before you sign.</p>
       </>
@@ -124,9 +137,11 @@ const SECTIONS: DocSection[] = [
     body: (
       <>
         <p>
-          The floor is an exit order that fires when the price touches it. In a very fast move it can fill at a worse price than the floor (you get
-          back a little less than the If wrong amount) or not fill at all. If the price keeps going, Phoenix closes the position before it can lose more than the stake:
-          you get back $0. You can never owe more than the stake.
+          <Nums>
+            The floor is an exit order that fires when the price touches it. In a very fast move it can fill at a worse price than the floor (you get
+            back a little less than the If wrong amount) or not fill at all. If the price keeps going, Phoenix closes the position before it can lose more than the stake:
+            you get back $0. You can never owe more than the stake.
+          </Nums>
         </p>
         <p>
           If your target is touched but the exit doesn&apos;t fill, My bets shows &ldquo;Target reached, tap to collect&rdquo;: one signature closes it at the
@@ -160,8 +175,10 @@ const SECTIONS: DocSection[] = [
     title: "Are there limits?",
     body: (
       <p>
-        Stakes are $5 to $100 per bet. You can have one open bet per coin (SOL, ETH, BTC) at a time, and not while you hold another position in the
-        same coin on Phoenix. The target and the floor must each be at least 0.5% from the live price.
+        <Nums>
+          Stakes are $5 to $100 per bet. You can have one open bet per coin (SOL, ETH, BTC) at a time, and not while you hold another position in the
+          same coin on Phoenix. The target and the floor must each be at least 0.5% from the live price.
+        </Nums>
       </p>
     ),
   },

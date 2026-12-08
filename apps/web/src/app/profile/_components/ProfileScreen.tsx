@@ -6,8 +6,11 @@ import { ConnectOrDemo } from "@/components/session/ConnectOrDemo";
 import { Shimmer } from "@/components/skeleton/Skeletons";
 import { DemoTag } from "@/components/ui/DemoTag";
 import { Download, FileText, KeyRound, Mail, Plug, ShieldCheck, Smartphone, SunMedium } from "@/components/proof/icons";
+
+import { RealBetsOnly } from "@/components/chrome/RealBetsOnly";
 import { LIVE_STATUSES, resultOf, SETTLED_STATUSES, stopOf, targetOf, useMyBets } from "@/components/proof/use-my-bets";
 import { Art } from "@/components/ui/Art";
+import { Nums } from "@/components/ui/Nums";
 import { Grain } from "@/components/ui/Grain";
 import { ArrowRight, ArrowUpRight, Send } from "@/components/ui/icons";
 import { Copy } from "@/components/wallet/wallet-icons";
@@ -20,6 +23,7 @@ import { useSession } from "@/lib/session/SessionProvider";
 import { useBalance } from "@/lib/wallet/use-balance";
 import { useWallet } from "@/lib/wallet/WalletProvider";
 import { PnlChart, type PnlPoint } from "./PnlChart";
+import { winStats, winStatsLine } from "@/lib/win-rate";
 import { sampleBets } from "./sample";
 
 const DAY = 86_400_000;
@@ -65,7 +69,9 @@ export function ProfileScreen({ sample = false }: { sample?: boolean }) {
   const won = settled.filter((b) => b.status === "WON");
   const first = bets.reduce<string | null>((a, b) => (!a || b.openedAt < a ? b.openedAt : a), null);
   const longShot = won.filter((b) => b.chanceAtEntry <= 0.3).sort((a, b) => (a.settledAt ?? "").localeCompare(b.settledAt ?? ""))[0];
-  const marks = [longShot, settled.length >= 50 && won.length / settled.length >= 0.55, won.length >= 50].filter(Boolean).length;
+  // Steady hand: 55 %+ won over 50 bets settled at a level (cash-outs aren't losses, lib/win-rate).
+  const decided = winStats(settled).decided;
+  const marks = [longShot, decided >= 50 && won.length / decided >= 0.55, won.length >= 50].filter(Boolean).length;
   const bal = sample ? 248.6 : demo ? demoBets.balance : (balance.data?.balance ?? my.balance ?? null);
   const startedAt = session.demo?.startedAt ?? null;
 
@@ -77,12 +83,12 @@ export function ProfileScreen({ sample = false }: { sample?: boolean }) {
             Profile {demo ? <DemoTag label="Demo account" /> : null}
           </h1>
           {demo || !address ? (
-            <p className="t-body num text-ink-2">
+            <p className="t-body text-ink-2">
               Demo on this device{startedAt ? ` · started ${fmtDay(startedAt)}` : ""} · {bets.length} bet{bets.length === 1 ? "" : "s"}, {open.length} open · demo money on live
               Phoenix prices
             </p>
           ) : (
-          <p className="t-body num text-ink-2">
+          <p className="t-body text-ink-2">
             {walletName} · {shortAddress(address)} ·{" "}
             {first ? `member since ${new Date(first).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })} · ` : "no bets yet · "}
             {bets.length} bet{bets.length === 1 ? "" : "s"}, {open.length} open · settled in USDC on Solana
@@ -97,10 +103,10 @@ export function ProfileScreen({ sample = false }: { sample?: boolean }) {
             <span className={`t-label ${longShot ? "text-up-text" : ""}`}>
               Profile mark · {longShot ? "Long shot" : "None yet"}
             </span>
-            <span className="font-serif text-[20px] leading-[1.2] text-ink">
-              {longShot ? `Won at ${pct(longShot.chanceAtEntry)} on ${longShot.symbol}` : "Win a bet priced ≤30%"}
+            <span className="font-display text-[20px] leading-[1.2] text-ink">
+              <Nums>{longShot ? `Won at ${pct(longShot.chanceAtEntry)} on ${longShot.symbol}` : "Win a bet priced ≤30%"}</Nums>
             </span>
-            <span className="num font-sans text-[12px] leading-[15px] text-ink-3">
+            <span className="font-sans text-[12px] leading-[15px] text-ink-3">
               {marks} of 3 marks earned
             </span>
           </span>
@@ -168,14 +174,14 @@ function SignedOut() {
           className="justify-end lg:min-h-[356px]"
         />
         <section aria-labelledby="preview-title" className="flex flex-col gap-[18px] rounded-card border border-line bg-card px-7 pb-[22px] pt-6">
-          <h2 id="preview-title" className="font-serif text-[22px] leading-none tracking-[-0.4px] text-ink">
+          <h2 id="preview-title" className="font-display text-[22px] leading-none tracking-[-0.4px] text-ink">
             What you&apos;ll see here
           </h2>
           <ul className="flex flex-col">
             {[
               ["Available to bet", "Your USDC on Phoenix, what's in open bets and what they're worth now."],
               ["P&L", "Realized profit by day, week or all time, with your best bet marked."],
-              ["Win rate by asset", "Which markets go your way, from settled and cashed-out bets."],
+              ["Win rate by asset", "Which markets go your way: bets settled at the target or the floor. Cash-outs are shown apart, never as losses."],
               ["Activity", "Every bet, win and cash-out; real ones linked to their Solana transaction."],
               ["Marks", "Long shot, Steady hand and the weekly podium, tied to your wallet."],
             ].map(([t, d]) => (
@@ -189,9 +195,11 @@ function SignedOut() {
             <Link href="/markets" className="flex items-center gap-1.5 font-sans text-[14px] font-medium leading-[17px] text-ink hover:underline">
               See today&apos;s markets <ArrowRight size={14} />
             </Link>
-            <Link href="/leaderboard" className="flex items-center gap-1.5 font-sans text-[14px] leading-[17px] text-ink-2 hover:text-ink">
-              Who&apos;s on top this week <ArrowRight size={14} />
-            </Link>
+            <RealBetsOnly>
+              <Link href="/leaderboard" className="flex items-center gap-1.5 font-sans text-[14px] leading-[17px] text-ink-2 hover:text-ink">
+                Who&apos;s on top this week <ArrowRight size={14} />
+              </Link>
+            </RealBetsOnly>
           </div>
         </section>
       </div>
@@ -202,8 +210,12 @@ function SignedOut() {
 function CardHead({ title, sub }: { title: ReactNode; sub?: ReactNode }) {
   return (
     <div className="flex items-end justify-between gap-3">
-      <h2 className="font-serif text-[22px] leading-none tracking-[-0.4px] text-ink">{title}</h2>
-      {sub ? <span className="t-label num">{sub}</span> : null}
+      <h2 className="font-display text-[22px] leading-none tracking-[-0.4px] text-ink">{title}</h2>
+      {sub ? (
+        <span className="t-label">
+          <Nums>{sub}</Nums>
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -269,7 +281,7 @@ function WalletCard({
           <span className="font-sans text-[13px] leading-4 text-ink-2">Available to bet</span>
           <span className="font-sans text-[12px] leading-[15px] text-ink-2">USDC</span>
         </div>
-        <p className="font-serif text-[60px] leading-none tracking-[-2px] tabular-nums text-ink">{balance !== null ? usd(balance) : "—"}</p>
+        <p className="num text-[60px] leading-none tracking-[-2px] text-ink">{balance !== null ? usd(balance) : "—"}</p>
       </div>
       <div className="flex flex-col border-t border-ink-a2">
         <Holding k="USDC" mono sub="available to bet" v={balance !== null ? balance.toFixed(2) : "—"} />
@@ -307,8 +319,10 @@ function Holding({ k, sub, v, subTone, mono = false, title }: { k: string; sub: 
   return (
     <div className="flex items-center gap-2.5 border-b border-ink-a1 py-[7px] last:border-b-0" title={title}>
       <span className={`w-16 shrink-0 text-[12px] font-medium leading-4 text-ink ${mono ? "font-mono" : "font-sans"}`}>{k}</span>
-      <span className={`num min-w-0 flex-1 truncate font-sans text-[12px] leading-[15px] ${subTone === "up" ? "text-up-text" : subTone === "down" ? "text-down-text" : "text-ink-2"}`}>{sub}</span>
-      <span className="num whitespace-nowrap font-sans text-[14px] font-normal leading-[17px] text-ink">{v}</span>
+      <span className={`min-w-0 flex-1 truncate font-sans text-[12px] leading-[15px] ${subTone === "up" ? "text-up-text" : subTone === "down" ? "text-down-text" : "text-ink-2"}`}>
+        <Nums>{sub}</Nums>
+      </span>
+      <span className="num whitespace-nowrap text-[14px] font-normal leading-[17px] tracking-[-0.04em] text-ink">{v}</span>
     </div>
   );
 }
@@ -334,8 +348,10 @@ function PnlCard({ bets, now }: { bets: readonly BetView[]; now: number }) {
             P&amp;L · {p.title}
           </h2>
           <p className="flex flex-wrap items-end gap-3">
-            <span className={`font-serif text-[40px] leading-none tracking-[-1px] tabular-nums ${cum < 0 ? "text-down" : "text-up"}`}>{usdSigned(cum)}</span>
-            <span className="num pb-[5px] font-sans text-[13px] leading-4 text-ink-2">realized · all-time {usdSigned(allTime)}</span>
+            <span className={`num text-[40px] leading-none tracking-[-1px] ${cum < 0 ? "text-down" : "text-up"}`}>{usdSigned(cum)}</span>
+            <span className="pb-[5px] font-sans text-[13px] leading-4 text-ink-2">
+              realized · all-time <span className="num">{usdSigned(allTime)}</span>
+            </span>
           </p>
         </div>
         <div role="group" aria-label="P&L period" className="flex h-fit gap-0.5 rounded-full bg-ink-a1 p-[3px]">
@@ -369,26 +385,27 @@ function Empty({ children }: { children: ReactNode }) {
 
 function WinRateCard({ settled }: { settled: readonly BetView[] }) {
   const rows = bySymbol(settled).slice(0, 5);
-  const won = settled.filter((b) => b.status === "WON").length;
+  // Only bets settled at the target or the floor count; cash-outs are listed apart (lib/win-rate).
+  const all = winStats(settled);
   return (
     <section className="flex flex-col gap-5 rounded-card border border-line bg-card px-6 pb-6 pt-[22px] md:min-h-[262px]">
-      <CardHead title="Win rate by asset" sub={`${settled.length} Settled · ${won} Won`} />
+      <CardHead title="Win rate by asset" sub={winStatsLine(all)} />
       {rows.length === 0 ? (
         <Empty>Settle a bet to see how each asset goes for you.</Empty>
       ) : (
         <ul className="flex flex-col gap-3.5">
           {rows.map(([sym, list]) => {
-            const w = list.filter((b) => b.status === "WON").length;
+            const ws = winStats(list);
             return (
               <li key={sym} className="flex items-center gap-3.5">
                 <span className="w-9 shrink-0 font-sans text-[12px] leading-[15px] text-ink-2">{sym}</span>
                 <span className="relative h-2 flex-1 overflow-hidden rounded-[4px] bg-line">
-                  <span className="absolute inset-y-0 left-0 rounded-[4px] bg-up" style={{ width: `${(w / list.length) * 100}%` }} />
+                  <span className="absolute inset-y-0 left-0 rounded-[4px] bg-up" style={{ width: `${(ws.rate ?? 0) * 100}%` }} />
                 </span>
                 <span className="flex w-24 shrink-0 items-end justify-end gap-2">
-                  <span className="num font-sans text-[12px] leading-[15px] text-ink">{pct(w / list.length, 0)}</span>
-                  <span className="num font-sans text-[12px] leading-[15px] text-ink-3">
-                    {w} of {list.length}
+                  <span className="num text-[12px] leading-[15px] text-ink">{ws.rate !== null ? pct(ws.rate, 0) : "—"}</span>
+                  <span className="font-sans text-[12px] leading-[15px] text-ink-3" title={ws.cashedOut ? `${ws.cashedOut} cashed out, not counted` : undefined}>
+                    {ws.won} of {ws.decided}
                   </span>
                 </span>
               </li>
@@ -424,8 +441,8 @@ function BetsByAssetCard({ bets }: { bets: readonly BetView[] }) {
               <li key={sym} className="flex items-center gap-2.5 border-b border-line py-[6.5px]">
                 <span className={`size-2 shrink-0 rounded-[2px] ${SWATCH[i]}`} />
                 <span className="flex-1 font-sans text-[12px] leading-[15px] text-ink-2">{sym}</span>
-                <span className="num font-sans text-[12px] leading-[15px] text-ink">{list.length}</span>
-                <span className="num w-10 text-right font-sans text-[12px] leading-[15px] text-ink-3">{pct(list.length / bets.length, 0)}</span>
+                <span className="num text-[12px] leading-[15px] text-ink">{list.length}</span>
+                <span className="num w-10 text-right text-[12px] leading-[15px] text-ink-3">{pct(list.length / bets.length, 0)}</span>
               </li>
             ))}
           </ul>
@@ -462,7 +479,8 @@ function StyleCard({ bets, settled }: { bets: readonly BetView[]; settled: reado
           sub={
             best ? (
               <>
-                {best.symbol} {level(targetOf(best))} <span className="before-word-ui">before</span> {level(stopOf(best))}
+                {best.symbol} <span className="num">{level(targetOf(best))}</span> <span className="before-word-ui">before</span>{" "}
+                <span className="num">{level(stopOf(best))}</span>
               </>
             ) : (
               "no settled bets"
@@ -486,8 +504,10 @@ function Habit({ label, value, sub, right = false, bottom = false, tone }: { lab
   return (
     <div className={`flex flex-col gap-1.5 py-[15px] ${right ? "border-l border-line pl-[18px]" : ""} ${bottom ? "border-t border-line" : ""}`}>
       <span className="t-stat-label">{label}</span>
-      <span className={`num font-sans text-[24px] font-medium leading-none tracking-[-0.24px] ${tone === "up" ? "text-up" : "text-ink"}`}>{value}</span>
-      <span className="num font-sans text-[12px] leading-[15px] text-ink-3">{sub}</span>
+      <span className={`text-[24px] font-medium leading-none tracking-[-0.24px] ${/[$%]/.test(value) ? "num" : "font-sans"} ${tone === "up" ? "text-up" : "text-ink"}`}>{value}</span>
+      <span className="font-sans text-[12px] leading-[15px] text-ink-3">
+        <Nums>{sub}</Nums>
+      </span>
     </div>
   );
 }
@@ -535,7 +555,7 @@ function ActivityCard({ bets, walletName, demo = false }: { bets: readonly BetVi
   return (
     <section aria-labelledby="act-title" className="overflow-hidden rounded-card border border-line bg-card">
       <header className="flex items-center justify-between gap-3 border-b border-line px-6 py-5">
-        <h2 id="act-title" className="font-serif text-[22px] leading-[22px] tracking-[-0.4px] text-ink">
+        <h2 id="act-title" className="font-display text-[22px] leading-[22px] tracking-[-0.4px] text-ink">
           Activity
         </h2>
         <div role="group" aria-label="Filter activity" className="flex gap-1.5">
@@ -574,21 +594,27 @@ function ActivityCard({ bets, walletName, demo = false }: { bets: readonly BetVi
             const b = a.bet;
             return (
               <li key={`${b.id}-${a.kind}-${i}`} className={`${ACT_GRID} items-center border-b border-line px-6 py-[13px]`}>
-                <span className="num order-3 font-sans text-[12px] leading-[15px] text-ink-3 md:order-none">{fmtWhen(a.at)}</span>
+                <span className="order-3 font-sans text-[12px] leading-[15px] text-ink-3 md:order-none">{fmtWhen(a.at)}</span>
                 <span className={`order-1 flex items-center gap-[7px] font-sans text-[13px] font-medium leading-4 md:order-none ${k.tone}`}>
                   <span className={`size-[5px] shrink-0 rounded-full ${k.dot}`} aria-hidden="true" />
                   {k.label}
                 </span>
                 <span className="order-4 col-span-2 flex min-w-0 items-center gap-2.5 md:order-none md:col-span-1">
                   <span className="flex items-center gap-1 whitespace-nowrap font-sans text-[13px] leading-4 text-ink-2">
-                    {b.symbol} {level(targetOf(b))} <span className="before-word-ui">before</span> {level(stopOf(b))}?
+                    <span>
+                      {b.symbol} <span className="num">{level(targetOf(b))}</span>
+                    </span>{" "}
+                    <span className="before-word-ui">before</span>{" "}
+                    <span>
+                      <span className="num">{level(stopOf(b))}</span>?
+                    </span>
                   </span>
-                  <span className="num truncate font-sans text-[12px] leading-[15px] text-ink-3">
-                    {a.kind === "cashed" ? `${usd(b.stake).replace(".00", "")} · cashed out` : `${usd(b.stake).replace(".00", "")} at ${pct(b.chanceAtEntry)}`}
+                  <span className="truncate font-sans text-[12px] leading-[15px] text-ink-3">
+                    <Nums>{a.kind === "cashed" ? `${usd(b.stake).replace(".00", "")} · cashed out` : `${usd(b.stake).replace(".00", "")} at ${pct(b.chanceAtEntry)}`}</Nums>
                   </span>
                 </span>
                 <span
-                  className={`num order-2 text-right font-sans text-[14px] leading-4 md:order-none ${
+                  className={`num order-2 text-right text-[14px] leading-4 md:order-none ${
                     a.amount > 0 ? "text-up-text" : "text-ink"
                   }`}
                 >
@@ -610,7 +636,7 @@ function ActivityCard({ bets, walletName, demo = false }: { bets: readonly BetVi
         </ul>
       )}
       <footer className="flex items-center justify-between gap-3 px-6 py-4">
-        <span className="num font-sans text-[12px] leading-[15px] text-ink-3">
+        <span className="font-sans text-[12px] leading-[15px] text-ink-3">
           Showing {rows.length} of {shown.length}
         </span>
         {shown.length > 10 ? (
@@ -657,7 +683,7 @@ function InviteCard({ address }: { address: string }) {
       <Grain fill="profile.inviteImage" className="h-[200px] w-full shrink-0 md:h-auto min-[768px]:w-[340px] min-[1280px]:w-[260px] min-[1440px]:w-[340px]" />
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-3.5 px-6 py-7 md:px-8">
         <p className="t-label">Invite · Share the link</p>
-        <h2 id="invite-title" className="font-serif text-[28px] leading-[28px] tracking-[-0.5px] text-ink">
+        <h2 id="invite-title" className="font-display text-[28px] leading-[28px] tracking-[-0.5px] text-ink">
           Bring a friend in <span className="before-word">before</span> the move.
         </h2>
         <p className="max-w-[480px] font-sans text-[14px] leading-[1.5] text-ink-2">
@@ -706,12 +732,12 @@ function AlertsCard({ open }: { open: readonly BetView[] }) {
   return (
     <section aria-labelledby="alerts-title" className="overflow-hidden rounded-card border border-line bg-card pb-3.5">
       <Grain fill="profile.horizonBand" className="h-[92px]">
-        <p className="t-label num absolute left-6 top-4 text-ink-2">
-          {sol ? `${sol.symbol} ${price(sol.mark, sol.tick)} · live price${time ? ` · ${time}` : ""}` : "Live price"}
+        <p className="t-label absolute left-6 top-4 text-ink-2">
+          <Nums>{sol ? `${sol.symbol} ${price(sol.mark, sol.tick)} · live price${time ? ` · ${time}` : ""}` : "Live price"}</Nums>
         </p>
       </Grain>
       <div className="flex flex-col gap-1.5 px-6 pt-[18px]">
-        <h2 id="alerts-title" className="flex items-center gap-2 font-serif text-[22px] leading-[1.2] tracking-[-0.4px] text-ink">
+        <h2 id="alerts-title" className="flex items-center gap-2 font-display text-[22px] leading-[1.2] tracking-[-0.4px] text-ink">
           Notifications <span className="rounded-xs bg-ink-a1 px-1.5 py-0.5 font-sans text-[12px] font-medium leading-[15px] text-ink-2" title="Alerts aren't sent yet. Until they are, My bets shows every level live.">
             Soon
           </span>
@@ -724,8 +750,8 @@ function AlertsCard({ open }: { open: readonly BetView[] }) {
           {open.length ? (
             <div className="flex flex-wrap gap-1.5 sm:grid sm:grid-cols-3">
               {open.slice(0, 3).map((b) => (
-                <span key={b.id} className="num flex min-w-0 items-center justify-center gap-[3px] whitespace-nowrap rounded-sm border border-line px-1 py-1.5 font-sans text-[12px] leading-[15px] text-ink-3">
-                  {b.symbol} <span className="text-up-text">{level(targetOf(b))}</span> <span className="text-down-text">{level(stopOf(b))}</span>
+                <span key={b.id} className="flex min-w-0 items-center justify-center gap-[3px] whitespace-nowrap rounded-sm border border-line px-1 py-1.5 font-sans text-[12px] leading-[15px] text-ink-3">
+                  {b.symbol} <span className="num tracking-[-0.04em] text-up-text">{level(targetOf(b))}</span> <span className="num tracking-[-0.04em] text-down-text">{level(stopOf(b))}</span>
                 </span>
               ))}
             </div>
@@ -750,7 +776,9 @@ function Setting({ title, desc, on }: { title: string; desc: string; on: boolean
     <div className="flex items-center gap-4 border-t border-line py-3">
       <span className="flex flex-1 flex-col gap-[3px]">
         <span className="font-sans text-[14px] font-medium leading-[17px] text-ink">{title}</span>
-        <span className="font-sans text-[13px] leading-4 text-ink-3">{desc}</span>
+        <span className="font-sans text-[13px] leading-4 text-ink-3">
+          <Nums>{desc}</Nums>
+        </span>
       </span>
       <Toggle on={on} label={title} />
     </div>
@@ -783,7 +811,7 @@ function SecurityCard({
 }) {
   return (
     <section aria-labelledby="sec-title" className="flex flex-col gap-1.5 rounded-card border border-line bg-card px-6 pb-3.5 pt-5">
-      <h2 id="sec-title" className="font-serif text-[22px] leading-[1.2] tracking-[-0.4px] text-ink">
+      <h2 id="sec-title" className="font-display text-[22px] leading-[1.2] tracking-[-0.4px] text-ink">
         Security
       </h2>
       <SecRow
@@ -829,7 +857,9 @@ function SecRow({ badge, title, sub, action, night = false }: { badge: ReactNode
       <span className={`flex size-9 shrink-0 items-center justify-center rounded-field ${night ? "bg-night text-on-night" : "bg-ink-a1 text-ink"}`}>{badge}</span>
       <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
         <span className="font-sans text-[14px] font-medium leading-[17px] text-ink">{title}</span>
-        <span className="num truncate font-sans text-[12px] leading-[15px] text-ink-3">{sub}</span>
+        <span className="truncate font-sans text-[12px] leading-[15px] text-ink-3">
+          <Nums>{sub}</Nums>
+        </span>
       </span>
       {action}
     </div>
@@ -868,14 +898,14 @@ function ExportCard({ bets }: { bets: readonly BetView[] }) {
   };
   return (
     <section aria-labelledby="export-title" className="flex flex-col gap-3 rounded-card border border-line bg-card px-6 pb-3.5 pt-5">
-      <h2 id="export-title" className="font-serif text-[22px] leading-[1.2] tracking-[-0.4px] text-ink">
+      <h2 id="export-title" className="font-display text-[22px] leading-[1.2] tracking-[-0.4px] text-ink">
         Export
       </h2>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <button type="button" onClick={csv} disabled={acts.length === 0} className="flex items-center gap-3 rounded-field border border-line p-3 text-left disabled:opacity-50">
           <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
             <span className="font-sans text-[14px] font-medium leading-[17px] text-ink">Activity history</span>
-            <span className="num font-sans text-[12px] leading-[15px] text-ink-3">CSV · {acts.length} rows</span>
+            <span className="font-sans text-[12px] leading-[15px] text-ink-3">CSV · {acts.length} rows</span>
           </span>
           <span className="flex size-8 items-center justify-center rounded-full border border-line-2 text-ink">
             <Download size={14} />
@@ -884,7 +914,7 @@ function ExportCard({ bets }: { bets: readonly BetView[] }) {
         <button type="button" onClick={taxes} disabled={yearRows.length === 0} className="flex items-center gap-3 rounded-field border border-line p-3 text-left disabled:opacity-50">
           <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
             <span className="font-sans text-[14px] font-medium leading-[17px] text-ink">{year} taxes</span>
-            <span className="num font-sans text-[12px] leading-[15px] text-ink-3">CSV · by month</span>
+            <span className="font-sans text-[12px] leading-[15px] text-ink-3">CSV · by month</span>
           </span>
           <span className="flex size-8 items-center justify-center rounded-full border border-line-2 text-ink">
             <FileText size={14} />
@@ -939,13 +969,13 @@ function DemoWalletCard({ balance, summary, open }: { balance: number; summary: 
           <span className="font-sans text-[13px] leading-4 text-ink-2">Demo balance</span>
           <span className="font-sans text-[12px] leading-[15px] text-ink-2">demo USD · not real</span>
         </div>
-        <p className="font-serif text-[60px] leading-none tracking-[-2px] tabular-nums text-ink">{usd(balance)}</p>
+        <p className="num text-[60px] leading-none tracking-[-2px] text-ink">{usd(balance)}</p>
       </div>
       <div className="flex flex-col border-t border-ink-a2">
         <Holding k="Start" sub="demo money to begin with" v={usd(start)} />
         <Holding
           k="Result"
-          sub={summary && summary.settled ? `${summary.settled} settled · ${summary.won} won` : "nothing settled yet"}
+          sub={summary && summary.settled ? winStatsLine({ won: summary.won, stopped: summary.lost, cashedOut: summary.cashedOut }) : "nothing settled yet"}
           subTone={pnl > 0 ? "up" : pnl < 0 ? "down" : undefined}
           v={usdSigned(pnl)}
         />
@@ -976,7 +1006,9 @@ function DemoWalletCard({ balance, summary, open }: { balance: number; summary: 
           aria-live="polite"
           className="btn h-11 flex-1 rounded-full border border-line bg-glass-2 text-[15px] font-medium text-ink hover:bg-card"
         >
-          {confirmReset ? "Tap again to reset" : `Reset to ${usd(DEMO_START_BALANCE).replace(/\.00$/, "")}`}
+          <span>
+            <Nums>{confirmReset ? "Tap again to reset" : `Reset to ${usd(DEMO_START_BALANCE).replace(/\.00$/, "")}`}</Nums>
+          </span>
         </button>
       </div>
     </Grain>
@@ -988,7 +1020,7 @@ function DemoModeCard() {
   const session = useSession();
   return (
     <section aria-labelledby="demo-mode-title" className="flex flex-col gap-1.5 rounded-card border border-line bg-card px-6 pb-3.5 pt-5">
-      <h2 id="demo-mode-title" className="flex items-center gap-2.5 font-serif text-[22px] leading-[1.2] tracking-[-0.4px] text-ink">
+      <h2 id="demo-mode-title" className="flex items-center gap-2.5 font-display text-[22px] leading-[1.2] tracking-[-0.4px] text-ink">
         Demo mode <DemoTag label="No real money" />
       </h2>
       <SecRow badge={<SunMedium size={16} />} night title="Live prices" sub="Phoenix mark price · the same engine as real bets" action={<Pill>Live</Pill>} />

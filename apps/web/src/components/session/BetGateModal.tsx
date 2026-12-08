@@ -7,11 +7,13 @@ import { toFlowError } from "@/lib/bet-flow/errors";
 import { attestationNeeded, signAttestation, type FlowDeps } from "@/lib/bet-flow/flow";
 import { DEMO_START_BALANCE } from "@/lib/demo/model";
 import { useGeo } from "@/lib/geo/GeoProvider";
+import { REAL_BETS, REAL_BETS_SOON } from "@/lib/session/real-bets";
 import { useGateControl, useSession, type GatePurpose, type GateResult } from "@/lib/session/SessionProvider";
 import { walletApi } from "@/lib/wallet/api";
 import { useWallet } from "@/lib/wallet/WalletProvider";
 import { WalletRows } from "../onboarding/start/WalletRows";
 import { ArrowLeft, Close, Info, Wallet } from "../ui/icons";
+import { Nums } from "../ui/Nums";
 import { Spinner } from "../wallet/wallet-icons";
 
 const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
@@ -27,7 +29,7 @@ export function BetGateHost() {
   return <BetGateModal key={gate.id} purpose={gate.purpose} onDone={finish} />;
 }
 
-type Step = "choose" | "wallet" | "attest";
+type Step = "choose" | "wallet" | "attest" | "soon";
 
 /**
  * The gate (user fix #2): opened when "Bet" is pressed without a session, or by "Connect wallet".
@@ -37,6 +39,12 @@ type Step = "choose" | "wallet" | "attest";
  *    skipped when this wallet already signed this version). Restricted regions (geo) can't take
  *    this path: the card says why and offers the demo.
  *  - Try demo: no wallet, no money; $100 demo balance on live prices.
+ *
+ * Real bets off (NEXT_PUBLIC_REAL_BETS unset, the default until after the hackathon; user fix #10):
+ * "Connect wallet" connects nothing. It shows "Real bets go live after the hackathon. Try the demo
+ * meanwhile." with "Try demo", which starts demo mode and (opened by "Bet") continues that bet in the
+ * demo. The header's "Connect wallet" opens straight on that message. No eligibility box (nothing to
+ * agree to yet), no wallet prompt; the real path below is untouched and returns with the flag.
  */
 export function BetGateModal({ purpose, onDone }: { purpose: GatePurpose; onDone: (r: GateResult) => void }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -45,7 +53,9 @@ export function BetGateModal({ purpose, onDone }: { purpose: GatePurpose; onDone
   const session = useSession();
   const wallet = useWallet();
   const geo = useGeo();
-  const [step, setStep] = useState<Step>("choose");
+  const realBlocked = geo.simulation;
+  // Real bets off: a plain "Connect wallet" press goes straight to the message (a restricted region keeps its own note).
+  const [step, setStep] = useState<Step>(!REAL_BETS && purpose === "connect" && !realBlocked ? "soon" : "choose");
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [challenge, setChallenge] = useState<AttestChallengeResponse | null>(null);
@@ -54,7 +64,6 @@ export function BetGateModal({ purpose, onDone }: { purpose: GatePurpose; onDone
 
   const account = wallet.status === "connected" ? wallet.account : null;
   const connector = wallet.status === "connected" ? wallet.connector : null;
-  const realBlocked = geo.simulation;
 
   const finish = (r: GateResult) => {
     if (done.current) return;
@@ -104,6 +113,10 @@ export function BetGateModal({ purpose, onDone }: { purpose: GatePurpose; onDone
   function chooseWallet() {
     setError(null);
     if (realBlocked) return;
+    if (!REAL_BETS) {
+      setStep("soon");
+      return;
+    }
     if (!agreed) {
       setError("Tick the box to confirm you’re 18 or older and not in a restricted region.");
       return;
@@ -133,7 +146,17 @@ export function BetGateModal({ purpose, onDone }: { purpose: GatePurpose; onDone
   }
 
   const title =
-    step === "choose" ? (purpose === "bet" ? "How do you want to bet?" : "Connect a wallet") : step === "wallet" ? "Connect a Solana wallet" : "Confirm you can use Before";
+    step === "choose"
+      ? purpose === "bet"
+        ? "How do you want to bet?"
+        : "Connect a wallet"
+      : step === "wallet"
+        ? "Connect a Solana wallet"
+        : step === "soon"
+          ? "Real bets are coming"
+          : "Confirm you can use Before";
+  // The message the header's "Connect wallet" opens on has nothing to go back to.
+  const canGoBack = step !== "choose" && !(step === "soon" && purpose === "connect");
 
   // Pinned near the top (not centred): when the "Tick the box" error appears or clears the dialog
   // only grows or shrinks at the bottom, so the checkbox and Connect button never jump under the
@@ -154,7 +177,7 @@ export function BetGateModal({ purpose, onDone }: { purpose: GatePurpose; onDone
       <div className="flex max-h-[min(calc(100dvh-104px),760px)] flex-col">
         <header className="flex items-start justify-between gap-4 border-b border-line px-6 pb-4 pt-5">
           <div className="min-w-0">
-            {step !== "choose" ? (
+            {canGoBack ? (
               <button
                 type="button"
                 className="mb-1 inline-flex items-center gap-1.5 text-[13px] text-ink-2 hover:text-ink disabled:opacity-50"
@@ -169,7 +192,7 @@ export function BetGateModal({ purpose, onDone }: { purpose: GatePurpose; onDone
             ) : (
               <p className="t-label">{purpose === "bet" ? "Before you bet" : "Real bets"}</p>
             )}
-            <h2 id={titleId} className="mt-1 font-serif text-[24px] leading-[1.15] tracking-[-0.02em]">
+            <h2 id={titleId} className="mt-1 font-display text-[24px] leading-[1.15] tracking-[-0.02em]">
               {title}
             </h2>
           </div>
@@ -207,6 +230,10 @@ export function BetGateModal({ purpose, onDone }: { purpose: GatePurpose; onDone
                       Real bets aren&apos;t available {geo.country ? `in your region (${geo.country})` : "in your region"}. You can still try the demo.
                     </span>
                   </p>
+                ) : !REAL_BETS ? (
+                  <button type="button" className="btn btn-primary btn-lg w-full" onClick={chooseWallet} disabled={geo.loading}>
+                    Connect wallet
+                  </button>
                 ) : (
                   <>
                     <label htmlFor={checkId} className="flex cursor-pointer items-start gap-3 t-small text-ink">
@@ -253,7 +280,7 @@ export function BetGateModal({ purpose, onDone }: { purpose: GatePurpose; onDone
                     Try demo
                   </h3>
                   <p className="mt-1 t-small text-ink-2">
-                    ${DEMO_START_BALANCE} of demo money on live prices. No wallet, no real money, nothing sent on-chain.
+                    <span className="num">${DEMO_START_BALANCE}</span> of demo money on live prices. No wallet, no real money, nothing sent on-chain.
                   </p>
                 </div>
                 <button type="button" className="btn btn-paper btn-lg w-full" onClick={() => void chooseDemo()} disabled={busy === "demo"}>
@@ -261,6 +288,29 @@ export function BetGateModal({ purpose, onDone }: { purpose: GatePurpose; onDone
                   Try demo
                 </button>
               </section>
+              )}
+            </div>
+          ) : step === "soon" ? (
+            <div className="flex flex-col gap-4">
+              <p className="t-body text-ink">{REAL_BETS_SOON}</p>
+              <p className="t-small text-ink-2">
+                <Nums>
+                  {session.kind === "demo"
+                    ? "You're in demo mode: same live prices, demo money, nothing sent on-chain."
+                    : purpose === "bet"
+                      ? `The demo places this bet with $${DEMO_START_BALANCE} of demo money on live prices. No wallet, no real money, nothing sent on-chain.`
+                      : `$${DEMO_START_BALANCE} of demo money on live prices. No wallet, no real money, nothing sent on-chain.`}
+                </Nums>
+              </p>
+              {session.kind === "demo" ? (
+                <button type="button" className="btn btn-primary btn-lg w-full" onClick={() => finish(null)}>
+                  Back to the demo
+                </button>
+              ) : (
+                <button type="button" className="btn btn-primary btn-lg w-full" onClick={() => void chooseDemo()} disabled={busy === "demo"}>
+                  {busy === "demo" ? <Spinner size={15} /> : null}
+                  Try demo
+                </button>
               )}
             </div>
           ) : step === "wallet" ? (

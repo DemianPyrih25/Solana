@@ -63,6 +63,17 @@ else marketing. Pages just render `<Header />` (+ `variant` to override). `/intr
 
 ## 3. Type scale (globals.css; fluid ones clamp between 390 and 1440 px)
 
+> **App typography pass (Dec 8, supersedes the font notes below for the app).** In the app (/markets, /m, /bets, /profile,
+> /leaderboard, /proof, /start, sheets and modals) every title and question is **Inter** (display classes and `font-display`
+> → Inter 500; `before-word` → Inter 400 ink-2) and every price, percentage and dollar amount is **Geist Mono, tabular**:
+> `.num` on the element holding the figure, the figure classes (`t-num*`, `t-stat`, `t-kpi`, `t-amount`, `t-figure`, `t-payout b`),
+> and `<Nums>` (components/ui/Nums.tsx) for figures inside copy. Newsreader is reserved for the logo wordmark (`font-serif`) and
+> the marketing pages, which opt back in with **`.type-landing`** on their root ("/" and /intro): there the display classes,
+> `font-display`, hero figures and `before-word` render exactly as specified below, and `.num` only adds tabular figures.
+> Shared display lines use `.fig` for their prices (mono in the app, untouched serif on the landing); shared copy whose
+> figures are split out by `<Nums>` carries `.num-copy` (keeps the old tabular + cv11 run on the landing). App mono figures are
+> tracked −0.03em so copy wraps where it did; app titles that would gain a line are sized down (PageBand t-h1 34 → 52, etc.).
+
 Serif (Newsreader 400) — heroes, titles, questions, the chance:
 
 | Class | Size (mobile → desktop) / line-height | Use |

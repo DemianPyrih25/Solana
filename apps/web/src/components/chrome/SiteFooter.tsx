@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SupportLink } from "../support/SupportLink";
-import { Grain } from "../ui/Grain";
 import { Logo } from "../ui/Logo";
 import { Github, MessageCircle, Send, Twitter } from "../ui/icons";
+import { RealBetsOnly } from "./RealBetsOnly";
 
-type FooterLink = { label: string; href: string; support?: boolean; external?: boolean };
+type FooterLink = { label: string; href: string; support?: boolean; external?: boolean; /** Only once a real mainnet bet exists (user fix #7). */ realOnly?: boolean };
 
 /** Columns exactly as the mockup's footer (01 Home "Footer" FBly7), wired to real routes. */
 const COLUMNS: { title: string; links: FooterLink[] }[] = [
@@ -14,8 +14,8 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     links: [
       { label: "Markets", href: "/markets" },
       { label: "My bets", href: "/bets" },
-      { label: "Leaderboard", href: "/leaderboard" },
-      { label: "Proof", href: "/proof" },
+      { label: "Leaderboard", href: "/leaderboard", realOnly: true },
+      { label: "Proof", href: "/proof", realOnly: true },
     ],
   },
   {
@@ -60,8 +60,8 @@ const linkCls = "text-[14px] leading-[17px] text-ink-2 transition-colors hover:t
 
 /**
  * Footer (design.pen FBly7), on the canvas: 72 / 56 / 40 padding, 64 px between the rows.
- * Top: the live mark (60 px before-mark shader, 12 px radius) + logo + tagline (Inter 14 ink-3), and four link
- * columns (head 13/600 ink, links 14 ink-2, 12 px apart, 80 px between columns).
+ * Top: logo + tagline (Inter 14 ink-3; the mockup's 60 px shader mark beside it is gone, user fix #13:
+ * the logo shows once, with its own mark), and four link columns (head 13/600 ink, links 14 ink-2, 12 px apart, 80 px between columns).
  * Bottom (hairline above, 24 px): the risk disclosure (12/1.6 ink-3, 680 px — required copy) and,
  * right-aligned, the 34 px social rings that have a real URL (none by default) and the copyright (no status chip: there is no real status feed to read).
  */
@@ -70,35 +70,35 @@ export function SiteFooter() {
     <footer className="mt-auto">
       <div className="page flex flex-col gap-12 pb-10 pt-14 md:gap-16 md:pt-[72px]">
         <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex items-center gap-5">
-            <Grain fill="home.footerMark" className="size-[60px] shrink-0 border border-line" stillTime={2} />
-            <div className="flex flex-col gap-3.5">
-              <Logo />
-              <p className="text-[14px] leading-[17px] text-ink-3">Price-race markets on Solana, settled by Phoenix.</p>
-            </div>
+          <div className="flex flex-col items-start gap-3.5">
+            <Logo />
+            <p className="text-[14px] leading-[17px] text-ink-3">Price-race markets on Solana, settled by Phoenix.</p>
           </div>
           <nav aria-label="Footer" className="grid grid-cols-2 gap-x-10 gap-y-8 sm:flex sm:gap-x-20">
             {COLUMNS.map((col) => (
               <div key={col.title} className="flex flex-col gap-3">
                 <h2 className="text-[13px] font-semibold leading-4 text-ink">{col.title}</h2>
                 <ul className="flex flex-col gap-3">
-                  {col.links.map((l) => (
-                    <li key={l.label} className="flex">
-                      {l.support ? (
-                        <SupportLink where="footer" bare className={linkCls}>
-                          {l.label}
-                        </SupportLink>
-                      ) : l.external ? (
-                        <a href={l.href} target="_blank" rel="noopener noreferrer" className={linkCls}>
-                          {l.label}
-                        </a>
-                      ) : (
-                        <Link href={l.href} className={linkCls}>
-                          {l.label}
-                        </Link>
-                      )}
-                    </li>
-                  ))}
+                  {col.links.map((l) => {
+                    const item = (
+                      <li key={l.label} className="flex">
+                        {l.support ? (
+                          <SupportLink where="footer" bare className={linkCls}>
+                            {l.label}
+                          </SupportLink>
+                        ) : l.external ? (
+                          <a href={l.href} target="_blank" rel="noopener noreferrer" className={linkCls}>
+                            {l.label}
+                          </a>
+                        ) : (
+                          <Link href={l.href} className={linkCls}>
+                            {l.label}
+                          </Link>
+                        )}
+                      </li>
+                    );
+                    return l.realOnly ? <RealBetsOnly key={l.label}>{item}</RealBetsOnly> : item;
+                  })}
                 </ul>
               </div>
             ))}

@@ -10,8 +10,10 @@ import { Bell } from "../ui/icons";
 import { dayUtc, distancesOf, floorOf, liveChanceOf, targetOf } from "./bet-math";
 import { AssetDot, BetQuestionText, BetTag, tugPoster } from "./bits";
 import { BellRing } from "./icons";
+import { Nums } from "../ui/Nums";
 import { LevelSpark } from "./LevelSpark";
 import { WhyChanceTrigger } from "../why/WhyChanceTrigger";
+import { FastForwardButton } from "./FastForward";
 
 /** Column template of the Open Bets Card (08): Bet 366 · Last 48h 260 · Entry→now 128 · Stake 80 · Value 130 · Action 156, gap 40 (1320 inside at 1440). */
 export const OPEN_COLS = "lg:grid-cols-[minmax(0,366fr)_minmax(0,260fr)_128px_80px_130px_156px]";
@@ -73,9 +75,11 @@ export function OpenBetRow({ bet, closes, tick, updatedLabel, actions, href }: {
         <p className="flex min-w-0 flex-wrap items-center gap-2">
           <AssetDot symbol={bet.symbol} />
           <span className="text-[13px] font-semibold leading-4 text-ink">{bet.symbol}</span>
-          <span className="num text-[12px] leading-[15px] text-ink-3">
-            {dayUtc(bet.openedAt)}
-            {bet.entryPrice != null ? ` · entry ${price(bet.entryPrice, tick).replace(/\.00$/, "")}` : ""}
+          <span className="text-[12px] leading-[15px] text-ink-3 tabular-nums">
+            <Nums>
+              {dayUtc(bet.openedAt)}
+              {bet.entryPrice != null ? ` · entry ${price(bet.entryPrice, tick).replace(/\.00$/, "")}` : ""}
+            </Nums>
           </span>
           <BetTag bet={bet} />
           {bet.isCanary ? <span className="rounded-full bg-ink-a1 px-2 py-[3px] text-[12px] leading-[15px] text-ink-3">Team test</span> : null}
@@ -83,19 +87,24 @@ export function OpenBetRow({ bet, closes, tick, updatedLabel, actions, href }: {
         <Link href={href} className="w-fit rounded-sm hover:underline hover:decoration-line-2 hover:underline-offset-4">
           <BetQuestionText bet={bet} size={28} tracking={-0.7} gap={7} />
         </Link>
+        <FastForwardButton bet={bet} variant="link" />
       </div>
 
       <div className="flex min-w-0 flex-col gap-2.5">
         <LevelSpark values={spark} target={target} floor={floor} height={42} belowRoom={0.45} label={`${bet.symbol} last 48 hours with target and floor`} />
         {d ? (
           <p className="flex flex-wrap items-center gap-1">
-            <span className="num inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-up-soft px-[7px] py-[3px] text-[12px] leading-[15px] text-ink-2">
+            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-up-soft px-[7px] py-[3px] text-[12px] leading-[15px] text-ink-2">
               <span aria-hidden="true" className="size-[5px] rounded-full bg-up" />
-              {price(d.target, tick)} to target
+              <span>
+                <span className="num">{price(d.target, tick)}</span> to target
+              </span>
             </span>
-            <span className="num inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-down-soft px-[7px] py-[3px] text-[12px] leading-[15px] text-ink-2">
+            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-down-soft px-[7px] py-[3px] text-[12px] leading-[15px] text-ink-2">
               <span aria-hidden="true" className="size-[5px] rounded-full bg-down" />
-              {price(d.floor, tick)} to floor
+              <span>
+                <span className="num">{price(d.floor, tick)}</span> to floor
+              </span>
             </span>
           </p>
         ) : (
@@ -122,7 +131,7 @@ export function OpenBetRow({ bet, closes, tick, updatedLabel, actions, href }: {
         ) : (
           <p className="num whitespace-nowrap text-[13px] leading-4 text-ink">{pct(bet.chanceAtEntry)}</p>
         )}
-        <p className="num flex items-center gap-[5px] whitespace-nowrap text-[12px] leading-[15px] text-ink-3">
+        <p className="num flex items-center gap-[5px] whitespace-nowrap text-[12px] leading-[15px] tracking-[-0.03em] text-ink-3">
           {bet.entryPrice != null ? price(bet.entryPrice, tick).replace(/\.00$/, "") : "—"}
           {bet.mark != null ? (
             <>
@@ -142,15 +151,21 @@ export function OpenBetRow({ bet, closes, tick, updatedLabel, actions, href }: {
       </p>
 
       <div className="flex flex-col gap-1">
-        <p className="num flex items-center gap-1.5 text-[12px] font-medium leading-[15px] tracking-[0.01em] text-ink-3">
+        <p className="flex items-center gap-1.5 text-[12px] font-medium leading-[15px] tracking-[0.01em] text-ink-3 tabular-nums">
           <span aria-hidden="true" className={`size-1.5 rounded-full ${value !== null ? "bg-up" : "bg-ink-3"}`} />
           {value !== null ? `Live · ${updatedLabel}` : "Waiting"}
         </p>
         <p className="num text-[18px] font-semibold leading-[22px] text-ink">{value !== null ? usd(value) : "—"}</p>
         {delta !== null ? <p className={`num text-[12px] leading-[15px] ${delta >= 0 ? "text-up-text" : "text-down-text"}`}>{usdSigned(delta)}</p> : null}
-        <p className="num text-[12px] leading-[1.4] text-ink-3">
+        <p className="text-[12px] leading-[1.4] text-ink-3">
           {/* Each label stays with its amount when the 130 px column wraps. */}
-          <span className="whitespace-nowrap">If right {outcomeCopy(bet.stake, bet).right}</span> · <span className="whitespace-nowrap">If wrong {lossLabel(bet)}</span>
+          <span className="whitespace-nowrap">
+            If right <Nums>{outcomeCopy(bet.stake, bet).right}</Nums>
+          </span>{" "}
+          ·{" "}
+          <span className="whitespace-nowrap">
+            If wrong <Nums>{lossLabel(bet)}</Nums>
+          </span>
         </p>
       </div>
 

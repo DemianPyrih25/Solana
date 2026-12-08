@@ -70,7 +70,7 @@ export function MobileMarkets({
       <header className="flex items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
           <p className="text-[14px] leading-[17px] text-ink-3">{hello}</p>
-          <h1 className="font-serif text-[36px] font-normal leading-[1.05] tracking-[-1.1px] text-ink">Markets</h1>
+          <h1 className="font-display text-[36px] leading-[1.05] tracking-[-1.1px] text-ink">Markets</h1>
         </div>
         <BalancePill connected={connected} balance={balance} />
       </header>
@@ -78,7 +78,7 @@ export function MobileMarkets({
       {failed ? (
         // Same notice as the desktop list (04): nothing to show yet, so say why and offer a retry.
         <div role="alert" className="flex flex-col gap-3 rounded-card border border-line bg-card p-[18px]">
-          <p className="font-serif text-[22px] leading-[1.15] tracking-[-0.4px] text-ink">Prices are unavailable right now</p>
+          <p className="font-display text-[22px] leading-[1.15] tracking-[-0.4px] text-ink">Prices are unavailable right now</p>
           <p className="text-[14px] leading-[1.5] text-ink-2">Betting is paused until Phoenix prices are back. We retry every few seconds.</p>
           <button type="button" className="btn btn-secondary btn-compact self-start" onClick={onRetry}>
             Try again
@@ -102,7 +102,7 @@ export function MobileMarkets({
           {starters.length > 0 ? <Starters markets={starters} onWhy={onWhy} /> : null}
 
           <div className="flex items-center justify-between pt-2">
-            <h2 className="font-serif text-[22px] font-normal leading-none tracking-[-0.5px] text-ink">Open questions</h2>
+            <h2 className="font-display text-[22px] leading-none tracking-[-0.5px] text-ink">Open questions</h2>
             <span className="text-[12px] leading-[15px] text-ink-3">by chance</span>
           </div>
           {rest.map((m) => (
@@ -119,10 +119,13 @@ function QuestionLine({ symbol, levels, size }: { symbol: string; levels: Levels
   return (
     <div className="flex flex-col gap-1">
       <p className="text-[13px] leading-4 text-ink-3">Will {symbol} hit</p>
-      <p className="flex items-end gap-2 font-serif leading-none tracking-[-0.9px]" style={{ fontSize: size }}>
-        <span className="text-up">{level(levels.upper)}</span>
+      <p className="flex items-end gap-2 font-display leading-none tracking-[-0.9px]" style={{ fontSize: size }}>
+        {/* Mono prices run wider than the old serif: a touch tighter so "$1,600 before $1,350?" still fits the 390 card. */}
+        <span className="num tracking-[-0.07em] text-up">{level(levels.upper)}</span>
         <span className="before-word">before</span>
-        <span className="text-down">{level(levels.lower)}?</span>
+        <span className="text-down">
+          <span className="num tracking-[-0.07em]">{level(levels.lower)}</span>?
+        </span>
       </p>
     </div>
   );
@@ -185,17 +188,21 @@ function FeaturedCard({ market, quote, onWhy }: { market: MarketSummary; quote: 
         </span>
       </div>
       <div className="flex flex-col gap-4 p-[18px]">
-        <div className="num flex items-center justify-between text-[12px] leading-[15px]">
+        <div className="flex items-center justify-between text-[12px] leading-[15px]">
           <span className="whitespace-pre text-ink-2">
-            {market.symbol}  {price(market.mark, market.tick)} · live
+            {market.symbol}  <span className="num">{price(market.mark, market.tick)}</span> · live
           </span>
-          <span className={changeTone(market.change24h)}>{pctSigned(market.change24h, 2)} 24h</span>
+          <span className={changeTone(market.change24h)}>
+            <span className="num">{pctSigned(market.change24h, 2)}</span> 24h
+          </span>
         </div>
         <QuestionLine symbol={market.symbol} levels={levels} size={36} />
         <RangeTrack progress={p} label={`${pct(p)} chance ${level(levels.upper)} comes first`} />
         <div className="flex flex-col gap-1">
-          <p className="num text-[13px] leading-4 text-ink-2">{pct(p)} chance</p>
-          <OutcomeLine stake={10} outcomes={o} pending={<Pending width={44} />} className="num" />
+          <p className="text-[13px] leading-4 text-ink-2">
+            <span className="num">{pct(p)}</span> chance
+          </p>
+          <OutcomeLine stake={10} outcomes={o} pending={<Pending width={44} />} />
         </div>
         <div className="flex items-center justify-between gap-3 pt-1">
           <WhyChanceButton chance={p} onClick={() => onWhy(market, levels)} />
@@ -216,7 +223,7 @@ function QuestionCard({ market, onWhy }: { market: MarketSummary; onWhy: (market
     <article className="flex flex-col gap-4 rounded-card border border-line bg-card p-[18px]">
       <div className="flex items-center justify-between">
         <span className="flex items-center gap-[9px]">
-          <span aria-hidden="true" className="inline-flex size-[22px] items-center justify-center rounded-full bg-ink font-serif text-[12px] leading-none text-on-ink">
+          <span aria-hidden="true" className="inline-flex size-[22px] items-center justify-center rounded-full bg-ink font-display text-[12px] leading-none text-on-ink">
             {coinGlyph(market.symbol)}
           </span>
           <span className="text-[14px] font-semibold leading-[17px] text-ink">{market.symbol}</span>
@@ -232,12 +239,12 @@ function QuestionCard({ market, onWhy }: { market: MarketSummary; onWhy: (market
             type="button"
             aria-haspopup="dialog"
             onClick={() => onWhy(market, levels)}
-            className="num border-b border-ink-3 pb-px text-[14px] font-semibold leading-[17px] text-ink transition-colors hover:border-ink"
+            className="border-b border-ink-3 pb-px text-[14px] font-semibold leading-[17px] text-ink transition-colors hover:border-ink"
             aria-label={`${pct(p)} chance. Why ${pct(p)}?`}
           >
-            {pct(p)} chance
+            <span className="num">{pct(p)}</span> chance
           </button>
-          <OutcomeLine stake={10} outcomes={o} pending={<Pending width={42} />} className="num" />
+          <OutcomeLine stake={10} outcomes={o} pending={<Pending width={42} />} />
         </div>
         <Link
           href={betHref(market.symbol, levels)}
@@ -260,10 +267,10 @@ function Starters({ markets, onWhy }: { markets: readonly MarketSummary[]; onWhy
   return (
     <section aria-labelledby="m-starters" className="flex flex-col gap-3">
       <div className="flex flex-col gap-1 pt-2">
-        <h2 id="m-starters" className="font-serif text-[22px] font-normal leading-none tracking-[-0.5px] text-ink">
+        <h2 id="m-starters" className="font-display text-[22px] leading-none tracking-[-0.5px] text-ink">
           Start with one of these
         </h2>
-        <p className="text-[12px] leading-[15px] text-ink-3">closest to a coin flip · $10 each · no bets yet</p>
+        <p className="text-[12px] leading-[15px] text-ink-3">closest to a coin flip · <span className="num">$10</span> each · no bets yet</p>
       </div>
       <ul className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
         {markets.slice(0, 3).map((m) => (
@@ -283,7 +290,7 @@ function StarterCard({ market, onWhy }: { market: MarketSummary; onWhy: (market:
     <li className="flex w-[85%] max-w-[320px] shrink-0 snap-start flex-col gap-3.5 rounded-card border border-line bg-card p-4">
       <div className="flex items-center justify-between">
         <span className="flex items-center gap-[9px]">
-          <span aria-hidden="true" className="inline-flex size-[22px] items-center justify-center rounded-full bg-ink font-serif text-[12px] leading-none text-on-ink">
+          <span aria-hidden="true" className="inline-flex size-[22px] items-center justify-center rounded-full bg-ink font-display text-[12px] leading-none text-on-ink">
             {coinGlyph(market.symbol)}
           </span>
           <span className="text-[14px] font-semibold leading-[17px] text-ink">{market.symbol}</span>
@@ -291,10 +298,12 @@ function StarterCard({ market, onWhy }: { market: MarketSummary; onWhy: (market:
         </span>
         <span className="text-[11px] font-medium uppercase leading-[14px] tracking-[0.06em] text-ink-3">Suggested</span>
       </div>
-      <p className="flex items-end gap-1.5 font-serif text-[24px] leading-none tracking-[-0.6px]">
-        <span className="text-up">{level(l.upper)}</span>
+      <p className="flex items-end gap-1.5 font-display text-[24px] leading-none tracking-[-0.6px]">
+        <span className="num text-up">{level(l.upper)}</span>
         <span className="before-word">before</span>
-        <span className="text-down">{level(l.lower)}?</span>
+        <span className="text-down">
+          <span className="num">{level(l.lower)}</span>?
+        </span>
       </p>
       <RangeTrack progress={p} label={`${pct(p)} chance ${level(l.upper)} comes first`} />
       <div className="flex flex-col items-start gap-1">
@@ -302,15 +311,17 @@ function StarterCard({ market, onWhy }: { market: MarketSummary; onWhy: (market:
           type="button"
           aria-haspopup="dialog"
           onClick={() => onWhy(market, l)}
-          className="num border-b border-ink-3 pb-px text-[14px] font-semibold leading-[17px] text-ink transition-colors hover:border-ink"
+          className="border-b border-ink-3 pb-px text-[14px] font-semibold leading-[17px] text-ink transition-colors hover:border-ink"
           aria-label={`${pct(p)} chance. Why ${pct(p)}?`}
         >
-          {pct(p)} chance
+          <span className="num">{pct(p)}</span> chance
         </button>
-        <OutcomeLine stake={10} outcomes={o} pending={<Pending width={40} />} wrap className="num" />
+        <OutcomeLine stake={10} outcomes={o} pending={<Pending width={40} />} wrap />
       </div>
       <Link href={betHref(market.symbol, l)} className="btn btn-secondary btn-compact mt-auto self-start">
-        Bet $10
+        <span>
+          Bet <span className="num">$10</span>
+        </span>
       </Link>
     </li>
   );

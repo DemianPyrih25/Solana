@@ -7,6 +7,7 @@ import { DemoError, demoBetView } from "@/lib/demo/model";
 import { demoStore } from "@/lib/demo/store";
 import { useDemoCashOut } from "@/lib/demo/use-demo";
 import { pagesApi } from "@/lib/api/pages-api";
+import { REAL_BETS, REAL_BETS_SOON } from "@/lib/session/real-bets";
 import { walletApi } from "@/lib/wallet/api";
 import { UnsafeTransactionError, verifyTransactionForWallet } from "@/lib/wallet/inspect";
 import { submitModeFor } from "@/lib/wallet/standard";
@@ -100,6 +101,8 @@ export function useCashOut(wallet: { address: string | null; connector: WalletCo
         return;
       }
       if (!wallet.address) return;
+      // Real bets off (lib/session/real-bets.ts): no real transaction is built or signed from the UI.
+      if (!REAL_BETS) return void setState({ step: "error", betId, message: REAL_BETS_SOON, retry: "none" });
       busy.current = true;
       setState({ step: "building", betId });
       try {

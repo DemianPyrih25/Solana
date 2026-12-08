@@ -46,16 +46,21 @@ function Suggestion({ market, fill, shared }: { market: MarketSummary; fill: (ty
         <span className="flex items-center gap-2">
           <AssetDot symbol={market.symbol} size={24} />
           <span className="text-[13px] font-medium leading-4 text-ink">{market.symbol}</span>
-          <span className="num text-[12px] leading-[15px] text-ink-3">now {price(q.data?.mark ?? market.mark, market.tick)}</span>
+          <span className="text-[12px] leading-[15px] text-ink-3">
+            now <span className="num">{price(q.data?.mark ?? market.mark, market.tick)}</span>
+          </span>
         </span>
         <Link href={href} className="btn btn-secondary btn-sm h-[30px] px-3.5 py-0">
-          Bet $10<span className="sr-only"> on {market.symbol}</span>
+          <span>
+            Bet <span className="num">$10</span>
+          </span>
+          <span className="sr-only"> on {market.symbol}</span>
         </Link>
       </header>
       <BetQuestionText bet={{ direction: "up", upper: levels.upper, lower: levels.lower }} size={28} tracking={-0.8} gap={8} lineHeight={1.1} tinted question={false} />
       <LevelSpark values={market.closes.slice(-48)} target={levels.upper} floor={levels.lower} height={46} area={false} tone="ink-2" />
       <Grain fill={fill} uniforms={{ u_chance: p }} className="h-3" />
-      <p className="num flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+      <p className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <WhyChanceTrigger symbol={market.symbol} direction="up" upper={levels.upper} lower={levels.lower} stake={10} chance={p} quote={q.data ?? undefined} ctaHref={href} ctaLabel="Bet $10">
           {(open) => (
             <button
@@ -64,14 +69,18 @@ function Suggestion({ market, fill, shared }: { market: MarketSummary; fill: (ty
               onClick={open}
               className="rounded-sm text-[14px] font-semibold leading-[17px] text-ink decoration-ink-3 decoration-dotted underline-offset-[3px] hover:underline"
             >
-              {pct(q.data?.chance ?? p)} chance<span className="sr-only">. Why?</span>
+              <span className="num">{pct(q.data?.chance ?? p)}</span> chance<span className="sr-only">. Why?</span>
             </button>
           )}
         </WhyChanceTrigger>
         {out ? (
           <span className="flex items-center gap-2 text-[13px] leading-4">
-            <span className="text-up-text">If right {outcomeCopy(10, out).right}</span>
-            <span className="text-down-text">If wrong {outcomeCopy(10, out).wrong}</span>
+            <span className="text-up-text">
+              If right <span className="num">{outcomeCopy(10, out).right}</span>
+            </span>
+            <span className="text-down-text">
+              If wrong <span className="num">{outcomeCopy(10, out).wrong}</span>
+            </span>
           </span>
         ) : (
           <AmountsLoading />
