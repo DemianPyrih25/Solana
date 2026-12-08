@@ -1,20 +1,18 @@
 # Before
 
 **Bet on which of two prices a coin hits first.**
-"Will SOL hit $70 before $58?" Before shows the chance and exactly what you get back either way *before* you bet, you can't lose more than your stake, and every bet is a real order on Phoenix's mainnet perp order book.
+"Will SOL hit $70 before $58?" Before shows the chance and exactly what you get back either way *before* you bet, and you can't lose more than your stake. Each bet is designed as a bracketed perp order on Phoenix's mainnet order book.
 
-> **Judges: start with `/proof`** (every real mainnet bet with its Solscan link and live state).
+> **Hackathon deploy: demo mode.** The app runs on live Phoenix prices with a $100 demo balance stored in your browser. Real execution is built and tested offline but **switched off in this deploy, and no real bets have been placed yet** (see [Execution status](#6-execution-status)).
 >
 > | | |
 > |---|---|
-> | Live app | `https://<TODO: Vercel URL>` |
-> | Proof of real bets | `https://<TODO: Vercel URL>/proof` |
-> | 3-minute video | `<TODO: video link>` |
-> | Settled example (WON, auto-settled by Phoenix) | `<TODO: Solscan link>` |
-> | Settled example (CASHED_OUT) | `<TODO: Solscan link>` |
-> | Settled example (LOST_STOP) | `<TODO: Solscan link>` |
+> | Live app | https://solana-green-pi.vercel.app |
+> | Try the demo | https://solana-green-pi.vercel.app/markets?demo=1 |
+> | Source code | https://github.com/DemianPyrih25/Solana |
+> | 3-minute video | VIDEO_LINK_HERE |
 >
-> In the US, Canada, the UK or a sanctioned region you will see **simulation mode** (live quotes, no transaction). This follows Phoenix's Terms of Service (§2.2), see [Compliance](#compliance-and-honest-limits).
+> In the US, Canada, the UK or a sanctioned region you will also see a **simulation mode** banner (live quotes, no transaction). This follows Phoenix's Terms of Service (§2.2), see [Compliance](#compliance-and-honest-limits). The demo works everywhere.
 
 Tagline: *Price targets, not timers.*
 
@@ -28,7 +26,7 @@ Tagline: *Price targets, not timers.*
 | **Markets: suggestions closest to a coin flip** | **Dark theme** |
 | ![Markets](docs/screenshots/markets.jpg) | ![Home, dark theme](docs/screenshots/home-dark.jpg) |
 
-Try it without a wallet: add `?demo=1` to any page for a $100 demo balance on live Phoenix prices (stored only in your browser, never on-chain).
+Try it without a wallet: open [the demo](https://solana-green-pi.vercel.app/markets?demo=1) (or add `?demo=1` to any page) for a $100 demo balance on live Phoenix prices, stored only in your browser and never on-chain. Demo bets can be fast-forwarded: a ~10-second simulated price path from the live price, with the coin's real volatility, settles them at the target or the floor.
 
 ---
 
@@ -40,9 +38,11 @@ Short-window crypto "up or down" markets are the busiest prediction markets, but
 
 - **Prediction-market bettors outside the US/UK/CA** who bet short crypto moves and want any level, any time frame, a known max loss and a cash-out button.
 - **Solana holders new to perps** who want a small, understandable bet on a coin they follow, in prediction-market words.
-- **Crypto Twitter callers** who want to prove a call and let friends take the same bet (share page `/b/<code>`, `/proof`).
+- **Crypto Twitter callers** who want to prove a call and let friends take the same bet (share pages `/b/<code>`, once real bets are live).
 
 ## 3. How it works
+
+This is the execution design. In the hackathon deploy, steps 2–5 run as a demo in the browser on live prices; the math and the numbers shown are the same.
 
 1. **Ask.** Pick SOL, ETH or BTC and drag two lines on the live mark-price chart: a target and a stop.
 2. **Sign once.** One wallet signature sends one Solana transaction. It moves the stake into a separate *isolated* Phoenix account, opens a perp position sized so that liquidation stays beyond the stop, and attaches both exits (target and stop) as one bracket.
@@ -106,6 +106,7 @@ API (Next.js route handlers on Vercel) ───────▶ Phoenix REST: /v
   │   program allow-list, simulate                 simulate, send, confirm, priority fee, ALT
   ▼
 Postgres (Supabase; embedded PGlite locally) ◀── reconcile on read + 1-minute cron (/api/cron/reconcile)
+                                                   (the hackathon deploy runs with no database: real bets are off)
 ```
 
 | Path | What |
@@ -113,39 +114,18 @@ Postgres (Supabase; embedded PGlite locally) ◀── reconcile on read + 1-min
 | [`packages/core`](packages/core) | Bet math (PLAN §4): probability, hitting times, sizing, outcomes, order levels, cash-out and hold value, guards. Zero dependencies |
 | [`packages/phoenix`](packages/phoenix) | Typed Phoenix REST client (from the vendored OpenAPI spec) and the **unsigned** transaction composer: bracket open, cancel + reduce-only close, API onboarding, allow-list check, simulate |
 | [`packages/db`](packages/db) | Drizzle schema and migrations (users, quotes, bets, bet_events, shares, events, alerts). Postgres via `DATABASE_URL`, otherwise embedded PGlite |
-| [`apps/web`](apps/web) | Next.js App Router UI and API: landing, markets, market screen with draggable levels and ticket, My Bets, `/proof`, `/stats`, share page `/b/<code>` with OG image, FAQ, Terms/Privacy/Risk drafts |
+| [`apps/web`](apps/web) | Next.js App Router UI and API: landing, markets, market screen with draggable levels and ticket, My Bets, `/proof`, `/stats` and the leaderboard (hidden until real bets exist), share page `/b/<code>` with OG image, FAQ, Terms/Privacy/Risk drafts |
 | [`tools`](tools) | Operator CLIs: Phase 0 mainnet spike (T1–T9) and address-lookup-table creation; dry run by default (PLAN calls this folder `scripts/`) |
 
 **Transaction safety.** The server never holds user keys or funds and never signs a bet. Every returned transaction has the user as the only signer and fee payer, is simulated first, and passes a program allow-list (ComputeBudget, Phoenix, Flight, Ember, Token, ATA, System, Memo); instructions coming from Phoenix's order builders may only call Phoenix, Flight or Ember. The browser checks the allow-list and the `before:v1:<betId>` memo again before asking the wallet to sign. A posted signature only counts once the chain shows it was paid by the bet's wallet and carries that bet's memo.
 
 **Settlement** (PLAN §4.9). Each bet moves through `PENDING → OPEN → WON | LOST_STOP | CASHED_OUT | LOST_LIQUIDATED | …`, read from Phoenix positions (`closeReason`, `netPnl`) on every page read and by a 1-minute cron. The watchdog raises "Cash out recommended" when a stop leg disappears, the position shrinks or the live liquidation price comes within 0.5% of the buffer.
 
-## 6. Proof
+## 6. Execution status
 
-| Item | Link |
-|---|---|
-| `/proof` (every real bet, canary bets labelled) | `<TODO>` |
-| Auto-settled bet (WON) | `<TODO: Solscan>` |
-| Stopped bet (LOST_STOP) | `<TODO: Solscan>` |
-| Cashed-out bet (CASHED_OUT) | `<TODO: Solscan>` |
-| Flight builder registration | `<TODO: Solscan>` |
-| Distinct wallets / settled bets / liquidations at submission | `<TODO>` / `<TODO>` / `<TODO: must be 0>` |
-
-### Phase 0 findings (mainnet spike, PLAN §8.1)
-
-Filled from [`tools/README.md`](tools/README.md) §6 once the tests are run.
-
-| Test | Question | Result |
-|---|---|---|
-| T1 | One 1-signer transaction from a zero Phoenix balance (deposit + isolated open + bracket)? | `<TODO>` (path chosen: A / B / C) |
-| T2 | Bracket with `greaterTrigger` + `lessTrigger`, `orderKind: "ioc"` accepted? | `<TODO>` |
-| T3 | Setup rent (isolated child, conditional-orders account, ATA), payer, refundable? | `<TODO>` |
-| T4 | An entry that can't fill reverts the whole transaction? | `<TODO>` |
-| T5 | Auto-settle: `closeReason`, other leg cancelled, collateral swept | `<TODO>` |
-| T6 | Cash out (cancel + reduce-only close) hits the right isolated account | `<TODO>` |
-| T7 | Isolated collateral = stake − open fee; Phoenix liquidation estimate vs ours | `<TODO>` |
-| T8 | Second concurrent same-coin bet merges or separates | `<TODO>` |
-| T9 | Rise in Node, candles parameters, CORS | Rise 0.13.0 imports in Node 24; `/v1/candles` returns `markClose`; REST has `access-control-allow-origin: *` (pre-check 2026-12-06). Browser WebSocket check `<TODO>` |
+- **Built and tested offline:** the unsigned transaction composer (deposit, isolated open, bracket exits, memo), the sizing and liquidation checks, and settlement reconciliation from Phoenix positions. A dry-run bet transaction of **926 bytes** (with our address lookup table) matches a live mainnet simulation of the same instructions.
+- **Switched off in this deploy:** the server refuses every real-bet route (`503 REAL_BETS_DISABLED`) unless `NEXT_PUBLIC_REAL_BETS` is set, and the UI offers the demo instead of a wallet flow. `/proof` and the leaderboard stay hidden until a real mainnet bet exists.
+- **No real bets yet.** The builder is based in the UK, a region restricted by Phoenix's Terms, so the live mainnet run (Phase 0 spike, canary bets, Flight builder registration) was not performed. The tooling for it is in [`tools/`](tools) and runs as a dry run by default; [`tools/README.md`](tools/README.md) lists the tests (T1–T9).
 
 ## 7. How to run
 
@@ -160,41 +140,41 @@ pnpm --filter @before/web lint
 pnpm --filter @before/web build
 ```
 
-Everything runs locally with no accounts or keys: without `DATABASE_URL` the database is embedded PGlite under `.data/pglite`; without `HELIUS_RPC_URL` reads and simulations use the public mainnet RPC; `NEXT_PUBLIC_USE_MOCKS=1` serves labelled mock data with no network at all. Quotes are live from Phoenix. Building a real bet transaction needs `FLIGHT_BUILDER_AUTHORITY` (otherwise `POST /api/bets` answers `503 NOT_CONFIGURED`). `next start` locally needs `GEO_ALLOW_UNKNOWN=1` because there are no geo headers. Configuration is in [`.env.example`](.env.example); copy it to `.env.local` at the repo root. Deployment and every environment variable: [docs/STATUS.md](docs/STATUS.md#3-deployment-vercel).
+Everything runs locally with no accounts or keys. The hackathon deploy on Vercel runs the same way with no `DATABASE_URL` (demo-only mode: no database connection, real-bet routes off, empty `/proof` and stats). Locally: without `DATABASE_URL` the database is embedded PGlite under `.data/pglite`; without `HELIUS_RPC_URL` reads and simulations use the public mainnet RPC; `NEXT_PUBLIC_USE_MOCKS=1` serves labelled mock data with no network at all. Quotes are live from Phoenix. Building a real bet transaction needs `FLIGHT_BUILDER_AUTHORITY` (otherwise `POST /api/bets` answers `503 NOT_CONFIGURED`). `next start` locally needs `GEO_ALLOW_UNKNOWN=1` because there are no geo headers. Configuration is in [`.env.example`](.env.example); copy it to `.env.local` at the repo root. Deployment and every environment variable: [docs/STATUS.md](docs/STATUS.md#3-deployment-vercel).
 
 Opt-in live checks (read-only GETs plus builder calls and `simulateTransaction` for a public key; nothing is signed): `PHOENIX_LIVE=1 pnpm --filter @before/phoenix test`.
 
 ## 8. Honest status (PLAN §2 steps)
 
-Status at the time of writing (2026-12-07). See [docs/STATUS.md](docs/STATUS.md) for test results and the remaining runbook.
+Status at submission (2026-12-08). See [docs/STATUS.md](docs/STATUS.md) for test results and the runbook.
 
 | # | Step | Status |
 |---|---|---|
-| 1 | Phoenix questions, Flight builder registration, RPC keys, test wallets | **Not done yet** (needs the operator's accounts and funds) |
-| 2 | Phase 0 mainnet spike T1–T9 | **Tooling done** (`tools/`, dry-run by default); live run pending |
+| 1 | Phoenix questions, Flight builder registration, RPC keys, test wallets | **Not done** (builder in the UK, restricted by Phoenix's Terms) |
+| 2 | Phase 0 mainnet spike T1–T9 | **Tooling done** (`tools/`, dry-run by default); live run not performed |
 | 3 | Core math, reference + TS port, golden and property tests, `/api/markets`, `/api/quote`, canary mode | **Done** |
-| 4 | Seed canary bets (WON, LOST_STOP, CASHED_OUT) | Pending (after step 2) |
-| 5 | Web app: connect (Solflare first), attestation, geo, onboarding, market screen, ticket, one-signature bet, success card | **Built**; tested against recorded Phoenix responses and simulation; no real bet yet |
-| 6 | My Bets: lazy settlement, tug-of-war, cash out, collect, settled list, PENDING_UNKNOWN | **Built**; settlement tested on constructed fixtures, to be replaced by real canary closes |
-| 7 | `/proof` page and README | **Built** (shows real bets once they exist) |
-| 8 | Feature freeze, settled examples captured | Pending |
+| 4 | Seed canary bets (WON, LOST_STOP, CASHED_OUT) | Not done (needs step 2) |
+| 5 | Web app: connect (Solflare first), attestation, geo, onboarding, market screen, ticket, one-signature bet, success card | **Built**; tested against recorded Phoenix responses and simulation; real execution switched off in the deploy |
+| 6 | My Bets: lazy settlement, tug-of-war, cash out, collect, settled list, PENDING_UNKNOWN | **Built**; settlement tested on constructed fixtures; live in demo mode |
+| 7 | `/proof` page and README | **Built**; `/proof` hidden until real bets exist |
+| 8 | Feature freeze, settled examples captured | Settled examples: demo only |
 | 9 | P1: simulation mode, share page + OG image, support/FAQ, Terms/Privacy/Risk drafts, feed polling, funding helper (Jupiter SOL → USDC link), events, `/stats` | **Built** |
-| 10 | Friends' bets | Pending |
-| 11 | Video, README | Video pending; this README is the draft |
-| 12 | Submit | Pending |
+| 10 | Friends' bets | Not done (no real bets) |
+| 11 | Video, README | README done; video linked at the top |
+| 12 | Submit | This submission |
 
-**Not built for the MVP:** in-app withdraw to wallet (use the Phoenix interface; the $0.50 fee is shown everywhere), Flight onboarding paid by Before (API onboarding is used: one extra signature the first time), Solana Actions, World ID, leaderboard, background worker with WebSockets.
+**Not built for the MVP:** in-app withdraw to wallet (use the Phoenix interface; the $0.50 fee is shown everywhere), Flight onboarding paid by Before (API onboarding is used: one extra signature the first time), Solana Actions, World ID, background worker with WebSockets.
 
 ## Compliance and honest limits
 
-- **Restricted regions.** Phoenix's Terms (§2.2–2.3) restrict the US, Canada, the UK and sanctioned territories, and ban VPNs. Before geo-blocks those regions server-side on every build and submit endpoint, requires an 18+/not-restricted/no-VPN attestation signed by the wallet, and gives restricted visitors **simulation mode** (live quotes, never a transaction) plus `/proof`. Before is an independent interface; orders execute on Phoenix.
+- **Restricted regions.** Phoenix's Terms (§2.2–2.3) restrict the US, Canada, the UK and sanctioned territories, and ban VPNs. Before geo-blocks those regions server-side on every build and submit endpoint, requires an 18+/not-restricted/no-VPN attestation signed by the wallet, and gives restricted visitors **simulation mode** (live quotes, never a transaction). Before is an independent interface; orders execute on Phoenix.
 - **Max trading loss = the stake.** Network/setup costs (SOL rent on the first bet per coin, priority fees) and Phoenix's $0.50 withdrawal fee are shown separately, in dollars, before the bet.
 - **Gap risk.** If price jumps past the stop so fast that it can't fill, the bet is liquidated and the user gets back $0 (never less). The guardrail metric is liquidations = 0.
 - **One open bet per coin per wallet** (MVP), checked against Phoenix positions.
 - **Settlement time is not fixed.** It depends on how far the levels are; the ticket shows the median ("half settle within ~X").
 - **Chance is a model.** It assumes a driftless price; it is labelled "from price distance".
 - **Not legal advice.** Terms, Privacy and Risk pages are drafts pending counsel review; no prizes, bonuses or deposit matches.
-- **Canary bets** (operator wallets, close levels for fast settlement) are flagged in the database and labelled on `/proof`. **Friends' bets:** `<TODO: who funded them>`.
+- **Canary bets** (operator wallets, close levels for fast settlement) would be flagged in the database and labelled on `/proof`. None have been placed, and no friends' bets either.
 
 ## Built during the hackathon
 
